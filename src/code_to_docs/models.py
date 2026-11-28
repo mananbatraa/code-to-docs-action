@@ -1,0 +1,126 @@
+"""Language-neutral description of the code a parser extracted.
+
+Parsers produce these; the doc generator and the renderer consume them. They are
+the ground truth for names and signatures: the model only adds prose.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from dataclasses import dataclass, field, replace
+from enum import StrEnum
+
+
+class Language(StrEnum):
+    PYTHON = "python"
+    JAVASCRIPT = "javascript"
+    TYPESCRIPT = "typescript"
+    TSX = "tsx"
+
+    @property
+    def display_name(self) -> str:
+        return {
+            Language.PYTHON: "Python",
+            Language.JAVASCRIPT: "JavaScript",
+            Language.TYPESCRIPT: "TypeScript",
+            Language.TSX: "TypeScript (TSX)",
+        }[self]
+
+    @property
+    def fence(self) -> str:
+        """Code-fence info string for Markdown highlighting."""
+        return {
+            Language.PYTHON: "python",
+            Language.JAVASCRIPT: "javascript",
+            Language.TYPESCRIPT: "typescript",
+            Language.TSX: "tsx",
+        }[self]
+
+
+class SymbolKind(StrEnum):
+    FUNCTION = "function"
+    METHOD = "method"
+    CLASS = "class"
+    INTERFACE = "interface"
+    TYPE_ALIAS = "type"
+    ENUM = "enum"
+
+    @property
+    def is_callable(self) -> bool:
+        return self in (SymbolKind.FUNCTION, SymbolKind.METHOD)
+
+
+@dataclass(frozen=True, slots=True)
+class Parameter:
+    name: str
+    annotation: str | None = None
+    default: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Symbol:
+    """A documentable declaration: function, method, class, interface, type or enum."""
+
+    name: str
+    qualified_name: str
+    kind: SymbolKind
+    signature: str
+    start_line: int
+    end_line: int
+    parameters: tuple[Parameter, ...] = ()
+    returns: str | None = None
+    docstring: str | None = None
+    decorators: tuple[str, ...] = ()
+    is_async: bool = False
+    is_public: bool = True
+    children: tuple[Symbol, ...] = ()
+
+    def walk(self) -> Iterator[Symbol]:
+        """Yield this symbol and all nested symbols, depth first."""
+        yield self
+        for child in self.children:
+            yield from child.walk()
+
+
+@dataclass(frozen=True, slots=True)
+class ModuleInfo:
+    """Everything extracted from one source file."""
+
+    path: str
+    """Repository-relative POSIX path, e.g. ``src/pkg/mod.py``."""
+    language: Language
+    source: str
+    symbols: tuple[Symbol, ...] = ()
+    docstring: str | None = None
+    has_syntax_errors: bool = False
+    line_count: int = field(default=0)
+
+    def walk(self) -> Iterator[Symbol]:
+        for symbol in self.symbols:
+            yield from symbol.walk()
+
+    def public_only(self) -> ModuleInfo:
+        """Return a copy without private symbols (recursively)."""
+
+        def keep(symbols: tuple[Symbol, ...]) -> tuple[Symbol, ...]:
+            return tuple(_replace_children(s, keep(s.children)) for s in symbols if s.is_public)
+
+        return ModuleInfo(
+            path=self.path,
+            language=self.language,
+            source=self.source,
+            symbols=keep(self.symbols),
+            docstring=self.docstring,
+            has_syntax_errors=self.has_syntax_errors,
+            line_count=self.line_count,
+        )
+
+    @property
+    def is_empty(self) -> bool:
+        return not self.symbols and not self.docstring
+
+
+def _replace_children(symbol: Symbol, children: tuple[Symbol, ...]) -> Symbol:
+    if children == symbol.children:
+        return symbol
+    return replace(symbol, children=children)

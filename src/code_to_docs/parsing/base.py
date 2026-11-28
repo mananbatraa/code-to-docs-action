@@ -1,0 +1,90 @@
+"""Shared tree-sitter plumbing for the language parsers."""
+
+from __future__ import annotations
+
+import inspect
+from abc import ABC, abstractmethod
+from functools import cache
+
+from tree_sitter import Language as TSLanguage
+from tree_sitter import Node, Parser
+
+from code_to_docs.models import Language, ModuleInfo, Symbol
+
+
+class LanguageParser(ABC):
+    """Turns one source file into a :class:`ModuleInfo`."""
+
+    language: Language
+
+    def __init__(self, language: Language) -> None:
+        self.language = language
+        self._parser = Parser(_ts_language(language))
+
+    def parse(self, path: str, source: str) -> ModuleInfo:
+        data = source.encode("utf-8")
+        tree = self._parser.parse(data)
+        root = tree.root_node
+        ctx = SourceContext(data)
+        symbols, docstring = self._extract(root, ctx)
+        return ModuleInfo(
+            path=path,
+            language=self.language,
+            source=source,
+            symbols=tuple(symbols),
+            docstring=docstring,
+            has_syntax_errors=root.has_error,
+            line_count=source.count("\n") + (0 if source.endswith("\n") or not source else 1),
+        )
+
+    @abstractmethod
+    def _extract(self, root: Node, ctx: SourceContext) -> tuple[list[Symbol], str | None]:
+        """Return the top-level symbols and the module docstring."""
+
+
+class SourceContext:
+    """Byte-accurate access to source text (tree-sitter offsets are in bytes)."""
+
+    def __init__(self, data: bytes) -> None:
+        self.data = data
+
+    def text(self, node: Node | None) -> str:
+        if node is None:
+            return ""
+        return self.data[node.start_byte : node.end_byte].decode("utf-8", errors="replace")
+
+    def span(self, start_byte: int, end_byte: int) -> str:
+        return self.data[start_byte:end_byte].decode("utf-8", errors="replace")
+
+
+def line_range(node: Node) -> tuple[int, int]:
+    """1-based inclusive line range of a node."""
+    return node.start_point[0] + 1, node.end_point[0] + 1
+
+
+def collapse_whitespace(text: str) -> str:
+    """Join a multi-line signature onto one line without changing its tokens."""
+    return " ".join(text.split())
+
+
+def clean_docstring(text: str) -> str | None:
+    cleaned = inspect.cleandoc(text).strip()
+    return cleaned or None
+
+
+@cache
+def _ts_language(language: Language) -> TSLanguage:
+    # Imported lazily so a missing optional grammar only breaks its own language.
+    if language is Language.PYTHON:
+        import tree_sitter_python as grammar  # noqa: PLC0415
+
+        return TSLanguage(grammar.language())
+    if language is Language.JAVASCRIPT:
+        import tree_sitter_javascript as grammar_js  # noqa: PLC0415
+
+        return TSLanguage(grammar_js.language())
+    import tree_sitter_typescript as grammar_ts  # noqa: PLC0415
+
+    if language is Language.TSX:
+        return TSLanguage(grammar_ts.language_tsx())
+    return TSLanguage(grammar_ts.language_typescript())

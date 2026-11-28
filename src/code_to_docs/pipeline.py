@@ -1,0 +1,216 @@
+"""The end-to-end run: discover → parse → generate (cached, concurrent) → render → write."""
+
+from __future__ import annotations
+
+import logging
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from code_to_docs import gha
+from code_to_docs.cache import MANIFEST_FILENAME, Manifest, content_key
+from code_to_docs.config import Settings
+from code_to_docs.discovery import SourceFile, discover
+from code_to_docs.docgen.base import DocGenerator
+from code_to_docs.docgen.schema import ModuleDoc
+from code_to_docs.errors import CodeToDocsError, DocGenerationError, FatalGenerationError
+from code_to_docs.models import ModuleInfo
+from code_to_docs.parsing import parse_source
+from code_to_docs.render import (
+    INDEX_FILENAME,
+    RenderOptions,
+    doc_path_for,
+    render_index,
+    render_module,
+)
+
+log = logging.getLogger(__name__)
+
+
+@dataclass
+class RunResult:
+    generated: list[str] = field(default_factory=list)
+    """Modules documented by calling the generator this run."""
+    reused: list[str] = field(default_factory=list)
+    """Modules whose cached docs were still valid."""
+    skipped: dict[str, str] = field(default_factory=dict)
+    """Files not documented, with the reason (too large, unreadable, no symbols)."""
+    failed: dict[str, str] = field(default_factory=dict)
+    """Modules the generator failed on, with the error."""
+    removed: list[str] = field(default_factory=list)
+    """Doc pages deleted because their source file is gone."""
+    written: list[str] = field(default_factory=list)
+    """Files under the output dir whose content changed (repo-relative)."""
+
+    @property
+    def documented(self) -> int:
+        return len(self.generated) + len(self.reused)
+
+
+def run(settings: Settings, generator: DocGenerator) -> RunResult:
+    result = RunResult()
+    out_dir = settings.output_path
+    manifest_path = out_dir / MANIFEST_FILENAME
+    manifest = Manifest.load(manifest_path)
+
+    files = discover(
+        settings.workspace,
+        settings.source_paths,
+        settings.include,
+        settings.exclude,
+        settings.output_dir,
+    )
+    log.info("found %d source file(s)", len(files))
+
+    modules = _parse_all(files, settings, result)
+
+    docs: dict[str, ModuleDoc] = {}
+    pending: list[tuple[ModuleInfo, str]] = []
+    for module in modules:
+        key = content_key(
+            module.source, generator.fingerprint, include_private=settings.include_private
+        )
+        cached = manifest.lookup(module.path, key)
+        if cached is not None:
+            docs[module.path] = cached
+            result.reused.append(module.path)
+        else:
+            pending.append((module, key))
+
+    log.info("%d module(s) cached, %d to generate", len(result.reused), len(pending))
+    for path, doc, key in _generate_all(pending, generator, settings.max_concurrency, result):
+        docs[path] = doc
+        manifest.put(path, key, doc)
+        result.generated.append(path)
+
+    # Keep previous docs for modules that failed this run rather than deleting them.
+    live = {m.path for m in modules}
+    for path in result.failed:
+        previous = manifest.entries.get(path)
+        if previous is not None:
+            docs[path] = previous.doc
+
+    options = RenderOptions(source_url=_source_url(settings))
+    by_path = {m.path: m for m in modules}
+    for path, doc in sorted(docs.items()):
+        _write_if_changed(
+            out_dir / doc_path_for(path),
+            render_module(by_path[path], doc, options),
+            settings,
+            result,
+        )
+
+    for stale in sorted(set(manifest.entries) - live):
+        manifest.drop(stale)
+        target = out_dir / doc_path_for(stale)
+        if target.exists():
+            target.unlink()
+            _prune_empty_dirs(target.parent, out_dir)
+            result.removed.append(_rel(target, settings.workspace))
+
+    index = render_index((by_path[p], d) for p, d in docs.items())
+    _write_if_changed(out_dir / INDEX_FILENAME, index, settings, result)
+    _write_if_changed(manifest_path, manifest.to_json(), settings, result)
+
+    result.generated.sort()
+    result.reused.sort()
+    return result
+
+
+def _parse_all(files: list[SourceFile], settings: Settings, result: RunResult) -> list[ModuleInfo]:
+    modules: list[ModuleInfo] = []
+    for file in files:
+        try:
+            size = file.absolute.stat().st_size
+            if size > settings.max_file_bytes:
+                reason = f"larger than max-file-bytes ({size} > {settings.max_file_bytes})"
+                result.skipped[file.path] = reason
+                gha.emit_annotation("warning", f"skipped: {reason}", file=file.path)
+                continue
+            source = file.absolute.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            result.skipped[file.path] = f"unreadable: {exc}"
+            continue
+        try:
+            module = parse_source(file.path, source)
+        except CodeToDocsError as exc:
+            result.skipped[file.path] = str(exc)
+            continue
+        if module.has_syntax_errors:
+            gha.emit_annotation(
+                "warning", "syntax errors; documenting what could be parsed", file=file.path
+            )
+        if not settings.include_private:
+            module = module.public_only()
+        if module.is_empty:
+            result.skipped[file.path] = "no public symbols"
+            continue
+        modules.append(module)
+    return modules
+
+
+def _generate_all(
+    pending: list[tuple[ModuleInfo, str]],
+    generator: DocGenerator,
+    concurrency: int,
+    result: RunResult,
+) -> list[tuple[str, ModuleDoc, str]]:
+    done: list[tuple[str, ModuleDoc, str]] = []
+    if not pending:
+        return done
+    with ThreadPoolExecutor(max_workers=concurrency, thread_name_prefix="docgen") as pool:
+        futures: dict[Future[ModuleDoc], tuple[ModuleInfo, str]] = {
+            pool.submit(generator.generate, module): (module, key) for module, key in pending
+        }
+        try:
+            for future in as_completed(futures):
+                module, key = futures[future]
+                try:
+                    doc = future.result()
+                except FatalGenerationError:
+                    raise
+                except DocGenerationError as exc:
+                    result.failed[module.path] = str(exc)
+                    gha.emit_annotation("error", f"doc generation failed: {exc}", file=module.path)
+                    log.error("%s: %s", module.path, exc)
+                    continue
+                log.info("documented %s", module.path)
+                done.append((module.path, doc, key))
+        except FatalGenerationError:
+            for future in futures:
+                future.cancel()
+            raise
+    return done
+
+
+def _source_url(settings: Settings) -> str | None:
+    if not settings.repository or not settings.base_branch:
+        return None
+    return f"{settings.server_url}/{settings.repository}/blob/{settings.base_branch}"
+
+
+def _write_if_changed(path: Path, content: str, settings: Settings, result: RunResult) -> None:
+    try:
+        if path.read_text(encoding="utf-8") == content:
+            return
+    except FileNotFoundError:
+        pass
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    result.written.append(_rel(path, settings.workspace))
+
+
+def _prune_empty_dirs(directory: Path, stop: Path) -> None:
+    while directory != stop and directory.is_relative_to(stop):
+        try:
+            directory.rmdir()
+        except OSError:
+            return
+        directory = directory.parent
+
+
+def _rel(path: Path, workspace: Path) -> str:
+    try:
+        return path.resolve().relative_to(workspace.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
