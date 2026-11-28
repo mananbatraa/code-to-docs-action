@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "modules": {
+    "src/geometry/shapes.py": {
+      "key": "53a13afb6c1fb30609bf19d7ff844f0e9867ff93322db4ef46a092d49942d3a9",
+      "doc": {
+        "summary": "Basic 2D shapes.",
+        "overview": "Shapes know their own area and can be scaled.",
+        "symbols": [
+          {
+            "qualified_name": "Circle",
+            "summary": "A circle centred at the origin.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Circle.area",
+            "summary": "Return the area of the circle.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Circle.scale",
+            "summary": "Return a scaled copy.",
+            "description": "",
+            "parameters": [
+              {
+                "name": "factor",
+                "description": "Multiplier applied to the radius."
+              }
+            ],
+            "returns": "A new circle.",
+            "raises": [
+              "ValueError: If factor is not positive."
+            ],
+            "example": ""
+          },
+          {
+            "qualified_name": "Rectangle",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Rectangle.__init__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Rectangle.area",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "total_area",
+            "summary": "Sum the areas of ``shapes``.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": "total_area(Circle(1), Rectangle(2, 3))"
+          }
+        ]
+      }
+    },
+    "web/cart.ts": {
+      "key": "b4fc7eb303cbcdd7ed9a023f018f0c631a469d8259cfb9d8446518b30fbd5c9c",
+      "doc": {
+        "summary": "Shopping cart helpers.",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "LineItem",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "total",
+            "summary": "Compute the total price of the items.",
+            "description": "",
+            "parameters": [
+              {
+                "name": "items",
+                "description": "Items in the cart."
+              },
+              {
+                "name": "discount",
+                "description": "Fraction to take off, between 0 and 1."
+              }
+            ],
+            "returns": "The total after discount.",
+            "raises": [
+              "RangeError: When discount is outside [0, 1]."
+            ],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cart",
+            "summary": "A cart that holds line items.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cart.add",
+            "summary": "Add an item, merging quantities for the same SKU.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cart.empty",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "formatPrice",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "web/util.js": {
+      "key": "36a6663264fa00d1a72d412e509473be8e7928fd1a34418ffba5ffdc0c29df49",
+      "doc": {
+        "summary": "",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "debounce",
+            "summary": "Debounce a function.",
+            "description": "",
+            "parameters": [
+              {
+                "name": "fn",
+                "description": "function to wrap"
+              },
+              {
+                "name": "wait",
+                "description": "delay in ms"
+              }
+            ],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "once",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    }
+  }
+}

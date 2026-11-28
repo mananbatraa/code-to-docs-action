@@ -1,0 +1,157 @@
+name: "Code to Docs"
+description: "Parse Python and JS/TS with tree-sitter and generate Markdown API docs with Claude, then commit them or open a pull request."
+author: "Manan Batra"
+branding:
+  icon: "book-open"
+  color: "orange"
+
+inputs:
+  anthropic-api-key:
+    description: "Claude API key. Required unless offline is true."
+    required: false
+  github-token:
+    description: "Token used to push and open the pull request."
+    required: false
+    default: ${{ github.token }}
+  mode:
+    description: "pr (commit to a branch and open/update a pull request), commit (push to the current branch) or none (only write files)."
+    required: false
+    default: "pr"
+  paths:
+    description: "Directories or files to scan, comma- or newline-separated."
+    required: false
+    default: "."
+  include:
+    description: "Glob patterns of files to document. Defaults to all supported Python/JS/TS extensions."
+    required: false
+  exclude:
+    description: "Glob patterns to skip. Replaces the defaults (tests, node_modules, dist, build, .d.ts, ...)."
+    required: false
+  extend-exclude:
+    description: "Glob patterns to skip in addition to the defaults."
+    required: false
+  output-dir:
+    description: "Where the Markdown is written, relative to the repository root."
+    required: false
+    default: "docs/api"
+  include-private:
+    description: "Also document private symbols (leading underscore, non-exported, private/#members)."
+    required: false
+    default: "false"
+  offline:
+    description: "Build docs from existing docstrings/JSDoc only, without calling Claude."
+    required: false
+    default: "false"
+  model:
+    description: "Claude model ID."
+    required: false
+    default: "claude-opus-5-5"
+  effort:
+    description: "low, medium, high, xhigh or max. Higher is more thorough and costs more."
+    required: false
+    default: "medium"
+  max-tokens:
+    description: "Maximum output tokens per module."
+    required: false
+    default: "16000"
+  max-concurrency:
+    description: "Modules documented in parallel."
+    required: false
+    default: "4"
+  max-retries:
+    description: "Retries per API request on rate limits, overload and network errors."
+    required: false
+    default: "4"
+  max-file-bytes:
+    description: "Files larger than this are skipped with a warning."
+    required: false
+    default: "200000"
+  fail-on-error:
+    description: "Fail the step (and skip publishing) when any module fails."
+    required: false
+    default: "true"
+  base-branch:
+    description: "Branch the docs are for. Defaults to the branch that triggered the workflow."
+    required: false
+  pr-branch:
+    description: "Branch the action owns and force-pushes in pr mode."
+    required: false
+    default: "code-to-docs/update"
+  pr-title:
+    description: "Pull request title."
+    required: false
+    default: "docs: update API reference"
+  commit-message:
+    description: "Commit message for the docs commit."
+    required: false
+    default: "docs: update API reference"
+  commit-author-name:
+    description: "Commit author name."
+    required: false
+    default: "github-actions[bot]"
+  commit-author-email:
+    description: "Commit author email."
+    required: false
+    default: "41898282+github-actions[bot]@users.noreply.github.com"
+
+outputs:
+  changed:
+    description: "true if any file under output-dir changed."
+    value: ${{ steps.generate.outputs.changed }}
+  files:
+    description: "Changed files, one per line."
+    value: ${{ steps.generate.outputs.files }}
+  generated-count:
+    description: "Modules documented by calling the model in this run (cached ones excluded)."
+    value: ${{ steps.generate.outputs.generated-count }}
+  failed-count:
+    description: "Modules that failed."
+    value: ${{ steps.generate.outputs.failed-count }}
+  commit-sha:
+    description: "SHA of the docs commit, if one was made."
+    value: ${{ steps.generate.outputs.commit-sha }}
+  pr-number:
+    description: "Number of the opened or updated pull request."
+    value: ${{ steps.generate.outputs.pr-number }}
+  pr-url:
+    description: "URL of the opened or updated pull request."
+    value: ${{ steps.generate.outputs.pr-url }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v6
+      with:
+        enable-cache: true
+        cache-dependency-glob: ${{ github.action_path }}/uv.lock
+
+    - name: Generate docs
+      id: generate
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      run: uv run --frozen --no-dev --python 3.12 --project "$GITHUB_ACTION_PATH" code-to-docs generate
+      env:
+        INPUT_ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_INCLUDE: ${{ inputs.include }}
+        INPUT_EXCLUDE: ${{ inputs.exclude }}
+        INPUT_EXTEND_EXCLUDE: ${{ inputs.extend-exclude }}
+        INPUT_OUTPUT_DIR: ${{ inputs.output-dir }}
+        INPUT_INCLUDE_PRIVATE: ${{ inputs.include-private }}
+        INPUT_OFFLINE: ${{ inputs.offline }}
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_EFFORT: ${{ inputs.effort }}
+        INPUT_MAX_TOKENS: ${{ inputs.max-tokens }}
+        INPUT_MAX_CONCURRENCY: ${{ inputs.max-concurrency }}
+        INPUT_MAX_RETRIES: ${{ inputs.max-retries }}
+        INPUT_MAX_FILE_BYTES: ${{ inputs.max-file-bytes }}
+        INPUT_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+        INPUT_BASE_BRANCH: ${{ inputs.base-branch }}
+        INPUT_PR_BRANCH: ${{ inputs.pr-branch }}
+        INPUT_PR_TITLE: ${{ inputs.pr-title }}
+        INPUT_COMMIT_MESSAGE: ${{ inputs.commit-message }}
+        INPUT_COMMIT_AUTHOR_NAME: ${{ inputs.commit-author-name }}
+        INPUT_COMMIT_AUTHOR_EMAIL: ${{ inputs.commit-author-email }}

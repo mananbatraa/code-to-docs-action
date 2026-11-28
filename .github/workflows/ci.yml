@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --frozen --python ${{ matrix.python }}
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Type-check
+        run: uv run mypy
+      - name: Test
+        run: uv run pytest --cov=code_to_docs --cov-report=term-missing --cov-report=xml
+
+  action:
+    name: Action smoke test (offline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the action on the sample project
+        id: docs
+        uses: ./
+        with:
+          offline: "true"
+          mode: none
+          paths: tests/fixtures/sample_project
+          exclude: |
+            **/node_modules/**
+            **/*.test.*
+          output-dir: build/api-docs
+      - name: Check outputs and files
+        env:
+          CHANGED: ${{ steps.docs.outputs.changed }}
+          GENERATED: ${{ steps.docs.outputs.generated-count }}
+        run: |
+          test "$CHANGED" = "true"
+          test "$GENERATED" = "3"
+          test -f build/api-docs/README.md
+          test -f build/api-docs/tests/fixtures/sample_project/web/cart.ts.md
+          grep -q "function total(items: LineItem\[\], discount = 0): number" \
+            build/api-docs/tests/fixtures/sample_project/web/cart.ts.md
+          cat build/api-docs/README.md
