@@ -50,7 +50,9 @@ def pr_body(result: RunResult, output_dir: str, sha: str | None = None) -> str:
     return "\n".join(lines) + "\n"
 
 
-def step_summary(result: RunResult, published: PublishResult) -> str:
+def step_summary(result: RunResult, published: PublishResult, *, check: bool = False) -> str:
+    if check:
+        return _check_summary(result)
     lines = [
         "## code-to-docs",
         "",
@@ -75,3 +77,19 @@ def step_summary(result: RunResult, published: PublishResult) -> str:
         lines += ["", "### Failures", ""]
         lines += [f"- `{p}`: {r}" for p, r in sorted(result.failed.items())]
     return "\n".join(lines) + "\n"
+
+
+def _check_summary(result: RunResult) -> str:
+    lines = ["## code-to-docs (check)", ""]
+    if result.up_to_date:
+        lines.append(f"API docs are up to date ({len(result.reused)} module(s) checked).")
+        return "\n".join(lines) + "\n"
+    lines += ["**API docs are out of date.** Regenerate them before merging.", ""]
+    if result.outdated:
+        lines += ["Source changed since the docs were generated:", "", *_bullets(result.outdated)]
+        lines.append("")
+    if result.written:
+        lines += ["Files that would change:", "", *_bullets(result.written), ""]
+    if result.removed:
+        lines += ["Pages that would be removed:", "", *_bullets(result.removed), ""]
+    return "\n".join(lines).rstrip() + "\n"

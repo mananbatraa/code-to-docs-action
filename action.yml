@@ -14,7 +14,7 @@ inputs:
     required: false
     default: ${{ github.token }}
   mode:
-    description: "pr (commit to a branch and open/update a pull request), commit (push to the current branch) or none (only write files)."
+    description: "pr (commit to a branch and open/update a pull request), commit (push to the current branch), none (only write files) or check (write nothing; fail if the committed docs are stale, no API calls)."
     required: false
     default: "pr"
   paths:
@@ -96,7 +96,7 @@ inputs:
 
 outputs:
   changed:
-    description: "true if any file under output-dir changed."
+    description: "true if any file under output-dir changed (in check mode: would change)."
     value: ${{ steps.generate.outputs.changed }}
   files:
     description: "Changed files, one per line."

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from code_to_docs import gha
 from code_to_docs.cache import MANIFEST_FILENAME, Manifest, content_key
-from code_to_docs.config import Settings
+from code_to_docs.config import Mode, Settings
 from code_to_docs.discovery import SourceFile, discover
 from code_to_docs.docgen.base import DocGenerator
 from code_to_docs.docgen.schema import ModuleDoc
@@ -40,14 +40,27 @@ class RunResult:
     removed: list[str] = field(default_factory=list)
     """Doc pages deleted because their source file is gone."""
     written: list[str] = field(default_factory=list)
-    """Files under the output dir whose content changed (repo-relative)."""
+    """Files under the output dir whose content changed (repo-relative). In check
+    mode: files that *would* change."""
+    outdated: list[str] = field(default_factory=list)
+    """Check mode only: modules whose cached docs no longer match the source."""
 
     @property
     def documented(self) -> int:
         return len(self.generated) + len(self.reused)
 
+    @property
+    def up_to_date(self) -> bool:
+        return not (self.outdated or self.written or self.removed)
+
 
 def run(settings: Settings, generator: DocGenerator) -> RunResult:
+    """Run the pipeline. In :attr:`Mode.CHECK` nothing is generated or written: the
+    result lists what a real run would regenerate, rewrite or remove."""
+    return _run(settings, generator, dry_run=settings.mode is Mode.CHECK)
+
+
+def _run(settings: Settings, generator: DocGenerator, *, dry_run: bool) -> RunResult:
     result = RunResult()
     out_dir = settings.output_path
     manifest_path = out_dir / MANIFEST_FILENAME
@@ -78,39 +91,40 @@ def run(settings: Settings, generator: DocGenerator) -> RunResult:
             pending.append((module, key))
 
     log.info("%d module(s) cached, %d to generate", len(result.reused), len(pending))
-    for path, doc, key in _generate_all(pending, generator, settings.max_concurrency, result):
-        docs[path] = doc
-        manifest.put(path, key, doc)
-        result.generated.append(path)
+    if dry_run:
+        result.outdated = sorted(module.path for module, _ in pending)
+    else:
+        for path, doc, key in _generate_all(pending, generator, settings.max_concurrency, result):
+            docs[path] = doc
+            manifest.put(path, key, doc)
+            result.generated.append(path)
 
-    # Keep previous docs for modules that failed this run rather than deleting them.
+    # Keep previous docs for modules that failed (or, in check mode, are outdated)
+    # rather than deleting them, so only real differences are reported.
     live = {m.path for m in modules}
-    for path in result.failed:
+    for path in [*result.failed, *result.outdated]:
         previous = manifest.entries.get(path)
         if previous is not None:
             docs[path] = previous.doc
 
     options = RenderOptions(source_url=_source_url(settings))
     by_path = {m.path: m for m in modules}
+    write = _Writer(settings.workspace, result, dry_run=dry_run)
     for path, doc in sorted(docs.items()):
-        _write_if_changed(
-            out_dir / doc_path_for(path),
-            render_module(by_path[path], doc, options),
-            settings,
-            result,
-        )
+        write(out_dir / doc_path_for(path), render_module(by_path[path], doc, options))
 
     for stale in sorted(set(manifest.entries) - live):
         manifest.drop(stale)
         target = out_dir / doc_path_for(stale)
         if target.exists():
-            target.unlink()
-            _prune_empty_dirs(target.parent, out_dir)
+            if not dry_run:
+                target.unlink()
+                _prune_empty_dirs(target.parent, out_dir)
             result.removed.append(_rel(target, settings.workspace))
 
     index = render_index((by_path[p], d) for p, d in docs.items())
-    _write_if_changed(out_dir / INDEX_FILENAME, index, settings, result)
-    _write_if_changed(manifest_path, manifest.to_json(), settings, result)
+    write(out_dir / INDEX_FILENAME, index)
+    write(manifest_path, manifest.to_json())
 
     result.generated.sort()
     result.reused.sort()
@@ -189,15 +203,25 @@ def _source_url(settings: Settings) -> str | None:
     return f"{settings.server_url}/{settings.repository}/blob/{settings.base_branch}"
 
 
-def _write_if_changed(path: Path, content: str, settings: Settings, result: RunResult) -> None:
-    try:
-        if path.read_text(encoding="utf-8") == content:
-            return
-    except FileNotFoundError:
-        pass
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
-    result.written.append(_rel(path, settings.workspace))
+class _Writer:
+    """Writes a file only when its content changed, recording it in the result.
+    With ``dry_run`` it only records."""
+
+    def __init__(self, workspace: Path, result: RunResult, *, dry_run: bool) -> None:
+        self._workspace = workspace
+        self._result = result
+        self._dry_run = dry_run
+
+    def __call__(self, path: Path, content: str) -> None:
+        try:
+            if path.read_text(encoding="utf-8") == content:
+                return
+        except FileNotFoundError:
+            pass
+        if not self._dry_run:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+        self._result.written.append(_rel(path, self._workspace))
 
 
 def _prune_empty_dirs(directory: Path, stop: Path) -> None:

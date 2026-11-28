@@ -16,3 +16,18 @@ class DocGenerator(Protocol):
         ...
 
     def generate(self, module: ModuleInfo) -> ModuleDoc: ...
+
+
+class CheckOnlyGenerator:
+    """Stands in for a real generator in check mode: it has the fingerprint, so
+    cached docs are recognised, but it never generates."""
+
+    def __init__(self, fingerprint: str) -> None:
+        self._fingerprint = fingerprint
+
+    @property
+    def fingerprint(self) -> str:
+        return self._fingerprint
+
+    def generate(self, module: ModuleInfo) -> ModuleDoc:
+        raise RuntimeError(f"check mode does not generate docs ({module.path})")

@@ -19,7 +19,13 @@ from typing import Any
 
 from code_to_docs import __version__, gha
 from code_to_docs.config import EFFORT_LEVELS, Mode, Settings
-from code_to_docs.docgen import ClaudeDocGenerator, DocGenerator, DocstringDocGenerator
+from code_to_docs.docgen import (
+    CheckOnlyGenerator,
+    ClaudeDocGenerator,
+    DocGenerator,
+    DocstringDocGenerator,
+    claude_fingerprint,
+)
 from code_to_docs.errors import CodeToDocsError, ConfigError, FatalGenerationError
 from code_to_docs.models import ModuleInfo
 from code_to_docs.parsing import parse_source
@@ -84,6 +90,8 @@ def settings_from(args: argparse.Namespace, env: Mapping[str, str]) -> Settings:
 def make_generator(settings: Settings) -> DocGenerator:
     if settings.offline:
         return DocstringDocGenerator()
+    if settings.mode is Mode.CHECK:
+        return CheckOnlyGenerator(claude_fingerprint(settings.model, settings.effort))
     return ClaudeDocGenerator.from_settings(settings)
 
 
@@ -103,8 +111,11 @@ def cmd_generate(
         len(result.failed),
     )
 
+    if settings.mode is Mode.CHECK:
+        return _check(settings, result, env)
+
     published = PublishResult()
-    if result.failed and settings.fail_on_error and settings.mode is not Mode.NONE:
+    if result.failed and settings.fail_on_error and settings.mode.publishes:
         log.error("not publishing because %d module(s) failed", len(result.failed))
     else:
         published = publish(settings, pr_body(result, settings.output_dir, settings.sha))
@@ -115,11 +126,31 @@ def cmd_generate(
     return EXIT_OK
 
 
-def _report(result: RunResult, published: PublishResult, env: Mapping[str, str]) -> None:
+def _check(settings: Settings, result: RunResult, env: Mapping[str, str]) -> int:
+    _report(result, PublishResult(), env, check=True)
+    if result.up_to_date:
+        log.info("docs in %s are up to date", settings.output_dir)
+        return EXIT_OK
+    for path in result.outdated:
+        gha.emit_annotation("error", "API docs are out of date for this file", file=path)
+    log.error(
+        "docs in %s are out of date: %d module(s) changed, %d file(s) differ, %d to remove. "
+        "Regenerate them (mode: pr or commit) or run `code-to-docs generate` locally.",
+        settings.output_dir,
+        len(result.outdated),
+        len(result.written),
+        len(result.removed),
+    )
+    return EXIT_FAILED
+
+
+def _report(
+    result: RunResult, published: PublishResult, env: Mapping[str, str], *, check: bool = False
+) -> None:
     pr = published.pull_request
     gha.set_outputs(
         {
-            "changed": "true" if result.written else "false",
+            "changed": "false" if result.up_to_date else "true",
             "files": "\n".join(result.written),
             "generated-count": str(len(result.generated)),
             "failed-count": str(len(result.failed)),
@@ -129,7 +160,7 @@ def _report(result: RunResult, published: PublishResult, env: Mapping[str, str])
         },
         env,
     )
-    gha.write_summary(step_summary(result, published), env)
+    gha.write_summary(step_summary(result, published, check=check), env)
 
 
 def cmd_inspect(files: Sequence[Path], include_private: bool) -> int:

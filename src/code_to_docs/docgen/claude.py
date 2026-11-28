@@ -58,7 +58,7 @@ class ClaudeDocGenerator:
 
     @property
     def fingerprint(self) -> str:
-        return f"claude:{self.model}:{self.effort}:prompt-v{PROMPT_VERSION}"
+        return claude_fingerprint(self.model, self.effort)
 
     def request_params(self, module: ModuleInfo) -> dict[str, Any]:
         params: dict[str, Any] = {
@@ -121,6 +121,12 @@ class ClaudeDocGenerator:
             usage.output_tokens,
         )
         return doc
+
+
+def claude_fingerprint(model: str, effort: str) -> str:
+    """Cache fingerprint of a Claude configuration; also used by check mode, which
+    needs to recognise cached docs without being able to call the API."""
+    return f"claude:{model}:{effort}:prompt-v{PROMPT_VERSION}"
 
 
 def _error_message(exc: anthropic.APIStatusError) -> str:

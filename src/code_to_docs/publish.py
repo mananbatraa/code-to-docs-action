@@ -145,7 +145,7 @@ def publish(
     git: Git | None = None,
     github: GitHubClient | None = None,
 ) -> PublishResult:
-    if settings.mode is Mode.NONE:
+    if not settings.mode.publishes:
         return PublishResult()
     git = git or Git(settings.workspace)
     base = settings.base_branch

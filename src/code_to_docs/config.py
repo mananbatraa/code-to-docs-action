@@ -65,6 +65,13 @@ class Mode(StrEnum):
     """Commit straight to the checked-out branch and push."""
     NONE = "none"
     """Only write files to the workspace; a later step decides what to do."""
+    CHECK = "check"
+    """Write nothing and fail if the committed docs are stale. Makes no API calls,
+    so it suits pull-request CI and forks without secrets."""
+
+    @property
+    def publishes(self) -> bool:
+        return self in (Mode.PR, Mode.COMMIT)
 
 
 @dataclass(frozen=True)
@@ -109,7 +116,7 @@ class Settings:
         return self.workspace / self.output_dir
 
     def validate(self) -> None:
-        if not self.offline and not self.anthropic_api_key:
+        if not self.offline and not self.anthropic_api_key and self.mode is not Mode.CHECK:
             raise ConfigError(
                 "anthropic-api-key is required (or set offline: true to build docs "
                 "from docstrings only)"
@@ -125,7 +132,7 @@ class Settings:
         out = Path(self.output_dir)
         if out.is_absolute() or ".." in out.parts or out == Path():
             raise ConfigError("output-dir must be a subdirectory inside the repository")
-        if self.mode is not Mode.NONE and not self.github_token:
+        if self.mode.publishes and not self.github_token:
             raise ConfigError(f"github-token is required for mode '{self.mode}'")
         if self.mode is Mode.PR and not self.repository:
             raise ConfigError("GITHUB_REPOSITORY must be set for mode 'pr'")
