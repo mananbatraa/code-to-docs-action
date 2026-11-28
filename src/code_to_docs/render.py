@@ -127,7 +127,10 @@ def _toc_entries(
     entry = f"{'  ' * depth}- [`{symbol.qualified_name}`](#{anchors[symbol.qualified_name]})"
     out = [entry + suffix]
     for child in symbol.children:
-        out += _toc_entries(child, docs, anchors, depth + 1)
+        # Fields are listed on the class itself; the contents stay a list of the API's
+        # entry points.
+        if child.kind is not SymbolKind.ATTRIBUTE:
+            out += _toc_entries(child, docs, anchors, depth + 1)
     return out
 
 

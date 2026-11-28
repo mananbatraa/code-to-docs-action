@@ -64,3 +64,19 @@ jobs:
           grep -q "function total(items: LineItem\[\], discount = 0): number" \
             build/api-docs/tests/fixtures/sample_project/web/cart.ts.md
           cat build/api-docs/README.md
+
+  docs:
+    name: API docs are up to date (dogfood)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # This repository documents itself with its own action. Check mode makes no
+      # API calls and writes nothing; it fails if docs/api no longer matches src/.
+      # Fix with scripts/update-docs.sh.
+      - name: Check docs/api with the action
+        uses: ./
+        with:
+          mode: check
+          offline: "true"
+          paths: src
+          base-branch: main

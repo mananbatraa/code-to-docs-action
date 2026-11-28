@@ -1,0 +1,2361 @@
+{
+  "version": 1,
+  "modules": {
+    "src/code_to_docs/__init__.py": {
+      "key": "bc48970763a1bc5a66b10a887779aa7848646cb1829e3fc4cfe929241525664d",
+      "doc": {
+        "summary": "code-to-docs: generate Markdown API documentation from source code with Claude.",
+        "overview": "",
+        "symbols": []
+      }
+    },
+    "src/code_to_docs/cache.py": {
+      "key": "f93f9333532ef9603f8b9cac8e09a39b31d852fa1c67a3425ad6960c912a92c7",
+      "doc": {
+        "summary": "Manifest of generated docs, committed next to them.",
+        "overview": "It stores, per source file, a content key and the model's structured output. On the\nnext run a file whose key is unchanged reuses the stored output instead of calling\nthe model, which keeps runs on large repositories cheap and makes unchanged pages\nrender identically (no noisy diffs).",
+        "symbols": [
+          {
+            "qualified_name": "MANIFEST_FILENAME",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "MANIFEST_VERSION",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "content_key",
+            "summary": "Cache key of one module's docs: changes when the source, the generator configuration, the visibility setting or the parsers' output format changes.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ManifestEntry",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ManifestEntry.key",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ManifestEntry.doc",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Manifest",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Manifest.entries",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Manifest.load",
+            "summary": "Load a manifest; a missing or unreadable one is treated as empty.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Manifest.lookup",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Manifest.put",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Manifest.drop",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Manifest.to_json",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/cli.py": {
+      "key": "9495c0f7ddea39fc21994e899b160e757d65c3c098d47984d39a9e466f4c7ba1",
+      "doc": {
+        "summary": "Command-line entry point, used both by the action and locally.",
+        "overview": "code-to-docs generate            # reads INPUT_* / GITHUB_* like the action does\ncode-to-docs generate --offline  # docstrings only, no API key needed\ncode-to-docs inspect src/app.py  # print what the parser extracted, as JSON",
+        "symbols": [
+          {
+            "qualified_name": "EXIT_OK",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "EXIT_FAILED",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "EXIT_CONFIG",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "build_parser",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "settings_from",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "make_generator",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "cmd_generate",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "cmd_inspect",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "main",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/config.py": {
+      "key": "dfdf2b40661e2ed223343b3c417eb8d45d08423df1ead9d192d57f9f9ca806d1",
+      "doc": {
+        "summary": "Runtime configuration.",
+        "overview": "Settings come from three layers, highest priority first:\n\n1. CLI flags (``code-to-docs generate --mode commit``)\n2. Environment variables. ``action.yml`` maps every action input to ``INPUT_<NAME>``\n   (upper case, dashes become underscores), the same convention JavaScript and\n   Docker actions use, and the standard ``GITHUB_*`` variables fill in the rest.\n3. Defaults defined here.",
+        "symbols": [
+          {
+            "qualified_name": "DEFAULT_MODEL",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "DEFAULT_INCLUDE",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "DEFAULT_EXCLUDE",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "EFFORT_LEVELS",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Mode",
+            "summary": "What to do with the generated docs.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Mode.PR",
+            "summary": "Commit to a dedicated branch and open (or update) a pull request.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Mode.COMMIT",
+            "summary": "Commit straight to the checked-out branch and push.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Mode.NONE",
+            "summary": "Only write files to the workspace; a later step decides what to do.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Mode.CHECK",
+            "summary": "Write nothing and fail if the committed docs are stale. Makes no API calls, so it suits pull-request CI and forks without secrets.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Mode.publishes",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.workspace",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.source_paths",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.include",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.exclude",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.output_dir",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.include_private",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.max_file_bytes",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.offline",
+            "summary": "Skip the model and build docs from docstrings/JSDoc only.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.anthropic_api_key",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.model",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.effort",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.max_tokens",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.max_concurrency",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.max_retries",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.request_timeout",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.fail_on_error",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.mode",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.base_branch",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.pr_branch",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.pr_title",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.commit_message",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.commit_author_name",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.commit_author_email",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.github_token",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.repository",
+            "summary": "``owner/name``, from ``GITHUB_REPOSITORY``.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.sha",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.server_url",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.api_url",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.output_path",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.validate",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.from_env",
+            "summary": "Build settings from action inputs (``INPUT_*``) and ``GITHUB_*`` variables.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/discovery.py": {
+      "key": "041d62fd25ca22a255ec07f92a39eaf97c9f8843ee877ae945a44b4231003b0f",
+      "doc": {
+        "summary": "Find the source files to document.",
+        "overview": "Glob patterns use gitignore-like semantics: ``*`` matches within one path segment,\n``**`` matches any number of segments (including none), ``?`` one character.\nPython 3.11 has no ``PurePath.full_match``, so patterns are compiled to regexes here.",
+        "symbols": [
+          {
+            "qualified_name": "compile_glob",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "matches_any",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SourceFile",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SourceFile.path",
+            "summary": "Repository-relative POSIX path.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SourceFile.absolute",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "discover",
+            "summary": "Return supported source files under ``source_paths``, sorted by path.",
+            "description": "``output_dir`` is always excluded so generated docs never feed back in.",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/docgen/__init__.py": {
+      "key": "4af2803b2edc78c3e38c43b1b7a0ce763cec02fc208aaeb81949c6e54e8b3d63",
+      "doc": {
+        "summary": "Turning extracted symbols into prose: the Claude-backed generator and an offline generator that only uses existing docstrings.",
+        "overview": "",
+        "symbols": []
+      }
+    },
+    "src/code_to_docs/docgen/base.py": {
+      "key": "d415b6fb4b328c0e9fdd8d0497a4c1d6a6ba3cd653cfc25ebd0faf54d3e1cda3",
+      "doc": {
+        "summary": "The generator interface the pipeline depends on.",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "DocGenerator",
+            "summary": "Produces prose for one module. Implementations must be thread-safe.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "DocGenerator.fingerprint",
+            "summary": "Identifies the generator configuration. Cached docs are reused only when both the source and this fingerprint are unchanged.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "DocGenerator.generate",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CheckOnlyGenerator",
+            "summary": "Stands in for a real generator in check mode: it has the fingerprint, so cached docs are recognised, but it never generates.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CheckOnlyGenerator.__init__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CheckOnlyGenerator.fingerprint",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CheckOnlyGenerator.generate",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/docgen/claude.py": {
+      "key": "661236d37698289b3ba43d0322daa55df3cfcc0c8b592dc7a3b4f0741d248441",
+      "doc": {
+        "summary": "Doc generation with the Claude API, using structured outputs.",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "FALLBACK_BETA",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ClaudeDocGenerator",
+            "summary": "One Messages API request per module.",
+            "description": "The response is constrained by ``output_config.format`` to the\n:class:`ModuleDoc` JSON schema, then validated again with pydantic.\nThe SDK client is thread-safe, so one instance serves every worker thread.",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ClaudeDocGenerator.__init__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ClaudeDocGenerator.from_settings",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ClaudeDocGenerator.fingerprint",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ClaudeDocGenerator.request_params",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ClaudeDocGenerator.generate",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "claude_fingerprint",
+            "summary": "Cache fingerprint of a Claude configuration; also used by check mode, which needs to recognise cached docs without being able to call the API.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/docgen/docstrings.py": {
+      "key": "e240ac124a4a5592806c976e4cc51100b5fa46a0fc786f5811e90ac07d2f5c1e",
+      "doc": {
+        "summary": "Best-effort parsing of Google-style, reST and JSDoc docstrings.",
+        "overview": "Used by the offline generator, which builds docs without a model.",
+        "symbols": [
+          {
+            "qualified_name": "ParsedDocstring",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ParsedDocstring.summary",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ParsedDocstring.description",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ParsedDocstring.params",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ParsedDocstring.returns",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ParsedDocstring.raises",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ParsedDocstring.example",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "parse_docstring",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/docgen/offline.py": {
+      "key": "8dfde20b59a3a8e961c3f388437d8fdeeb574f26a052aeb9c702348f16e30f0f",
+      "doc": {
+        "summary": "Generator that never calls a model: it restructures existing docstrings.",
+        "overview": "Useful for trying the action without an API key, for forks where secrets are not\navailable, and as a deterministic baseline in tests.",
+        "symbols": [
+          {
+            "qualified_name": "DocstringDocGenerator",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "DocstringDocGenerator.fingerprint",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "DocstringDocGenerator.generate",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/docgen/prompts.py": {
+      "key": "e28672354c6d714368e4fa1be2b9f5c3d17bffa3ef62b753fc5425e764f583ad",
+      "doc": {
+        "summary": "Prompt text. Bump ``PROMPT_VERSION`` whenever the wording changes in a way that should regenerate existing docs.",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "PROMPT_VERSION",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SYSTEM_PROMPT",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "build_user_prompt",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/docgen/schema.py": {
+      "key": "dbaa66248aa4c166cc516eba01ac7a713ccfc1a4d8a9163b5ffecafdd34965e1",
+      "doc": {
+        "summary": "The structured output contract between the model and the renderer.",
+        "overview": "The model returns prose only. Names, signatures, parameter types and defaults come\nfrom the parser, so a model mistake can make a description wrong but can never\ninvent an API that does not exist: the renderer drops entries whose\n``qualified_name`` does not match an extracted symbol.\n\nEvery field is required (empty string / empty list when not applicable) because\nstructured outputs need ``additionalProperties: false`` and a full ``required`` list.",
+        "symbols": [
+          {
+            "qualified_name": "ParameterDoc",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ParameterDoc.name",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ParameterDoc.description",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolDoc",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolDoc.qualified_name",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolDoc.summary",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolDoc.description",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolDoc.parameters",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolDoc.returns",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolDoc.raises",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolDoc.example",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleDoc",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleDoc.summary",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleDoc.overview",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleDoc.symbols",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleDoc.by_name",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "output_schema",
+            "summary": "JSON schema for ``output_config.format`` (descriptions guide the model).",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/errors.py": {
+      "key": "d602de5390758bdaf0505fca694e3867bc2eb3e1fc1388fc8e7f7839723a2338",
+      "doc": {
+        "summary": "Exception hierarchy. Every error raised on purpose by this package derives from :class:`CodeToDocsError`, so the CLI can turn it into a clean message and exit code.",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "CodeToDocsError",
+            "summary": "Base class for all expected failures.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ConfigError",
+            "summary": "Invalid or missing configuration (action inputs, env vars, CLI flags).",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ParseError",
+            "summary": "A source file could not be read or parsed.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "DocGenerationError",
+            "summary": "The documentation model failed for one module. Other modules can continue.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "FatalGenerationError",
+            "summary": "The documentation model cannot work at all (bad credentials, no access).",
+            "description": "Raised instead of :class:`DocGenerationError` so the pipeline stops early rather\nthan failing every remaining module the same way.",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PublishError",
+            "summary": "Committing, pushing or opening the pull request failed.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/gha.py": {
+      "key": "4f73f3ee687124fdf10228ce323f1c7d40a0ec6bb66966186fe94aae6234f66e",
+      "doc": {
+        "summary": "GitHub Actions runner integration: workflow commands, outputs, step summary.",
+        "overview": "Everything degrades to plain logging when not running inside Actions.",
+        "symbols": [
+          {
+            "qualified_name": "in_actions",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "annotation",
+            "summary": "Format a ``::warning``/``::error``/``::notice`` workflow command.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "emit_annotation",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "set_outputs",
+            "summary": "Append to ``$GITHUB_OUTPUT`` using the multi-line-safe heredoc syntax.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "write_summary",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/models.py": {
+      "key": "d81e9e6a81796414ddc0dac53b28d12523a82cb06497526ac5e79450092212bd",
+      "doc": {
+        "summary": "Language-neutral description of the code a parser extracted.",
+        "overview": "Parsers produce these; the doc generator and the renderer consume them. They are\nthe ground truth for names and signatures: the model only adds prose.",
+        "symbols": [
+          {
+            "qualified_name": "Language",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Language.PYTHON",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Language.JAVASCRIPT",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Language.TYPESCRIPT",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Language.TSX",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Language.display_name",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Language.fence",
+            "summary": "Code-fence info string for Markdown highlighting.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolKind",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolKind.FUNCTION",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolKind.METHOD",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolKind.CLASS",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolKind.INTERFACE",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolKind.TYPE_ALIAS",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolKind.ENUM",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolKind.CONSTANT",
+            "summary": "A module-level value: ``MAX_SIZE = 10`` or ``export const DEFAULTS = {...}``.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolKind.ATTRIBUTE",
+            "summary": "A class-level field: dataclass/pydantic fields, enum members, TS properties.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolKind.is_callable",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolKind.is_value",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Parameter",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Parameter.name",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Parameter.annotation",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Parameter.default",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol",
+            "summary": "A documentable declaration: function, method, class, interface, type, enum, constant or class attribute.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.name",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.qualified_name",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.kind",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.signature",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.start_line",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.end_line",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.parameters",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.returns",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.docstring",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.decorators",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.is_async",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.is_public",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.children",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Symbol.walk",
+            "summary": "Yield this symbol and all nested symbols, depth first.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleInfo",
+            "summary": "Everything extracted from one source file.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleInfo.path",
+            "summary": "Repository-relative POSIX path, e.g. ``src/pkg/mod.py``.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleInfo.language",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleInfo.source",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleInfo.symbols",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleInfo.docstring",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleInfo.has_syntax_errors",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleInfo.line_count",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleInfo.walk",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleInfo.public_only",
+            "summary": "Return a copy without private symbols (recursively).",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleInfo.is_empty",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/parsing/__init__.py": {
+      "key": "ea113494aba48118ea21c97200e3864dd81c6f67452897899217482ee9f81720",
+      "doc": {
+        "summary": "Parser registry: maps file extensions to language parsers.",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "EXTRACTOR_VERSION",
+            "summary": "Bump when parsers extract different symbols from the same source (v2: constants and class attributes), so cached docs are regenerated with the new inventory.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "EXTENSIONS",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "language_for",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "parser_for",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "parse_source",
+            "summary": "Parse ``source`` as the language implied by ``path``'s extension.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/parsing/base.py": {
+      "key": "3c0891abb1d2149b77dcac5ff3821d469b0fb9836715cbf35a16a211e2b1b6c9",
+      "doc": {
+        "summary": "Shared tree-sitter plumbing for the language parsers.",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "LanguageParser",
+            "summary": "Turns one source file into a :class:`ModuleInfo`.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "LanguageParser.language",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "LanguageParser.__init__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "LanguageParser.parse",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SourceContext",
+            "summary": "Byte-accurate access to source text (tree-sitter offsets are in bytes).",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SourceContext.__init__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SourceContext.text",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SourceContext.span",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "line_range",
+            "summary": "1-based inclusive line range of a node.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "collapse_whitespace",
+            "summary": "Join a multi-line signature onto one line without changing its tokens.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "MAX_VALUE_CHARS",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "truncate_value",
+            "summary": "Shorten a long initializer so signatures stay readable (the source link has the full text).",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "clean_docstring",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/parsing/javascript.py": {
+      "key": "3e7f5e8ca46c1c2657a03ba4d1a2345c8f4fc9eb993c4a96f0d3cebf032c6cfd",
+      "doc": {
+        "summary": "JavaScript / TypeScript / TSX extraction with tree-sitter.",
+        "overview": "The three grammars share node names for everything documented here, so one parser\nclass handles all of them. TypeScript-only nodes (interfaces, type aliases, enums,\noptional parameters) simply never appear in JavaScript trees.",
+        "symbols": [
+          {
+            "qualified_name": "JavaScriptParser",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "JavaScriptParser.__init__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/parsing/python.py": {
+      "key": "ac2d8e2e2abe3ed500e1ae11d81ce11527c9b49ca463ffac986199b231bfdc3c",
+      "doc": {
+        "summary": "Python extraction with tree-sitter-python.",
+        "overview": "tree-sitter is used rather than the stdlib :mod:`ast` so that every language goes\nthrough the same error-tolerant machinery: a file with a syntax error still yields\nthe symbols tree-sitter could recover, instead of failing outright.",
+        "symbols": [
+          {
+            "qualified_name": "PythonParser",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PythonParser.__init__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/pipeline.py": {
+      "key": "40e7b1d61b1bcd178b6ead743550e13f432625cf0c4c62e0059b277f235aa2dc",
+      "doc": {
+        "summary": "The end-to-end run: discover → parse → generate (cached, concurrent) → render → write.",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "RunResult",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RunResult.generated",
+            "summary": "Modules documented by calling the generator this run.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RunResult.reused",
+            "summary": "Modules whose cached docs were still valid.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RunResult.skipped",
+            "summary": "Files not documented, with the reason (too large, unreadable, no symbols).",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RunResult.failed",
+            "summary": "Modules the generator failed on, with the error.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RunResult.removed",
+            "summary": "Doc pages deleted because their source file is gone.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RunResult.written",
+            "summary": "Files under the output dir whose content changed (repo-relative). In check mode: files that *would* change.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RunResult.outdated",
+            "summary": "Check mode only: modules whose cached docs no longer match the source.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RunResult.documented",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RunResult.up_to_date",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "run",
+            "summary": "Run the pipeline. In :attr:`Mode.CHECK` nothing is generated or written: the result lists what a real run would regenerate, rewrite or remove.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/publish.py": {
+      "key": "53d8aef75a2e0bdd5ff36011a3d74ccaa8d1713b9dffd702a88c69dc43adb468",
+      "doc": {
+        "summary": "Publishing generated docs: commit and push, optionally opening a pull request.",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "GITHUB_API_VERSION",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Git",
+            "summary": "Thin wrapper over the git CLI, run inside the workspace.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Git.__init__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Git.run",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Git.has_staged_changes",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Git.commit",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PullRequest",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PullRequest.number",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PullRequest.url",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PullRequest.created",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "GitHubClient",
+            "summary": "The few REST calls needed to open or refresh the docs pull request.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "GitHubClient.__init__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "GitHubClient.ensure_pull_request",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PublishResult",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PublishResult.committed",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PublishResult.commit_sha",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PublishResult.branch",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PublishResult.pull_request",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "publish",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/render.py": {
+      "key": "baec5e123e3a1e314afefe89c30c3422703f6a4661808e893a494f94cd350490",
+      "doc": {
+        "summary": "Markdown rendering.",
+        "overview": "Rendering is a pure function of the parsed module and the model's prose, so a file\nwhose source did not change renders byte-for-byte the same and produces no diff.",
+        "symbols": [
+          {
+            "qualified_name": "GENERATED_MARKER",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "INDEX_FILENAME",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RenderOptions",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RenderOptions.source_url",
+            "summary": "Base URL for source links, e.g. ``https://github.com/o/r/blob/main``. A branch (not a commit SHA) keeps unchanged pages stable across commits.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "doc_path_for",
+            "summary": "Docs path of a module, relative to the output directory.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Slugger",
+            "summary": "Reproduces GitHub's heading anchors, including ``-1``, ``-2`` de-duplication.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Slugger.__init__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Slugger.slug",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "render_module",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "render_index",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/report.py": {
+      "key": "2d6e314232177a7ef1ac6c01d736243a197e5e3bfb79bc0237461a2c17e1d5c9",
+      "doc": {
+        "summary": "Human-readable summaries for the PR body, step summary and console.",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "pr_body",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "step_summary",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    }
+  }
+}

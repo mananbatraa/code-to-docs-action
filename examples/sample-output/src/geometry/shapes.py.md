@@ -11,7 +11,6 @@ Shapes know their own area and can be scaled.
 ## Contents
 
 - [`Circle`](#circle): A circle centred at the origin.
-  - [`Circle.radius`](#circleradius)
   - [`Circle.area`](#circlearea): Return the area of the circle.
   - [`Circle.scale`](#circlescale): Return a scaled copy.
 - [`Rectangle`](#rectangle)

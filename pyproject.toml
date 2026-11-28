@@ -41,7 +41,8 @@ addopts = "-ra --strict-markers"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["tests/fixtures"]
+# Generated Markdown: ruff would reformat the signatures in its code blocks.
+extend-exclude = ["tests/fixtures", "docs/api", "examples/sample-output"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "PTH", "RET", "C4", "PL"]

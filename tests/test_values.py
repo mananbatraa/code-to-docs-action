@@ -212,7 +212,7 @@ def test_render_constants_section_and_attributes() -> None:
     assert "#### `Box.size`" in page
     assert "Edge length." in page
     assert "- [`LIMIT`](#limit)" in page
-    assert "  - [`Box.size`](#boxsize)" in page
+    assert "[`Box.size`]" not in page  # attributes stay out of the contents
 
 
 def test_values_never_render_returns() -> None:
