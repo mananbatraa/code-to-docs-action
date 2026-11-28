@@ -1,1 +1,278 @@
 # code-to-docs
+
+[![CI](https://github.com/mananbatraa/code-to-docs-action/actions/workflows/ci.yml/badge.svg)](https://github.com/mananbatraa/code-to-docs-action/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+A GitHub Action that keeps a Markdown API reference in sync with your code. It
+parses **Python, JavaScript and TypeScript** with [tree-sitter], extracts every
+public function, class, method, interface, type alias and enum with its exact
+signature, asks **Claude** to explain what each one does, and opens a pull request
+with the result.
+
+- **Signatures come from the parser, prose comes from the model.** The model never
+  writes a signature, so it cannot document an API that does not exist.
+- **Only changed files cost tokens.** A content-hash manifest stores the model's
+  output; unchanged files are re-rendered from it for free, and produce no diff.
+- **Structured output.** Claude answers in a JSON schema (summary, description,
+  parameters, returns, raises, example per symbol), validated with pydantic.
+- **One reviewable PR.** Each run force-updates a single `code-to-docs/update`
+  branch and PR, so docs never land on `main` without review (or use `mode: commit`).
+- **Works without a key.** `offline: true` builds the same pages from existing
+  docstrings and JSDoc, useful for forks and for trying it out.
+
+[tree-sitter]: https://tree-sitter.github.io/tree-sitter/
+
+## Quick start
+
+1. Add an `ANTHROPIC_API_KEY` secret to your repository.
+2. In **Settings → Actions → General → Workflow permissions**, enable
+   *Allow GitHub Actions to create and approve pull requests*.
+3. Add `.github/workflows/api-docs.yml`:
+
+```yaml
+name: API docs
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/api/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: api-docs
+  cancel-in-progress: false
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mananbatraa/code-to-docs-action@main
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          paths: src
+```
+
+The next push to `main` opens a pull request titled *docs: update API reference*
+with one page per module under `docs/api/` plus an index at `docs/api/README.md`.
+See [`examples/api-docs.yml`](examples/api-docs.yml) and the
+[sample output](examples/sample-output/README.md) (generated in offline mode from
+the [test fixtures](tests/fixtures/sample_project)).
+
+## What a page looks like
+
+````markdown
+### `total`
+
+```typescript
+function total(items: LineItem[], discount = 0): number
+```
+
+Compute the total price of the items.
+
+**Parameters:**
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `LineItem[]` |  | Items in the cart. |
+| `discount` |  | `0` | Fraction to take off, between 0 and 1. |
+
+**Returns:** The total after discount.
+
+**Throws:**
+
+- RangeError: When discount is outside [0, 1].
+````
+
+Each page has a summary, an overview, a table of contents with GitHub-compatible
+anchors, sections for classes, interfaces, types and functions, and `[source]`
+links to the exact lines (when the repository is known).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Action["GitHub Action (composite, uv)"]
+        CLI["cli.py<br/>inputs → Settings"]
+        D["discovery.py<br/>glob include/exclude"]
+        P["parsing/<br/>tree-sitter Python · JS · TS · TSX"]
+        C[("docs/api/.code-to-docs.json<br/>manifest: key → ModuleDoc")]
+        G["docgen/<br/>ClaudeDocGenerator ·<br/>DocstringDocGenerator"]
+        R["render.py<br/>Markdown + index"]
+        PUB["publish.py<br/>git commit/push · PR"]
+    end
+    API[["Claude API<br/>structured outputs"]]
+    GH[["GitHub REST API"]]
+
+    CLI --> D --> P -->|ModuleInfo| C
+    C -->|cache miss| G
+    G <-->|JSON schema| API
+    G -->|ModuleDoc| C
+    C -->|cache hit / new| R --> PUB
+    PUB --> GH
+```
+
+One run, step by step:
+
+```mermaid
+sequenceDiagram
+    participant W as Workflow
+    participant A as code-to-docs
+    participant M as Manifest
+    participant C as Claude
+    participant G as GitHub
+    W->>A: push to main
+    A->>A: discover + parse every source file (tree-sitter)
+    loop each module with public symbols
+        A->>M: key = sha256(generator fingerprint, visibility, source)
+        alt key unchanged
+            M-->>A: cached ModuleDoc
+        else changed or new
+            A->>C: inventory + source, output_config.format = ModuleDoc schema
+            C-->>A: ModuleDoc JSON (validated)
+        end
+    end
+    A->>A: render pages + index, delete pages of removed files
+    alt docs changed
+        A->>G: force-push code-to-docs/update, create or update PR
+    end
+```
+
+| Module | Responsibility |
+| --- | --- |
+| [`parsing/`](src/code_to_docs/parsing) | tree-sitter grammars → language-neutral `ModuleInfo` / `Symbol` (name, kind, signature, parameters, return type, docstring/JSDoc, decorators, line range, visibility). |
+| [`discovery.py`](src/code_to_docs/discovery.py) | Walks `paths`, applies gitignore-style `**` globs, always excludes the output dir. |
+| [`docgen/claude.py`](src/code_to_docs/docgen/claude.py) | One Messages API request per module with `output_config.format` (JSON schema) and `effort`; maps API errors to retryable/fatal. |
+| [`docgen/offline.py`](src/code_to_docs/docgen/offline.py) | Same output shape from Google-style, reST and JSDoc docstrings. |
+| [`cache.py`](src/code_to_docs/cache.py) | Manifest committed next to the docs; decides which modules need the model. |
+| [`render.py`](src/code_to_docs/render.py) | Pure, deterministic Markdown rendering; merges parser facts with model prose by `qualified_name`. |
+| [`pipeline.py`](src/code_to_docs/pipeline.py) | Orchestration, thread pool, write-if-changed, stale-page cleanup. |
+| [`publish.py`](src/code_to_docs/publish.py) | `git` commit/push and the GitHub REST calls for the PR. |
+
+## Inputs
+
+| Input | Default | Description |
+| --- | --- | --- |
+| `anthropic-api-key` | | Claude API key. Required unless `offline` is true. |
+| `github-token` | `${{ github.token }}` | Token for pushing and the PR. |
+| `mode` | `pr` | `pr`, `commit` (push to the triggering branch) or `none` (just write files). |
+| `paths` | `.` | Directories/files to scan (comma or newline separated). |
+| `include` | all supported extensions | Globs of files to document. |
+| `exclude` | tests, `node_modules`, `dist`, `build`, `*.d.ts`, … | Globs to skip; replaces the defaults. |
+| `extend-exclude` | | Globs to skip in addition to the defaults. |
+| `output-dir` | `docs/api` | Where pages are written. |
+| `include-private` | `false` | Also document `_private` / non-exported / `private` / `#` members. |
+| `offline` | `false` | Docstrings only, no API calls. |
+| `model` | latest Claude Opus (see [`action.yml`](action.yml)) | Claude model ID. |
+| `effort` | `medium` | `low` … `max`; trades thoroughness for cost. |
+| `max-tokens` | `16000` | Output token cap per module. |
+| `max-concurrency` | `4` | Modules documented in parallel. |
+| `max-retries` | `4` | SDK retries on 429/5xx/network errors (exponential backoff). |
+| `max-file-bytes` | `200000` | Larger files are skipped with a warning instead of truncated. |
+| `fail-on-error` | `true` | Fail the step and skip publishing if any module fails. |
+| `base-branch` | triggering branch | Branch the docs describe (PR base, source links). |
+| `pr-branch` | `code-to-docs/update` | Branch the action owns and force-pushes. |
+| `pr-title`, `commit-message` | `docs: update API reference` | |
+| `commit-author-name`, `commit-author-email` | `github-actions[bot]` | |
+
+## Outputs
+
+| Output | Description |
+| --- | --- |
+| `changed` | `true` if anything under `output-dir` changed. |
+| `files` | Changed files, one per line. |
+| `generated-count` | Modules sent to the model this run (cache hits excluded). |
+| `failed-count` | Modules that failed. |
+| `commit-sha` | The docs commit, if any. |
+| `pr-number`, `pr-url` | The opened or updated pull request. |
+
+A run summary table is also written to the job's step summary, and per-file
+problems show up as annotations.
+
+## Design decisions
+
+**tree-sitter instead of `ast` or the TypeScript compiler.** One parsing model for
+every language, no Node toolchain in the action, and error tolerance: a file with
+a syntax error still yields every symbol tree-sitter could recover (and a warning),
+instead of failing the run.
+
+**The model writes prose, never facts.** Claude receives the source plus an
+*inventory* of extracted symbols and must return one entry per `qualified_name`.
+The renderer takes names, signatures, types, defaults and line numbers from the
+parser and only the descriptions from the model; entries for names that do not
+exist are dropped. A hallucination can make a sentence wrong, never the API.
+
+**Structured outputs over free-form Markdown.** The response is constrained to the
+`ModuleDoc` JSON schema (`output_config.format`), then validated again. That makes
+the output renderable in one consistent layout, cacheable as data, and testable.
+
+**Content-addressed cache committed with the docs.** The key is
+`sha256(generator fingerprint, visibility, source)`, where the fingerprint covers
+model, effort and prompt version. Changing any of them regenerates exactly the
+affected pages. The manifest stores the structured output, so layout changes to
+the renderer re-render everything without a single API call.
+
+**Deterministic rendering, branch links.** Pages are a pure function of their
+inputs and are only written when their content changes. Source links point at the
+branch, not the commit SHA, so an unrelated commit does not touch every page.
+
+**One owned PR branch.** Each run rebuilds `code-to-docs/update` from the base
+branch and force-pushes it, then updates the open PR (or opens one). Reviewers see
+one PR that always reflects the latest code instead of a pile of stale ones.
+Pushes made with `GITHUB_TOKEN` do not trigger workflows, so there is no loop.
+
+**Partial failure is normal.** A rate-limited or refused module is reported (step
+summary, annotation, PR body) and keeps its previous prose; the rest of the run
+continues. Bad credentials or an unknown model are fatal and stop the run early.
+Large files are skipped with a warning rather than silently truncated.
+
+**Model choice and cost.** Defaults to the latest Claude Opus model at `medium` effort, one
+request per changed module, and enables the API's server-side refusal fallback.
+Steady-state cost scales with how much code changes per push, not repo size.
+
+## Run it locally
+
+```bash
+uv sync
+# Docs from docstrings only, no key needed:
+uv run code-to-docs generate --offline --paths src --output-dir docs/api
+# With Claude:
+ANTHROPIC_API_KEY=sk-ant-... uv run code-to-docs generate --paths src
+# See what the parser extracts:
+uv run code-to-docs inspect src/code_to_docs/render.py
+```
+
+Locally `mode` defaults to `none` (files only). Every action input can also be
+passed as an `INPUT_<NAME>` environment variable.
+
+## Development
+
+```bash
+uv sync
+uv run pytest            # unit + integration tests, LLM mocked
+uv run ruff check . && uv run ruff format --check .
+uv run mypy              # strict
+```
+
+Tests never call the real API: the Claude generator is exercised through the real
+Anthropic SDK with a mocked HTTP transport (so the exact request body is asserted),
+and publishing runs against real git repositories with a local bare `origin` and a
+mocked GitHub REST API. CI runs the suite on Python 3.11–3.13 and runs the action
+itself, offline, against the sample project.
+
+## Limitations
+
+- Languages: Python, JavaScript (incl. JSX), TypeScript (incl. TSX). CommonJS
+  `module.exports` is not tracked; files without ES exports document every
+  top-level declaration.
+- Class attributes, dataclass fields and module-level constants are not
+  documented yet.
+- Very large files (over `max-file-bytes`) are skipped rather than chunked.
+
+## License
+
+[MIT](LICENSE)

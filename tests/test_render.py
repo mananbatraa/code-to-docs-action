@@ -126,6 +126,12 @@ def test_typescript_fixture_renders_sections_in_order() -> None:
     assert "```typescript\nfunction total(items: LineItem[], discount = 0): number\n```" in md
 
 
+def test_javascript_uses_throws_label() -> None:
+    module = parse_source("m.js", "export function f() {}\n")
+    doc = ModuleDoc(summary="", overview="", symbols=[sym("f", raises=["TypeError: bad"])])
+    assert "**Throws:**\n\n- TypeError: bad" in render_module(module, doc)
+
+
 def test_duplicate_names_get_unique_anchors() -> None:
     src = (
         "class A:\n    def run(self): ...\nclass B:\n    def run(self): ...\ndef Contents(): ...\n"
