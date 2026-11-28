@@ -52,6 +52,7 @@ def parse_docstring(text: str | None) -> ParsedDocstring:  # noqa: PLR0915 (one-
     section: str | None = None
     current_param: str | None = None
     example_lines: list[str] = []
+    item_indent: int | None = None
 
     for raw in text.splitlines():
         line = raw.strip()
@@ -67,6 +68,7 @@ def parse_docstring(text: str | None) -> ParsedDocstring:  # noqa: PLR0915 (one-
         if header and header.group(1).lower() in _GOOGLE_SECTIONS:
             section = _GOOGLE_SECTIONS[header.group(1).lower()]
             current_param = None
+            item_indent = None
             continue
 
         if m := _REST_PARAM_RE.match(line) or _JSDOC_PARAM_RE.match(line):
@@ -110,9 +112,12 @@ def parse_docstring(text: str | None) -> ParsedDocstring:  # noqa: PLR0915 (one-
             continue
         if section == "raises":
             if line:
+                indent = len(raw) - len(raw.lstrip())
+                if item_indent is None:
+                    item_indent = indent
                 if m := _GOOGLE_ITEM_RE.match(line):
                     result.raises.append(f"{m.group(1)}: {m.group(2).strip()}")
-                elif result.raises:
+                elif result.raises and indent > item_indent:
                     result.raises[-1] = f"{result.raises[-1]} {line}"
                 else:
                     result.raises.append(line)

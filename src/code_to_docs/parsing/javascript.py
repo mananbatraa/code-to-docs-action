@@ -179,7 +179,9 @@ class JavaScriptParser(LanguageParser):
             start_line=start,
             end_line=end,
             docstring=_jsdoc_before(outer, ctx),
-            decorators=_decorators(node, ctx),
+            decorators=_decorators(outer, ctx) + _decorators(node, ctx)
+            if outer is not node
+            else _decorators(node, ctx),
             children=tuple(children),
         )
 
