@@ -7,7 +7,7 @@ import json
 
 from code_to_docs.models import ModuleInfo
 
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 
 SYSTEM_PROMPT = """\
 You write API reference documentation for source code. Your output is rendered \
@@ -26,7 +26,12 @@ when to use it, then the details that would surprise them (side effects, \
 mutation, I/O, error cases, performance). Be concise. Use Markdown inline code \
 for identifiers. Do not use headings. Examples must use the real names and \
 signatures, and should be short; leave the example empty for trivial members \
-such as simple getters."""
+such as simple getters.
+
+Inventory items of kind `constant` (module-level values) and `attribute` (class \
+fields, enum members, properties) only need a `summary` saying what the value \
+means and, when useful, a `description` of valid values or units; leave their \
+`parameters`, `returns`, `raises` and `example` empty."""
 
 
 def build_user_prompt(module: ModuleInfo) -> str:

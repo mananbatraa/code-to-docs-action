@@ -19,6 +19,7 @@ from code_to_docs.parsing.base import (
     clean_docstring,
     collapse_whitespace,
     line_range,
+    truncate_value,
 )
 
 _FUNCTION_DECLS = frozenset({"function_declaration", "generator_function_declaration"})
@@ -28,6 +29,8 @@ _FUNCTION_VALUES = frozenset(
 )
 _CLASS_VALUES = frozenset({"class"})
 _METHOD_NODES = frozenset({"method_definition", "method_signature", "abstract_method_signature"})
+_FIELD_NODES = frozenset({"public_field_definition", "field_definition"})
+_CONSTANT_NAME = re.compile(r"^_*[A-Z][A-Z0-9_]*$")
 _TYPE_DECLS: dict[str, SymbolKind] = {
     "interface_declaration": SymbolKind.INTERFACE,
     "type_alias_declaration": SymbolKind.TYPE_ALIAS,
@@ -69,8 +72,12 @@ class JavaScriptParser(LanguageParser):
         for item in found:
             # Scripts without any export statement document every top-level
             # declaration; modules document only what they export.
-            public = item.exported or item.symbol.name in clause_exports or not has_exports
             sym = item.symbol
+            public = item.exported or sym.name in clause_exports
+            if not has_exports:
+                # A script has no exports, so every function and class is its API,
+                # but only UPPER_CASE constants: `const el = document...` is not.
+                public = sym.kind is not SymbolKind.CONSTANT or bool(_CONSTANT_NAME.match(sym.name))
             symbols.append(sym if sym.is_public == public else replace(sym, is_public=public))
         return symbols, _module_doc(root, ctx)
 
@@ -100,10 +107,12 @@ class JavaScriptParser(LanguageParser):
                 if declarator.type != "variable_declarator":
                     continue
                 value = declarator.child_by_field_name("value")
-                if value is None or value.type not in _FUNCTION_VALUES | _CLASS_VALUES:
-                    continue
-                name = ctx.text(declarator.child_by_field_name("name"))
-                symbols.append(self._from_value(name, value, outer=outer, ctx=ctx))
+                name_node = declarator.child_by_field_name("name")
+                if value is not None and value.type in _FUNCTION_VALUES | _CLASS_VALUES:
+                    name = ctx.text(name_node)
+                    symbols.append(self._from_value(name, value, outer=outer, ctx=ctx))
+                elif _is_const(node) and name_node is not None and name_node.type == "identifier":
+                    symbols.append(self._constant(declarator, outer, ctx))
             return symbols
         if kind == "ambient_declaration":  # `declare function f(): void;`
             inner = node.named_children[0] if node.named_children else None
@@ -167,6 +176,8 @@ class JavaScriptParser(LanguageParser):
             for member in body.named_children:
                 if member.type in _METHOD_NODES:
                     children.append(self._method(member, ctx, parent=name))
+                elif member.type in _FIELD_NODES:
+                    children.append(self._field(member, ctx, parent=name))
         signature = _head(node, ctx)
         if node.type in _CLASS_VALUES and not signature.startswith("class " + name):
             signature = f"class {name}" + signature.removeprefix("class")
@@ -209,6 +220,77 @@ class JavaScriptParser(LanguageParser):
             is_public=is_public,
         )
 
+    def _constant(self, declarator: Node, outer: Node, ctx: SourceContext) -> Symbol:
+        name = ctx.text(declarator.child_by_field_name("name"))
+        annotation = _type_text(ctx, declarator.child_by_field_name("type"))
+        value = declarator.child_by_field_name("value")
+        signature = f"const {name}"
+        if annotation:
+            signature += f": {annotation}"
+        if value is not None:
+            signature += f" = {truncate_value(ctx.text(value))}"
+        start, end = line_range(outer)
+        return Symbol(
+            name=name,
+            qualified_name=name,
+            kind=SymbolKind.CONSTANT,
+            signature=signature,
+            start_line=start,
+            end_line=end,
+            returns=annotation,
+            docstring=_jsdoc_before(outer, ctx),
+        )
+
+    def _field(self, node: Node, ctx: SourceContext, parent: str) -> Symbol:
+        """A class property. Arrow-function properties (``onClick = () => {}``) are
+        documented as methods, since that is how callers use them."""
+        name_node = node.child_by_field_name("name") or node.child_by_field_name("property")
+        name = ctx.text(name_node)
+        accessibility = next(
+            (ctx.text(c) for c in node.named_children if c.type == "accessibility_modifier"),
+            "public",
+        )
+        value = node.child_by_field_name("value")
+        annotation = _type_text(ctx, node.child_by_field_name("type"))
+        start_byte = _after_decorators(node)
+        if value is not None and value.type in _FUNCTION_VALUES:
+            params = value.child_by_field_name("parameters") or value.child_by_field_name(
+                "parameter"
+            )
+            returns = _type_text(ctx, value.child_by_field_name("return_type"))
+            name_end = name_node.end_byte if name_node is not None else value.start_byte
+            signature = collapse_whitespace(ctx.span(start_byte, name_end))
+            signature += _params_text(ctx, params)
+            if returns:
+                signature += f": {returns}"
+            kind, parameters, is_async = (
+                SymbolKind.METHOD,
+                tuple(_parameters(params, ctx)),
+                _has_token(value, "async"),
+            )
+        else:
+            if value is not None:
+                head = collapse_whitespace(ctx.span(start_byte, value.start_byte))
+                signature = f"{head} {truncate_value(ctx.text(value))}"
+            else:
+                signature = collapse_whitespace(ctx.span(start_byte, node.end_byte))
+            kind, parameters, is_async, returns = SymbolKind.ATTRIBUTE, (), False, annotation
+        start, end = line_range(node)
+        return Symbol(
+            name=name,
+            qualified_name=f"{parent}.{name}",
+            kind=kind,
+            signature=signature.rstrip(";").rstrip(),
+            start_line=start,
+            end_line=end,
+            parameters=parameters,
+            returns=returns,
+            docstring=_jsdoc_before(node, ctx),
+            decorators=_decorators(node, ctx),
+            is_async=is_async,
+            is_public=accessibility == "public" and not name.startswith("#"),
+        )
+
     def _type_decl(self, node: Node, outer: Node, ctx: SourceContext, kind: SymbolKind) -> Symbol:
         name = ctx.text(node.child_by_field_name("name"))
         text = ctx.text(node)
@@ -234,13 +316,22 @@ def _head(node: Node, ctx: SourceContext) -> str:
     """Declaration text up to (not including) its body, on one line."""
     body = node.child_by_field_name("body")
     end = body.start_byte if body is not None else node.end_byte
+    text = collapse_whitespace(ctx.span(_after_decorators(node), end))
+    return text.rstrip(";").rstrip()
+
+
+def _after_decorators(node: Node) -> int:
+    """Start byte of ``node`` past its decorators, which the TS grammar nests inside
+    the declaration; they are shown as badges, not in the signature."""
     start = node.start_byte
-    # Decorators are part of the node in the TS grammar; keep them out of the signature.
     for child in node.children:
         if child.type == "decorator":
             start = max(start, child.end_byte)
-    text = collapse_whitespace(ctx.span(start, end))
-    return text.rstrip(";").rstrip()
+    return start
+
+
+def _is_const(declaration: Node) -> bool:
+    return any(child.type == "const" for child in declaration.children)
 
 
 def _decorators(node: Node, ctx: SourceContext) -> tuple[str, ...]:

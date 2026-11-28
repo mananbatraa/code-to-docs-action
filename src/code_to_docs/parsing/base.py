@@ -67,6 +67,16 @@ def collapse_whitespace(text: str) -> str:
     return " ".join(text.split())
 
 
+MAX_VALUE_CHARS = 80
+
+
+def truncate_value(value: str, limit: int = MAX_VALUE_CHARS) -> str:
+    """Shorten a long initializer so signatures stay readable (the source link has
+    the full text)."""
+    value = collapse_whitespace(value)
+    return value if len(value) <= limit else value[: limit - 1].rstrip() + "…"
+
+
 def clean_docstring(text: str) -> str | None:
     cleaned = inspect.cleandoc(text).strip()
     return cleaned or None

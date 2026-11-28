@@ -20,6 +20,7 @@ _SECTIONS: tuple[tuple[str, tuple[SymbolKind, ...]], ...] = (
     ("Classes", (SymbolKind.CLASS,)),
     ("Interfaces", (SymbolKind.INTERFACE,)),
     ("Types", (SymbolKind.TYPE_ALIAS, SymbolKind.ENUM)),
+    ("Constants", (SymbolKind.CONSTANT,)),
     ("Functions", (SymbolKind.FUNCTION,)),
 )
 
@@ -158,7 +159,9 @@ def _render_symbol(
 
     lines += _parameters_table(symbol, doc)
 
-    if doc is not None and doc.returns:
+    if symbol.kind.is_value:
+        pass  # the annotation is in the signature; "returns" means nothing here
+    elif doc is not None and doc.returns:
         lines += [f"**Returns:** {doc.returns.strip()}", ""]
     elif symbol.returns and symbol.kind.is_callable and symbol.returns not in ("None", "void"):
         lines += [f"**Returns:** `{symbol.returns}`", ""]

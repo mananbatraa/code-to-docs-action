@@ -11,6 +11,10 @@ from code_to_docs.parsing.base import LanguageParser
 from code_to_docs.parsing.javascript import JavaScriptParser
 from code_to_docs.parsing.python import PythonParser
 
+EXTRACTOR_VERSION = 2
+"""Bump when parsers extract different symbols from the same source (v2: constants
+and class attributes), so cached docs are regenerated with the new inventory."""
+
 EXTENSIONS: dict[str, Language] = {
     ".py": Language.PYTHON,
     ".pyi": Language.PYTHON,
@@ -44,4 +48,11 @@ def parse_source(path: str, source: str) -> ModuleInfo:
     return parser_for(language).parse(path, source)
 
 
-__all__ = ["EXTENSIONS", "LanguageParser", "language_for", "parse_source", "parser_for"]
+__all__ = [
+    "EXTENSIONS",
+    "EXTRACTOR_VERSION",
+    "LanguageParser",
+    "language_for",
+    "parse_source",
+    "parser_for",
+]

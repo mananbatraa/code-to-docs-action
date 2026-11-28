@@ -20,10 +20,17 @@ from code_to_docs.parsing.base import (
     clean_docstring,
     collapse_whitespace,
     line_range,
+    truncate_value,
 )
 
 _STRING_RE = re.compile(r"^[rRbBuU]*(\"\"\"|'''|\"|')(.*)\1$", re.DOTALL)
 _RECEIVERS = frozenset({"self", "cls", "mcs", "metacls"})
+_CONSTANT_NAME = re.compile(r"^_*[A-Z][A-Z0-9_]*$")
+_TYPE_ALIAS_ANNOTATIONS = frozenset(
+    {"TypeAlias", "typing.TypeAlias", "typing_extensions.TypeAlias"}
+)
+# Assignments that declare typing machinery rather than a documentable value.
+_TYPING_FACTORIES = frozenset({"TypeVar", "ParamSpec", "TypeVarTuple"})
 
 
 class PythonParser(LanguageParser):
@@ -34,7 +41,7 @@ class PythonParser(LanguageParser):
         exported = _dunder_all(root, ctx)
         symbols: list[Symbol] = []
         for node in root.named_children:
-            symbol = self._definition(node, ctx, parent=None)
+            symbol = self._definition(node, ctx, parent=None) or _module_value(node, ctx, exported)
             if symbol is None:
                 continue
             if exported is not None:
@@ -118,7 +125,9 @@ class PythonParser(LanguageParser):
         children: list[Symbol] = []
         if body is not None:
             for child in body.named_children:
-                member = self._definition(child, ctx, parent=qualified)
+                member = self._definition(child, ctx, parent=qualified) or _class_attribute(
+                    child, ctx, parent=qualified
+                )
                 if member is not None:
                     children.append(member)
 
@@ -135,6 +144,137 @@ class PythonParser(LanguageParser):
             is_public=_is_public_name(name),
             children=tuple(children),
         )
+
+
+def _module_value(node: Node, ctx: SourceContext, exported: frozenset[str] | None) -> Symbol | None:
+    """A module-level constant or type alias.
+
+    Plain lower-case assignments (``log = logging.getLogger()``) are implementation
+    detail, so a value is documented only when it looks like part of the API: an
+    UPPER_CASE name, a type annotation, an explicit ``TypeAlias``/``type`` alias, or
+    a listing in ``__all__``.
+    """
+    if node.type == "type_alias_statement":
+        names = [c for c in node.named_children if c.type == "type"]
+        name = collapse_whitespace(ctx.text(names[0])) if names else ""
+        start, end = line_range(node)
+        return Symbol(
+            name=name,
+            qualified_name=name,
+            kind=SymbolKind.TYPE_ALIAS,
+            signature=collapse_whitespace(ctx.text(node)),
+            start_line=start,
+            end_line=end,
+            docstring=_value_docstring(node, ctx),
+            is_public=_is_public_name(name),
+        )
+    parts = _assignment_parts(node, ctx)
+    if parts is None:
+        return None
+    name, annotation, value = parts
+    is_alias = annotation in _TYPE_ALIAS_ANNOTATIONS
+    listed = exported is not None and name in exported
+    if not (is_alias or listed or annotation or _CONSTANT_NAME.match(name)):
+        return None
+    kind = SymbolKind.TYPE_ALIAS if is_alias else SymbolKind.CONSTANT
+    return _value_symbol(
+        node, ctx, name=name, qualified=name, kind=kind, annotation=annotation, value=value
+    )
+
+
+def _class_attribute(node: Node, ctx: SourceContext, parent: str) -> Symbol | None:
+    """A field declared in a class body: dataclass/pydantic fields, enum members,
+    class constants. Instance attributes set in ``__init__`` are not included."""
+    parts = _assignment_parts(node, ctx)
+    if parts is None:
+        return None
+    name, annotation, value = parts
+    return _value_symbol(
+        node,
+        ctx,
+        name=name,
+        qualified=f"{parent}.{name}",
+        kind=SymbolKind.ATTRIBUTE,
+        annotation=annotation,
+        value=value,
+    )
+
+
+def _assignment_parts(node: Node, ctx: SourceContext) -> tuple[str, str | None, str | None] | None:
+    """``(name, annotation, value)`` of a single-target assignment statement."""
+    if node.type != "expression_statement" or node.named_child_count != 1:
+        return None
+    assign = node.named_children[0]
+    if assign.type != "assignment":
+        return None
+    left = assign.child_by_field_name("left")
+    if left is None or left.type != "identifier":
+        return None  # tuple unpacking, attribute or subscript targets
+    name = ctx.text(left)
+    if name.startswith("__") and name.endswith("__"):
+        return None  # __all__, __slots__, __version__ ...
+    right = assign.child_by_field_name("right")
+    if right is not None and right.type in ("assignment", "augmented_assignment"):
+        return None  # chained `a = b = 1`
+    if right is not None and right.type == "call":
+        callee = ctx.text(right.child_by_field_name("function")).rsplit(".", 1)[-1]
+        if callee in _TYPING_FACTORIES:
+            return None
+    return name, _opt(ctx, assign.child_by_field_name("type")), _opt(ctx, right)
+
+
+def _value_symbol(
+    node: Node,
+    ctx: SourceContext,
+    *,
+    name: str,
+    qualified: str,
+    kind: SymbolKind,
+    annotation: str | None,
+    value: str | None,
+) -> Symbol:
+    signature = name
+    if annotation:
+        signature += f": {annotation}"
+    if value is not None:
+        signature += f" = {truncate_value(value)}"
+    start, end = line_range(node)
+    return Symbol(
+        name=name,
+        qualified_name=qualified,
+        kind=kind,
+        signature=signature,
+        start_line=start,
+        end_line=end,
+        returns=annotation,
+        docstring=_value_docstring(node, ctx),
+        is_public=_is_public_name(name),
+    )
+
+
+def _value_docstring(node: Node, ctx: SourceContext) -> str | None:
+    """Docs for an assignment: a string literal right after it (PEP 257 "attribute
+    docstring"), or ``#:`` comment lines right above it (Sphinx autodoc style)."""
+    nxt = node.next_named_sibling
+    if (
+        nxt is not None
+        and nxt.type == "expression_statement"
+        and nxt.named_child_count == 1
+        and nxt.named_children[0].type == "string"
+        and nxt.start_point[0] - node.end_point[0] <= 1
+    ):
+        return _string_value(ctx.text(nxt.named_children[0]))
+    lines: list[str] = []
+    prev = node.prev_named_sibling
+    row = node.start_point[0]
+    while prev is not None and prev.type == "comment" and prev.end_point[0] == row - 1:
+        text = ctx.text(prev)
+        if not text.startswith("#:"):
+            break
+        lines.append(text.removeprefix("#:").strip())
+        row = prev.start_point[0]
+        prev = prev.prev_named_sibling
+    return clean_docstring("\n".join(reversed(lines))) if lines else None
 
 
 def _parameters(node: Node | None, ctx: SourceContext) -> list[Parameter]:

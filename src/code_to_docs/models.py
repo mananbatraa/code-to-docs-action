@@ -44,10 +44,18 @@ class SymbolKind(StrEnum):
     INTERFACE = "interface"
     TYPE_ALIAS = "type"
     ENUM = "enum"
+    CONSTANT = "constant"
+    """A module-level value: ``MAX_SIZE = 10`` or ``export const DEFAULTS = {...}``."""
+    ATTRIBUTE = "attribute"
+    """A class-level field: dataclass/pydantic fields, enum members, TS properties."""
 
     @property
     def is_callable(self) -> bool:
         return self in (SymbolKind.FUNCTION, SymbolKind.METHOD)
+
+    @property
+    def is_value(self) -> bool:
+        return self in (SymbolKind.CONSTANT, SymbolKind.ATTRIBUTE)
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,7 +67,8 @@ class Parameter:
 
 @dataclass(frozen=True, slots=True)
 class Symbol:
-    """A documentable declaration: function, method, class, interface, type or enum."""
+    """A documentable declaration: function, method, class, interface, type, enum,
+    constant or class attribute."""
 
     name: str
     qualified_name: str

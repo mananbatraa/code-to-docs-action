@@ -21,6 +21,7 @@ def test_typescript_fixture() -> None:
         "LineItem",
         "total",
         "Cart",
+        "Cart.items",
         "Cart.add",
         "Cart.reset",
         "Cart.empty",
@@ -29,6 +30,7 @@ def test_typescript_fixture() -> None:
     ]
     public = [s.qualified_name for s in module.public_only().walk()]
     assert "Cart.reset" not in public  # private method
+    assert "Cart.items" not in public  # private field
     assert "internalHelper" not in public  # not exported from a module with exports
 
     total = module.symbols[1]
@@ -69,13 +71,15 @@ def test_arrow_functions_and_function_expressions() -> None:
         "export const notAFunction = 42;\n"
     )
     module = parse(src)
-    add, ident, legacy = module.symbols
+    add, ident, legacy, value = module.symbols
     assert add.signature == "async add(a: number, b: number = 1): Promise<number>"
     assert add.is_async
     assert add.parameters == (Parameter("a", "number"), Parameter("b", "number", "1"))
     assert ident.signature == "id(x)"
     assert ident.parameters == (Parameter("x"),)
     assert legacy.signature == "legacy(y)"
+    assert value.kind is SymbolKind.CONSTANT
+    assert value.signature == "const notAFunction = 42"
 
 
 def test_optional_and_rest_parameters() -> None:

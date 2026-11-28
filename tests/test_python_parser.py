@@ -20,6 +20,7 @@ def test_fixture_module_structure() -> None:
     assert module.docstring == "Basic 2D shapes.\n\nShapes know their own area and can be scaled."
     assert names(module) == [
         "Circle",
+        "Circle.radius",
         "Circle.area",
         "Circle.scale",
         "Circle._cache_key",

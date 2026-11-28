@@ -2,7 +2,7 @@
   "version": 1,
   "modules": {
     "src/geometry/shapes.py": {
-      "key": "53a13afb6c1fb30609bf19d7ff844f0e9867ff93322db4ef46a092d49942d3a9",
+      "key": "f1b5543d8b98fcb096cd77a851c6a5743c1f952ff038a41bd8520ecc9aa9b747",
       "doc": {
         "summary": "Basic 2D shapes.",
         "overview": "Shapes know their own area and can be scaled.",
@@ -10,6 +10,15 @@
           {
             "qualified_name": "Circle",
             "summary": "A circle centred at the origin.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Circle.radius",
+            "summary": "",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -81,7 +90,7 @@
       }
     },
     "web/cart.ts": {
-      "key": "b4fc7eb303cbcdd7ed9a023f018f0c631a469d8259cfb9d8446518b30fbd5c9c",
+      "key": "7c7fb9be8461b5b931b9a6c35335eba95094c8f67d90aad751111c219942e690",
       "doc": {
         "summary": "Shopping cart helpers.",
         "overview": "",
@@ -155,7 +164,7 @@
       }
     },
     "web/util.js": {
-      "key": "36a6663264fa00d1a72d412e509473be8e7928fd1a34418ffba5ffdc0c29df49",
+      "key": "e8f78be793d48cb1898a9900a433a3088716bed9b309d95ca1ff4ec96a7838c0",
       "doc": {
         "summary": "",
         "overview": "",

@@ -18,6 +18,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from code_to_docs.docgen.schema import ModuleDoc
+from code_to_docs.parsing import EXTRACTOR_VERSION
 
 log = logging.getLogger(__name__)
 
@@ -25,9 +26,23 @@ MANIFEST_FILENAME = ".code-to-docs.json"
 MANIFEST_VERSION = 1
 
 
-def content_key(source: str, fingerprint: str, *, include_private: bool) -> str:
+def content_key(
+    source: str,
+    fingerprint: str,
+    *,
+    include_private: bool,
+    extractor_version: int = EXTRACTOR_VERSION,
+) -> str:
+    """Cache key of one module's docs: changes when the source, the generator
+    configuration, the visibility setting or the parsers' output format changes."""
     digest = hashlib.sha256()
-    for part in (fingerprint, "private" if include_private else "public", source):
+    parts = (
+        fingerprint,
+        "private" if include_private else "public",
+        f"extractor-v{extractor_version}",
+        source,
+    )
+    for part in parts:
         digest.update(part.encode("utf-8"))
         digest.update(b"\0")
     return digest.hexdigest()

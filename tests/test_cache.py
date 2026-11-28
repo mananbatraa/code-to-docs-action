@@ -15,6 +15,7 @@ def test_content_key_depends_on_every_input() -> None:
     assert base != content_key("src2", "fp", include_private=False)
     assert base != content_key("src", "fp2", include_private=False)
     assert base != content_key("src", "fp", include_private=True)
+    assert base != content_key("src", "fp", include_private=False, extractor_version=1)
     # Field boundaries matter: ("ab", "c") must not collide with ("a", "bc").
     assert content_key("c", "ab", include_private=False) != content_key(
         "bc", "a", include_private=False
