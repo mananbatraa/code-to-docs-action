@@ -33,7 +33,7 @@ LLM is always mocked: real Anthropic SDK over an `httpx2.MockTransport`.
 
 ## Next steps
 
-1. Check the first CI run on GitHub (action smoke test uses `uv run --python 3.12`).
+1. First GitHub CI run passed (tests on 3.11-3.13 + offline action smoke test).
 2. Document class attributes / dataclass fields / TS class properties and
    module-level constants (new `SymbolKind.ATTRIBUTE`/`CONSTANT`).
 3. Chunk very large files instead of skipping (split by top-level symbol).
