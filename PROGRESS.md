@@ -26,18 +26,38 @@ Done:
   3.11–3.13, offline action smoke test), example workflow, sample output, README
   with Mermaid diagrams and design decisions.
 
+**Run 2 (Nov 28, 4:40 PM Phoenix): values, check mode, dogfooding.**
+
+Done:
+- `SymbolKind.CONSTANT` / `ATTRIBUTE`. Python: UPPER_CASE, annotated or
+  `__all__`-listed module assignments, PEP 695 `type` and `TypeAlias` aliases,
+  class-body fields/enum members; attribute docstrings (string after) or `#:`
+  comments; skips TypeVar/ParamSpec, dunders, unpacking, chained targets.
+  JS/TS: `const` values (exported; UPPER_CASE only in scripts), class
+  properties (TS `public_field_definition`, JS `field_definition`), arrow
+  properties as methods. Long initializers truncated (`truncate_value`).
+- `EXTRACTOR_VERSION` (now 2) in the cache key; `PROMPT_VERSION` 2.
+- Renderer: "Constants" section; attributes rendered under their class but
+  kept out of the contents list; no "Returns" for values.
+- `mode: check`: no generation, no writes, no key/token; reports outdated
+  modules, files that would change, pages that would be removed; exit 1,
+  annotations, step summary. `CheckOnlyGenerator` + `claude_fingerprint()`.
+- Dogfood: `docs/api/` is this repo's own reference (offline), CI job
+  "API docs are up to date" runs the action with `mode: check`.
+  **After changing anything in `src/`, run `scripts/update-docs.sh`** or CI fails.
+- README: check-mode usage, "what counts as API", updated limitations.
+
 ## Tests
 
-170 passed (pytest), 97% line coverage. ruff + ruff format + mypy --strict clean.
+191 passed (pytest). ruff + ruff format + mypy --strict clean.
 LLM is always mocked: real Anthropic SDK over an `httpx2.MockTransport`.
+CI green on run 1's commits and the constants commit.
 
 ## Next steps
 
-1. First GitHub CI run passed (tests on 3.11-3.13 + offline action smoke test).
-2. Document class attributes / dataclass fields / TS class properties and
-   module-level constants (new `SymbolKind.ATTRIBUTE`/`CONSTANT`).
-3. Chunk very large files instead of skipping (split by top-level symbol).
-4. Prompt caching for the shared system prompt + schema when modules are many.
-5. Optional `changed-only` mode for PR events (comment a docs preview on the PR).
-6. Dogfood: workflow in this repo that documents `src/` (offline when no secret).
-7. Final polish pass + README screenshot/GIF of a generated PR (last run).
+1. Chunk very large files instead of skipping (split by top-level symbol).
+2. Optional PR-comment preview on pull_request events (which pages change).
+3. Prompt caching only pays off above the model's minimum cacheable prefix;
+   the system prompt + schema are below it today, so skipped on purpose.
+4. Final polish pass + README screenshot of a generated page/PR (last run,
+   Nov 29 10:40 PM).

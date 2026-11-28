@@ -6,8 +6,8 @@
 
 A GitHub Action that keeps a Markdown API reference in sync with your code. It
 parses **Python, JavaScript and TypeScript** with [tree-sitter], extracts every
-public function, class, method, interface, type alias and enum with its exact
-signature, asks **Claude** to explain what each one does, and opens a pull request
+public function, class, method, interface, type alias, enum, constant and class
+attribute with its exact signature, asks **Claude** to explain what each one does, and opens a pull request
 with the result.
 
 - **Signatures come from the parser, prose comes from the model.** The model never
@@ -20,6 +20,10 @@ with the result.
   branch and PR, so docs never land on `main` without review (or use `mode: commit`).
 - **Works without a key.** `offline: true` builds the same pages from existing
   docstrings and JSDoc, useful for forks and for trying it out.
+- **A CI gate for stale docs.** `mode: check` makes no API calls and writes
+  nothing; it fails the job (with file annotations) when the committed docs no
+  longer match the code. This repository [documents itself](docs/api/README.md)
+  and checks it on every push.
 
 [tree-sitter]: https://tree-sitter.github.io/tree-sitter/
 
@@ -62,6 +66,28 @@ with one page per module under `docs/api/` plus an index at `docs/api/README.md`
 See [`examples/api-docs.yml`](examples/api-docs.yml) and the
 [sample output](examples/sample-output/README.md) (generated in offline mode from
 the [test fixtures](tests/fixtures/sample_project)).
+
+### Fail pull requests whose docs are stale
+
+If you would rather have contributors commit docs with their change (for example
+generated locally with `code-to-docs generate`), gate pull requests instead:
+
+```yaml
+on: pull_request
+jobs:
+  api-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mananbatraa/code-to-docs-action@main
+        with:
+          mode: check   # no API key, no token, writes nothing
+          paths: src
+          base-branch: main   # source links in the pages point at main
+```
+
+Check mode uses the same model/effort settings as the run that generated the
+docs to recognise them, so keep `model`, `effort` and `offline` in sync.
 
 ## What a page looks like
 
@@ -159,7 +185,7 @@ sequenceDiagram
 | --- | --- | --- |
 | `anthropic-api-key` | | Claude API key. Required unless `offline` is true. |
 | `github-token` | `${{ github.token }}` | Token for pushing and the PR. |
-| `mode` | `pr` | `pr`, `commit` (push to the triggering branch) or `none` (just write files). |
+| `mode` | `pr` | `pr`, `commit` (push to the triggering branch), `none` (just write files) or `check` (fail if committed docs are stale; no API calls, no key needed). |
 | `paths` | `.` | Directories/files to scan (comma or newline separated). |
 | `include` | all supported extensions | Globs of files to document. |
 | `exclude` | tests, `node_modules`, `dist`, `build`, `*.d.ts`, … | Globs to skip; replaces the defaults. |
@@ -183,7 +209,7 @@ sequenceDiagram
 
 | Output | Description |
 | --- | --- |
-| `changed` | `true` if anything under `output-dir` changed. |
+| `changed` | `true` if anything under `output-dir` changed (in `check` mode: would change). |
 | `files` | Changed files, one per line. |
 | `generated-count` | Modules sent to the model this run (cache hits excluded). |
 | `failed-count` | Modules that failed. |
@@ -200,6 +226,15 @@ every language, no Node toolchain in the action, and error tolerance: a file wit
 a syntax error still yields every symbol tree-sitter could recover (and a warning),
 instead of failing the run.
 
+**What counts as API.** Functions, classes, methods, interfaces, type aliases and
+enums always. Values only when they look deliberate: in Python, module-level names
+that are UPPER_CASE, annotated, listed in `__all__` or declared as type aliases
+(`log = logging.getLogger()` is not documented, `TypeVar`s are skipped), plus
+class-body fields such as dataclass/pydantic fields and enum members, with PEP 257
+attribute docstrings or Sphinx `#:` comments. In JS/TS, exported `const` values and
+class properties; arrow-function properties are documented as methods because
+that is how they are called.
+
 **The model writes prose, never facts.** Claude receives the source plus an
 *inventory* of extracted symbols and must return one entry per `qualified_name`.
 The renderer takes names, signatures, types, defaults and line numbers from the
@@ -211,9 +246,9 @@ exist are dropped. A hallucination can make a sentence wrong, never the API.
 the output renderable in one consistent layout, cacheable as data, and testable.
 
 **Content-addressed cache committed with the docs.** The key is
-`sha256(generator fingerprint, visibility, source)`, where the fingerprint covers
-model, effort and prompt version. Changing any of them regenerates exactly the
-affected pages. The manifest stores the structured output, so layout changes to
+`sha256(generator fingerprint, visibility, extractor version, source)`, where the
+fingerprint covers model, effort and prompt version. Changing any of them
+regenerates exactly the affected pages. The manifest stores the structured output, so layout changes to
 the renderer re-render everything without a single API call.
 
 **Deterministic rendering, branch links.** Pages are a pure function of their
@@ -224,6 +259,12 @@ branch, not the commit SHA, so an unrelated commit does not touch every page.
 branch and force-pushes it, then updates the open PR (or opens one). Reviewers see
 one PR that always reflects the latest code instead of a pile of stale ones.
 Pushes made with `GITHUB_TOKEN` do not trigger workflows, so there is no loop.
+
+**Check mode reuses the cache key.** Freshness is decided with the same key a real
+run uses, so `mode: check` needs neither an API key nor a token: a module is stale
+when its key no longer matches the manifest, and a page is stale when re-rendering
+it from the manifest would change it (which also catches hand edits). That makes
+it safe on pull requests from forks.
 
 **Partial failure is normal.** A rate-limited or refused module is reported (step
 summary, annotation, PR body) and keeps its previous prose; the rest of the run
@@ -261,16 +302,18 @@ uv run mypy              # strict
 Tests never call the real API: the Claude generator is exercised through the real
 Anthropic SDK with a mocked HTTP transport (so the exact request body is asserted),
 and publishing runs against real git repositories with a local bare `origin` and a
-mocked GitHub REST API. CI runs the suite on Python 3.11–3.13 and runs the action
-itself, offline, against the sample project.
+mocked GitHub REST API. CI runs the suite on Python 3.11–3.13, runs the action
+itself, offline, against the sample project, and runs it in `check` mode against
+this repository's own [`docs/api`](docs/api/README.md). After changing `src/`,
+refresh those docs with `scripts/update-docs.sh`.
 
 ## Limitations
 
 - Languages: Python, JavaScript (incl. JSX), TypeScript (incl. TSX). CommonJS
   `module.exports` is not tracked; files without ES exports document every
   top-level declaration.
-- Class attributes, dataclass fields and module-level constants are not
-  documented yet.
+- Instance attributes assigned in `__init__` (`self.x = ...`) are not documented;
+  declare them in the class body to include them.
 - Very large files (over `max-file-bytes`) are skipped rather than chunked.
 
 ## License
