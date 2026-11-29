@@ -17,6 +17,8 @@ from code_to_docs.errors import PublishError
 log = logging.getLogger(__name__)
 
 GITHUB_API_VERSION = "2022-11-28"
+MAX_COMMENT_PAGES = 10
+"""Stop looking for our comment after this many pages (1000 comments)."""
 
 
 class Git:
@@ -128,6 +130,41 @@ class GitHubClient:
             json={"title": title, "head": head, "base": base, "body": body},
         )
         return PullRequest(number=int(pr["number"]), url=str(pr["html_url"]), created=True)
+
+    def upsert_comment(
+        self, repository: str, number: int, marker: str, body: str, *, create: bool = True
+    ) -> str | None:
+        """Update the issue/PR comment containing ``marker``, or post a new one when
+        ``create`` is true. Returns the comment URL, or ``None`` if nothing was done.
+        One comment per marker keeps re-runs from piling up comments."""
+        existing = self._find_comment(repository, number, marker)
+        if existing is not None:
+            comment = self._request(
+                "PATCH", f"/repos/{repository}/issues/comments/{existing}", json={"body": body}
+            )
+            return str(comment["html_url"])
+        if not create:
+            return None
+        comment = self._request(
+            "POST", f"/repos/{repository}/issues/{number}/comments", json={"body": body}
+        )
+        return str(comment["html_url"])
+
+    def _find_comment(self, repository: str, number: int, marker: str) -> int | None:
+        for page in range(1, MAX_COMMENT_PAGES + 1):
+            comments = self._request(
+                "GET",
+                f"/repos/{repository}/issues/{number}/comments",
+                params={"per_page": 100, "page": page},
+            )
+            if not isinstance(comments, list):
+                return None
+            for comment in comments:
+                if marker in str(comment.get("body") or ""):
+                    return int(comment["id"])
+            if len(comments) < 100:
+                return None
+        return None
 
 
 @dataclass(frozen=True)

@@ -93,3 +93,18 @@ def _check_summary(result: RunResult) -> str:
     if result.removed:
         lines += ["Pages that would be removed:", "", *_bullets(result.removed), ""]
     return "\n".join(lines).rstrip() + "\n"
+
+
+CHECK_COMMENT_MARKER = "<!-- code-to-docs:check -->"
+
+
+def check_comment(result: RunResult, output_dir: str) -> str:
+    """Body of the pull-request comment posted by ``mode: check`` with
+    ``pr-comment: true``. Carries a hidden marker so later runs edit it in place."""
+    body = _check_summary(result).replace("## code-to-docs (check)", "### API docs check", 1)
+    if not result.up_to_date:
+        body += (
+            f"\nRun the action with `mode: pr` or `mode: commit`, or regenerate "
+            f"`{output_dir}` locally with `code-to-docs generate`, and push the result.\n"
+        )
+    return f"{CHECK_COMMENT_MARKER}\n{body}"

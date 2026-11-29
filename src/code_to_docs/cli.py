@@ -26,12 +26,17 @@ from code_to_docs.docgen import (
     DocstringDocGenerator,
     claude_fingerprint,
 )
-from code_to_docs.errors import CodeToDocsError, ConfigError, FatalGenerationError
+from code_to_docs.errors import (
+    CodeToDocsError,
+    ConfigError,
+    FatalGenerationError,
+    PublishError,
+)
 from code_to_docs.models import ModuleInfo
 from code_to_docs.parsing import parse_source
 from code_to_docs.pipeline import RunResult, run
-from code_to_docs.publish import PublishResult, publish
-from code_to_docs.report import pr_body, step_summary
+from code_to_docs.publish import GitHubClient, PublishResult, publish
+from code_to_docs.report import CHECK_COMMENT_MARKER, check_comment, pr_body, step_summary
 
 log = logging.getLogger("code_to_docs")
 
@@ -128,6 +133,8 @@ def cmd_generate(
 
 def _check(settings: Settings, result: RunResult, env: Mapping[str, str]) -> int:
     _report(result, PublishResult(), env, check=True)
+    if settings.pr_comment:
+        _comment_on_pull_request(settings, result)
     if result.up_to_date:
         log.info("docs in %s are up to date", settings.output_dir)
         return EXIT_OK
@@ -142,6 +149,36 @@ def _check(settings: Settings, result: RunResult, env: Mapping[str, str]) -> int
         len(result.removed),
     )
     return EXIT_FAILED
+
+
+def _comment_on_pull_request(
+    settings: Settings, result: RunResult, client: GitHubClient | None = None
+) -> None:
+    """Best effort: a missing PR context or a read-only token (pull requests from
+    forks) only produces a warning, never a failed check."""
+    if settings.pr_number is None or not settings.repository:
+        log.info("pr-comment: not a pull_request event, no comment posted")
+        return
+    if not settings.github_token:
+        gha.emit_annotation("warning", "pr-comment needs github-token; no comment posted")
+        return
+    client = client or GitHubClient(settings.github_token, settings.api_url)
+    try:
+        url = client.upsert_comment(
+            settings.repository,
+            settings.pr_number,
+            CHECK_COMMENT_MARKER,
+            check_comment(result, settings.output_dir),
+            # Stay quiet on PRs that never had stale docs; once a comment exists,
+            # keep it current so it flips to "up to date" after the fix.
+            create=not result.up_to_date,
+        )
+    except PublishError as exc:
+        gha.emit_annotation("warning", f"could not comment on the pull request: {exc}")
+        log.warning("could not comment on the pull request: %s", exc)
+        return
+    if url:
+        log.info("pull request comment: %s", url)
 
 
 def _report(

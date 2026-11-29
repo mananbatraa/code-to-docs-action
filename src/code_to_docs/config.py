@@ -11,6 +11,7 @@ Settings come from three layers, highest priority first:
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -112,6 +113,10 @@ class Settings:
     repository: str | None = None
     """``owner/name``, from ``GITHUB_REPOSITORY``."""
     sha: str | None = None
+    pr_comment: bool = False
+    """Check mode: post (or update) one comment on the pull request listing stale docs."""
+    pr_number: int | None = None
+    """The pull request being checked, from ``GITHUB_REF`` (``refs/pull/N/merge``)."""
     server_url: str = "https://github.com"
     api_url: str = "https://api.github.com"
 
@@ -205,9 +210,16 @@ class Settings:
             github_token=get("github-token") or env.get("GITHUB_TOKEN") or None,
             repository=env.get("GITHUB_REPOSITORY") or None,
             sha=env.get("GITHUB_SHA") or None,
+            pr_comment=_parse_bool(get("pr-comment"), defaults.pr_comment, "pr-comment"),
+            pr_number=_pull_request_number(env.get("GITHUB_REF")),
             server_url=(env.get("GITHUB_SERVER_URL") or defaults.server_url).rstrip("/"),
             api_url=(env.get("GITHUB_API_URL") or defaults.api_url).rstrip("/"),
         )
+
+
+def _pull_request_number(ref: str | None) -> int | None:
+    match = re.fullmatch(r"refs/pull/(\d+)/(?:merge|head)", ref or "")
+    return int(match.group(1)) if match else None
 
 
 def _parse_list(raw: str | None) -> tuple[str, ...]:

@@ -74,6 +74,10 @@ inputs:
     description: "Files larger than this are skipped with a warning (large files below it are chunked)."
     required: false
     default: "500000"
+  pr-comment:
+    description: "Check mode on pull_request events: post one comment listing stale docs, and keep it updated (needs pull-requests: write; skipped with a warning on forks)."
+    required: false
+    default: "false"
   fail-on-error:
     description: "Fail the step (and skip publishing) when any module fails."
     required: false
@@ -158,6 +162,7 @@ runs:
         INPUT_MAX_CONCURRENCY: ${{ inputs.max-concurrency }}
         INPUT_MAX_RETRIES: ${{ inputs.max-retries }}
         INPUT_MAX_FILE_BYTES: ${{ inputs.max-file-bytes }}
+        INPUT_PR_COMMENT: ${{ inputs.pr-comment }}
         INPUT_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
         INPUT_BASE_BRANCH: ${{ inputs.base-branch }}
         INPUT_PR_BRANCH: ${{ inputs.pr-branch }}
