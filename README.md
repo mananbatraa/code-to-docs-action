@@ -207,7 +207,7 @@ sequenceDiagram
 | `max-tokens` | `16000` | Output token cap per request. |
 | `max-symbols-per-request` | `40` | Larger modules are documented in several requests ([chunking](#large-files)). |
 | `max-chars-per-request` | `80000` | Same, measured in characters of source. |
-| `max-concurrency` | `4` | Modules documented in parallel. |
+| `max-concurrency` | `4` | Most Claude API requests in flight at once, shared by modules and the chunks of large modules. |
 | `max-retries` | `4` | SDK retries on 429/5xx/network errors (exponential backoff). |
 | `max-file-bytes` | `500000` | Larger files are skipped with a warning instead of truncated. |
 | `pr-comment` | `false` | Check mode on pull requests: keep one comment listing stale docs. |
@@ -293,6 +293,14 @@ summary and overview from the chunk summaries (map, then reduce). If a response
 still stops at `max-tokens`, that request is halved and retried, down to a single
 symbol, so one dense class does not fail a whole file. Small modules keep the
 single-request path, so chunking never changes their output or cache keys.
+
+**One concurrency budget.** Modules are documented in parallel, and so are the
+chunks of a large module, but both draw from one pool of `max-concurrency`
+request slots held only for the length of an HTTP call. A run with one huge file
+and a few small ones uses the whole budget instead of sending the huge file's
+chunks one by one, and the number of open API requests never exceeds the input,
+which keeps rate limits predictable. Chunk results are reassembled in source
+order, and a fatal error (bad key, unknown model) in any chunk still stops the run.
 
 **Model choice and cost.** Defaults to the latest Claude Opus model at `medium` effort, one
 request per changed module, and enables the API's server-side refusal fallback.

@@ -63,7 +63,7 @@ inputs:
     required: false
     default: "80000"
   max-concurrency:
-    description: "Modules documented in parallel."
+    description: "Most Claude API requests in flight at once, shared by modules and the chunks of large modules."
     required: false
     default: "4"
   max-retries:
