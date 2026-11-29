@@ -371,6 +371,69 @@ def test_chunked_module_through_the_pipeline(tmp_path: Path) -> None:
     assert len(seen) == 5  # cached: no new requests
 
 
+# --- one class too large for a request -----------------------------------------
+
+CLASS_SOURCE = (
+    '"""Client."""\nimport json\n\n\nclass Client:\n    """HTTP client."""\n\n'
+    + "".join(f"    def m{i}(self) -> int:\n        return {i}\n\n" for i in range(8))
+    + "\ndef helper() -> None:\n    pass\n"
+)
+CLASS_MODULE: ModuleInfo = parse_source("pkg/client.py", CLASS_SOURCE)
+CLASS_NAMES = ["Client", *(f"Client.m{i}" for i in range(8)), "helper"]
+
+
+def test_huge_class_is_documented_in_slices() -> None:
+    gen, seen = make_generator(smart(), max_symbols_per_request=4)
+    doc = gen.generate(CLASS_MODULE)
+
+    assert [s.qualified_name for s in doc.symbols] == CLASS_NAMES
+    prompts = [b["messages"][0]["content"] for b in _bodies(seen)[:-1]]
+    assert [_inventory(p) for p in prompts] == [
+        ["Client", "Client.m0", "Client.m1", "Client.m2"],
+        ["Client.m3", "Client.m4", "Client.m5", "Client.m6"],
+        ["Client.m7", "helper"],
+    ]
+    for prompt in prompts:
+        # Every slice sees the class header, and is told the class is split.
+        assert '"""HTTP client."""' in prompt
+        assert "The class `Client` is too large for one request" in prompt
+    assert "def m3" not in prompts[0] and "def m3" in prompts[1]
+    assert "context only" not in prompts[0]
+    assert "context only, documented in another part" in prompts[1]
+    assert doc.summary == "Big module."
+
+
+def test_whole_symbol_chunks_get_no_slice_note() -> None:
+    gen, seen = make_generator(smart(), max_symbols_per_request=4)
+    gen.generate(BIG)
+    for body in _bodies(seen)[:-1]:
+        assert "so this part holds only" not in body["messages"][0]["content"]
+
+
+def test_max_tokens_halves_a_lone_class_down_to_members() -> None:
+    """A module that is one class: the whole-module request runs out of tokens, and
+    halving cuts between the class's methods instead of giving up."""
+    source = "class Client:\n" + "".join(
+        f"    def m{i}(self) -> int:\n        return {i}\n\n" for i in range(6)
+    )
+    module = parse_source("pkg/one.py", source)
+    gen, seen = make_generator(smart(max_inventory=2))
+    doc = gen.generate(module)
+
+    assert [s.qualified_name for s in doc.symbols] == [
+        "Client",
+        *(f"Client.m{i}" for i in range(6)),
+    ]
+    answered = [
+        _inventory(b["messages"][0]["content"])
+        for b in _bodies(seen)
+        if "symbols" in b["output_config"]["format"]["schema"]["properties"]
+    ]
+    assert max(len(i) for i in answered) == 7  # the first, whole-module attempt
+    documented = [n for i in answered if len(i) <= 2 for n in i]
+    assert sorted(documented) == sorted(s.qualified_name for s in module.walk())
+
+
 # --- concurrent chunks -------------------------------------------------------
 
 
