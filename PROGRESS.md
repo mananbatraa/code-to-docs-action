@@ -65,20 +65,34 @@ Done:
   Dogfood CI job uses it (`pull-requests: write`).
 - Test guarding that every `action.yml` input is passed as `INPUT_*`.
 
+**Run 4 (Nov 29, 10:40 AM Phoenix): concurrent chunks.**
+
+Done:
+- Chunks of one module (and max-tokens halves) are documented concurrently,
+  reassembled in source order; overview request only after every chunk.
+- `max-concurrency` is now one request budget: `ClaudeDocGenerator` holds a
+  `BoundedSemaphore`, taken only around the HTTP call, so module workers and
+  chunk workers together never exceed it (no deadlock from nested fan-out).
+- On a chunk failure, unstarted chunks are cancelled; a fatal error (401/403/
+  404) wins over a per-chunk error so the run still stops.
+- Tests: barrier-based proof of parallelism, peak-in-flight bound across three
+  chunked modules in the pipeline, ordering with a slow first chunk, fatal
+  precedence; both regressions (sequential chunks, no shared slots) verified to
+  fail the tests. README "One concurrency budget" design note; action.yml text.
+- CI green on run 3's commits.
+
 ## Tests
 
-234 passed (pytest). ruff + ruff format + mypy --strict clean.
+242 passed (pytest). ruff + ruff format + mypy --strict clean.
 LLM is always mocked: real Anthropic SDK over an `httpx2.MockTransport`.
 CI green on run 1's commits and the constants commit.
 
 ## Next steps
 
-1. Run chunks of one module concurrently (today: modules in parallel, chunks
-   of a module sequential), sharing the max-concurrency budget.
+1. (done in run 4) concurrent chunks.
 2. Optional: split one huge class by methods (class header + method subset).
 3. Prompt caching only pays off above the model's minimum cacheable prefix;
    the system prompt + schema are below it today, so skipped on purpose.
-4. Check CI on run 3's commits (pr-comment step should log "not a
-   pull_request event" on push builds).
+4. Check CI on run 4's commits.
 5. Final polish pass + README screenshot of a generated page/PR (last run,
    Nov 29 10:40 PM).
