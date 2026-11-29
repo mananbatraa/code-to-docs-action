@@ -10,7 +10,9 @@ Prompt text. Bump ``PROMPT_VERSION`` whenever the wording changes in a way that 
 
 - [`PROMPT_VERSION`](#prompt_version)
 - [`SYSTEM_PROMPT`](#system_prompt)
-- [`build_user_prompt`](#build_user_prompt)
+- [`build_user_prompt`](#build_user_prompt): Prompt for a module documented in a single request.
+- [`build_chunk_prompt`](#build_chunk_prompt): Prompt for one chunk of a module too large for a single request. Only the chunk's own source is sent, after the module preamble (imports, docstring).
+- [`build_overview_prompt`](#build_overview_prompt): Prompt for the module summary and overview of a chunked module, written from the per-symbol summaries instead of the (too large) source.
 
 ## Constants
 
@@ -20,7 +22,7 @@ Prompt text. Bump ``PROMPT_VERSION`` whenever the wording changes in a way that 
 PROMPT_VERSION = 2
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/prompts.py#L10-L10)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/prompts.py#L13-L13)</sub>
 
 ### `SYSTEM_PROMPT`
 
@@ -28,7 +30,7 @@ PROMPT_VERSION = 2
 SYSTEM_PROMPT = """\ You write API reference documentation for source code. Your output is rend…
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/prompts.py#L12-L34)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/prompts.py#L15-L37)</sub>
 
 ## Functions
 
@@ -38,6 +40,8 @@ SYSTEM_PROMPT = """\ You write API reference documentation for source code. Your
 def build_user_prompt(module: ModuleInfo) -> str
 ```
 
+Prompt for a module documented in a single request.
+
 **Parameters:**
 
 | Name | Type | Description |
@@ -46,4 +50,42 @@ def build_user_prompt(module: ModuleInfo) -> str
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/prompts.py#L37-L48)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/prompts.py#L40-L48)</sub>
+
+### `build_chunk_prompt`
+
+```python
+def build_chunk_prompt(module: ModuleInfo, chunk: Chunk) -> str
+```
+
+Prompt for one chunk of a module too large for a single request. Only the chunk's own source is sent, after the module preamble (imports, docstring).
+
+**Parameters:**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `module` | `ModuleInfo` |  |
+| `chunk` | `Chunk` |  |
+
+**Returns:** `str`
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/prompts.py#L51-L65)</sub>
+
+### `build_overview_prompt`
+
+```python
+def build_overview_prompt(module: ModuleInfo, symbols: Iterable[SymbolDoc]) -> str
+```
+
+Prompt for the module summary and overview of a chunked module, written from the per-symbol summaries instead of the (too large) source.
+
+**Parameters:**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `module` | `ModuleInfo` |  |
+| `symbols` | `Iterable[SymbolDoc]` |  |
+
+**Returns:** `str`
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/prompts.py#L68-L89)</sub>

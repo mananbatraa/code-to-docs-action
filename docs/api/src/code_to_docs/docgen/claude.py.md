@@ -8,13 +8,15 @@ Doc generation with the Claude API, using structured outputs.
 
 ## Contents
 
-- [`ClaudeDocGenerator`](#claudedocgenerator): One Messages API request per module.
+- [`ClaudeDocGenerator`](#claudedocgenerator): One Messages API request per module, or several for a large one.
   - [`ClaudeDocGenerator.__init__`](#claudedocgenerator__init__)
   - [`ClaudeDocGenerator.from_settings`](#claudedocgeneratorfrom_settings)
   - [`ClaudeDocGenerator.fingerprint`](#claudedocgeneratorfingerprint)
-  - [`ClaudeDocGenerator.request_params`](#claudedocgeneratorrequest_params)
+  - [`ClaudeDocGenerator.request_params`](#claudedocgeneratorrequest_params): The request that documents ``module`` in one go.
   - [`ClaudeDocGenerator.generate`](#claudedocgeneratorgenerate)
 - [`FALLBACK_BETA`](#fallback_beta)
+- [`DEFAULT_MAX_SYMBOLS_PER_REQUEST`](#default_max_symbols_per_request)
+- [`DEFAULT_MAX_CHARS_PER_REQUEST`](#default_max_chars_per_request)
 - [`claude_fingerprint`](#claude_fingerprint): Cache fingerprint of a Claude configuration; also used by check mode, which needs to recognise cached docs without being able to call the API.
 
 ## Classes
@@ -25,18 +27,25 @@ Doc generation with the Claude API, using structured outputs.
 class ClaudeDocGenerator
 ```
 
-One Messages API request per module.
+One Messages API request per module, or several for a large one.
 
-The response is constrained by ``output_config.format`` to the
-:class:`ModuleDoc` JSON schema, then validated again with pydantic.
+Each response is constrained by ``output_config.format`` to a JSON schema
+(:class:`ModuleDoc` for a whole module), then validated again with pydantic.
+
+A module over ``max_symbols_per_request`` symbols or ``max_chars_per_request``
+characters of source is documented in chunks of whole top-level symbols
+(:mod:`code_to_docs.docgen.chunking`), followed by one small request that writes
+the module summary and overview from the chunk results. A request that still
+stops at ``max_tokens`` is split in half and retried, down to a single symbol.
+
 The SDK client is thread-safe, so one instance serves every worker thread.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L24-L123)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L46-L203)</sub>
 
 #### `ClaudeDocGenerator.__init__`
 
 ```python
-def __init__( self, client: anthropic.Anthropic, *, model: str, effort: str = "medium", max_tokens: int = 16_000, use_fallbacks: bool = True, ) -> None
+def __init__( self, client: anthropic.Anthropic, *, model: str, effort: str = "medium", max_tokens: int = 16_000, max_symbols_per_request: int = DEFAULT_MAX_SYMBOLS_PER_REQUEST, max_chars_per_request: int = DEFAULT_MAX_CHARS_PER_REQUEST, use_fallbacks: bool = True, ) -> None
 ```
 
 **Parameters:**
@@ -47,9 +56,11 @@ def __init__( self, client: anthropic.Anthropic, *, model: str, effort: str = "m
 | `model` | `str` |  |  |
 | `effort` | `str` | `"medium"` |  |
 | `max_tokens` | `int` | `16_000` |  |
+| `max_symbols_per_request` | `int` | `DEFAULT_MAX_SYMBOLS_PER_REQUEST` |  |
+| `max_chars_per_request` | `int` | `DEFAULT_MAX_CHARS_PER_REQUEST` |  |
 | `use_fallbacks` | `bool` | `True` |  |
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L32-L46)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L61-L78)</sub>
 
 #### `ClaudeDocGenerator.from_settings`
 
@@ -67,7 +78,7 @@ def from_settings(cls, settings: Settings) -> ClaudeDocGenerator
 
 **Returns:** `ClaudeDocGenerator`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L48-L57)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L80-L94)</sub>
 
 #### `ClaudeDocGenerator.fingerprint`
 
@@ -79,13 +90,15 @@ def fingerprint(self) -> str
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L59-L61)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L96-L98)</sub>
 
 #### `ClaudeDocGenerator.request_params`
 
 ```python
 def request_params(self, module: ModuleInfo) -> dict[str, Any]
 ```
+
+The request that documents ``module`` in one go.
 
 **Parameters:**
 
@@ -95,7 +108,7 @@ def request_params(self, module: ModuleInfo) -> dict[str, Any]
 
 **Returns:** `dict[str, Any]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L63-L77)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L100-L102)</sub>
 
 #### `ClaudeDocGenerator.generate`
 
@@ -111,7 +124,7 @@ def generate(self, module: ModuleInfo) -> ModuleDoc
 
 **Returns:** `ModuleDoc`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L79-L123)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L104-L129)</sub>
 
 ## Constants
 
@@ -121,7 +134,23 @@ def generate(self, module: ModuleInfo) -> ModuleDoc
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L21-L21)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L34-L34)</sub>
+
+### `DEFAULT_MAX_SYMBOLS_PER_REQUEST`
+
+```python
+DEFAULT_MAX_SYMBOLS_PER_REQUEST = 40
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L36-L36)</sub>
+
+### `DEFAULT_MAX_CHARS_PER_REQUEST`
+
+```python
+DEFAULT_MAX_CHARS_PER_REQUEST = 80_000
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L37-L37)</sub>
 
 ## Functions
 
@@ -142,4 +171,4 @@ Cache fingerprint of a Claude configuration; also used by check mode, which need
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L126-L129)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L206-L209)</sub>

@@ -226,7 +226,7 @@
       }
     },
     "src/code_to_docs/config.py": {
-      "key": "dfdf2b40661e2ed223343b3c417eb8d45d08423df1ead9d192d57f9f9ca806d1",
+      "key": "4c583828e572af6e71b5461473ffb27a203514dfc26103e0e3e3d7198dc6cc5f",
       "doc": {
         "summary": "Runtime configuration.",
         "overview": "Settings come from three layers, highest priority first:\n\n1. CLI flags (``code-to-docs generate --mode commit``)\n2. Environment variables. ``action.yml`` maps every action input to ``INPUT_<NAME>``\n   (upper case, dashes become underscores), the same convention JavaScript and\n   Docker actions use, and the standard ``GITHUB_*`` variables fill in the rest.\n3. Defaults defined here.",
@@ -432,6 +432,24 @@
           {
             "qualified_name": "Settings.max_tokens",
             "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.max_symbols_per_request",
+            "summary": "Modules with more symbols than this are documented in several requests.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.max_chars_per_request",
+            "summary": "Modules with more source than this are documented in several requests.",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -755,8 +773,116 @@
         ]
       }
     },
+    "src/code_to_docs/docgen/chunking.py": {
+      "key": "915eca3400c0615abee8cbb9208a324702bdd40c86ce33272386a44961a1debb",
+      "doc": {
+        "summary": "Splitting large modules into several requests.",
+        "overview": "A module with hundreds of symbols does not fit one response: the output would hit\n``max-tokens`` long before every symbol is documented. Such a module is split into\n*chunks* of whole top-level symbols (a class always travels with its methods), and\neach chunk is sent with only the source lines it needs plus the module preamble\n(docstring and imports), which carries the context the model needs to read types.\n\nChunks are planned up front from two budgets (symbols and source characters) and\nsplit again in half if a response still runs out of tokens.",
+        "symbols": [
+          {
+            "qualified_name": "PREAMBLE_MAX_CHARS",
+            "summary": "Cap on the module preamble repeated in every chunk.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Chunk",
+            "summary": "A run of consecutive top-level symbols documented in one request.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Chunk.symbols",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Chunk.walk",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Chunk.inventory_size",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Chunk.first_line",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Chunk.last_line",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Chunk.split",
+            "summary": "Halve the chunk by symbol count, or ``None`` for a single symbol.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Chunk.source_excerpt",
+            "summary": "The source lines of this chunk's symbols, each block marked with its line range so the model can tell the excerpts apart.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "module_preamble",
+            "summary": "Everything above the first symbol (module docstring, imports, setup), truncated to :data:`PREAMBLE_MAX_CHARS`.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "plan_chunks",
+            "summary": "Group top-level symbols greedily, in source order, so that each chunk stays within ``max_symbols`` inventory items and ``max_chars`` of source.",
+            "description": "A module within both budgets is a single chunk. A top-level symbol that alone\nexceeds a budget (a huge class) becomes its own chunk rather than being cut,\nbecause a class split from its methods documents badly.",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
     "src/code_to_docs/docgen/claude.py": {
-      "key": "661236d37698289b3ba43d0322daa55df3cfcc0c8b592dc7a3b4f0741d248441",
+      "key": "6b5a040ad22e1becc88e2a302032aa21727e8b16fe427f3ec2ea39be66ee6985",
       "doc": {
         "summary": "Doc generation with the Claude API, using structured outputs.",
         "overview": "",
@@ -771,9 +897,27 @@
             "example": ""
           },
           {
+            "qualified_name": "DEFAULT_MAX_SYMBOLS_PER_REQUEST",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "DEFAULT_MAX_CHARS_PER_REQUEST",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
             "qualified_name": "ClaudeDocGenerator",
-            "summary": "One Messages API request per module.",
-            "description": "The response is constrained by ``output_config.format`` to the\n:class:`ModuleDoc` JSON schema, then validated again with pydantic.\nThe SDK client is thread-safe, so one instance serves every worker thread.",
+            "summary": "One Messages API request per module, or several for a large one.",
+            "description": "Each response is constrained by ``output_config.format`` to a JSON schema\n(:class:`ModuleDoc` for a whole module), then validated again with pydantic.\n\nA module over ``max_symbols_per_request`` symbols or ``max_chars_per_request``\ncharacters of source is documented in chunks of whole top-level symbols\n(:mod:`code_to_docs.docgen.chunking`), followed by one small request that writes\nthe module summary and overview from the chunk results. A request that still\nstops at ``max_tokens`` is split in half and retried, down to a single symbol.\n\nThe SDK client is thread-safe, so one instance serves every worker thread.",
             "parameters": [],
             "returns": "",
             "raises": [],
@@ -808,7 +952,7 @@
           },
           {
             "qualified_name": "ClaudeDocGenerator.request_params",
-            "summary": "",
+            "summary": "The request that documents ``module`` in one go.",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -954,7 +1098,7 @@
       }
     },
     "src/code_to_docs/docgen/prompts.py": {
-      "key": "e28672354c6d714368e4fa1be2b9f5c3d17bffa3ef62b753fc5425e764f583ad",
+      "key": "1a52f0dc3973b9b86e0fbc9ca0223217cea20971c5409ae69ce414d15464e482",
       "doc": {
         "summary": "Prompt text. Bump ``PROMPT_VERSION`` whenever the wording changes in a way that should regenerate existing docs.",
         "overview": "",
@@ -979,7 +1123,25 @@
           },
           {
             "qualified_name": "build_user_prompt",
-            "summary": "",
+            "summary": "Prompt for a module documented in a single request.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "build_chunk_prompt",
+            "summary": "Prompt for one chunk of a module too large for a single request. Only the chunk's own source is sent, after the module preamble (imports, docstring).",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "build_overview_prompt",
+            "summary": "Prompt for the module summary and overview of a chunked module, written from the per-symbol summaries instead of the (too large) source.",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -990,7 +1152,7 @@
       }
     },
     "src/code_to_docs/docgen/schema.py": {
-      "key": "dbaa66248aa4c166cc516eba01ac7a713ccfc1a4d8a9163b5ffecafdd34965e1",
+      "key": "ce846274e71ee3244ad006c140ae00abea622fda4830c75028f793dec0e7e9ac",
       "doc": {
         "summary": "The structured output contract between the model and the renderer.",
         "overview": "The model returns prose only. Names, signatures, parameter types and defaults come\nfrom the parser, so a model mistake can make a description wrong but can never\ninvent an API that does not exist: the renderer drops entries whose\n``qualified_name`` does not match an extracted symbol.\n\nEvery field is required (empty string / empty list when not applicable) because\nstructured outputs need ``additionalProperties: false`` and a full ``required`` list.",
@@ -1132,6 +1294,51 @@
           },
           {
             "qualified_name": "ModuleDoc.by_name",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolBatch",
+            "summary": "Response to one chunk of a large module: symbol entries only.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "SymbolBatch.symbols",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleOverview",
+            "summary": "Response to the final request for a chunked module: the module-level prose, written from the symbol summaries of every chunk.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleOverview.summary",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ModuleOverview.overview",
             "summary": "",
             "description": "",
             "parameters": [],

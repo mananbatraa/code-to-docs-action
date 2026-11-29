@@ -172,7 +172,8 @@ sequenceDiagram
 | --- | --- |
 | [`parsing/`](src/code_to_docs/parsing) | tree-sitter grammars → language-neutral `ModuleInfo` / `Symbol` (name, kind, signature, parameters, return type, docstring/JSDoc, decorators, line range, visibility). |
 | [`discovery.py`](src/code_to_docs/discovery.py) | Walks `paths`, applies gitignore-style `**` globs, always excludes the output dir. |
-| [`docgen/claude.py`](src/code_to_docs/docgen/claude.py) | One Messages API request per module with `output_config.format` (JSON schema) and `effort`; maps API errors to retryable/fatal. |
+| [`docgen/claude.py`](src/code_to_docs/docgen/claude.py) | One Messages API request per module (or per chunk of a large one) with `output_config.format` (JSON schema) and `effort`; maps API errors to retryable/fatal. |
+| [`docgen/chunking.py`](src/code_to_docs/docgen/chunking.py) | Splits large modules into chunks of whole top-level symbols, each sent with the module preamble. |
 | [`docgen/offline.py`](src/code_to_docs/docgen/offline.py) | Same output shape from Google-style, reST and JSDoc docstrings. |
 | [`cache.py`](src/code_to_docs/cache.py) | Manifest committed next to the docs; decides which modules need the model. |
 | [`render.py`](src/code_to_docs/render.py) | Pure, deterministic Markdown rendering; merges parser facts with model prose by `qualified_name`. |
@@ -195,10 +196,12 @@ sequenceDiagram
 | `offline` | `false` | Docstrings only, no API calls. |
 | `model` | latest Claude Opus (see [`action.yml`](action.yml)) | Claude model ID. |
 | `effort` | `medium` | `low` … `max`; trades thoroughness for cost. |
-| `max-tokens` | `16000` | Output token cap per module. |
+| `max-tokens` | `16000` | Output token cap per request. |
+| `max-symbols-per-request` | `40` | Larger modules are documented in several requests ([chunking](#large-files)). |
+| `max-chars-per-request` | `80000` | Same, measured in characters of source. |
 | `max-concurrency` | `4` | Modules documented in parallel. |
 | `max-retries` | `4` | SDK retries on 429/5xx/network errors (exponential backoff). |
-| `max-file-bytes` | `200000` | Larger files are skipped with a warning instead of truncated. |
+| `max-file-bytes` | `500000` | Larger files are skipped with a warning instead of truncated. |
 | `fail-on-error` | `true` | Fail the step and skip publishing if any module fails. |
 | `base-branch` | triggering branch | Branch the docs describe (PR base, source links). |
 | `pr-branch` | `code-to-docs/update` | Branch the action owns and force-pushes. |
@@ -269,7 +272,18 @@ it safe on pull requests from forks.
 **Partial failure is normal.** A rate-limited or refused module is reported (step
 summary, annotation, PR body) and keeps its previous prose; the rest of the run
 continues. Bad credentials or an unknown model are fatal and stop the run early.
-Large files are skipped with a warning rather than silently truncated.
+Files over `max-file-bytes` are skipped with a warning rather than silently truncated.
+
+<a id="large-files"></a>
+**Large files are chunked, not truncated.** A module over
+`max-symbols-per-request` symbols or `max-chars-per-request` characters is split
+into chunks of whole top-level symbols (a class always travels with its methods).
+Each chunk is sent with the module preamble (docstring and imports, so types still
+resolve) and only its own source lines; a final small request writes the module
+summary and overview from the chunk summaries (map, then reduce). If a response
+still stops at `max-tokens`, that request is halved and retried, down to a single
+symbol, so one dense class does not fail a whole file. Small modules keep the
+single-request path, so chunking never changes their output or cache keys.
 
 **Model choice and cost.** Defaults to the latest Claude Opus model at `medium` effort, one
 request per changed module, and enables the API's server-side refusal fallback.
@@ -314,7 +328,9 @@ refresh those docs with `scripts/update-docs.sh`.
   top-level declaration.
 - Instance attributes assigned in `__init__` (`self.x = ...`) are not documented;
   declare them in the class body to include them.
-- Very large files (over `max-file-bytes`) are skipped rather than chunked.
+- Files over `max-file-bytes` (500 KB by default) are skipped; anything smaller
+  is chunked. A single top-level symbol is never split, so a class whose methods
+  do not fit one response at your `max-tokens` fails with a clear error.
 
 ## License
 

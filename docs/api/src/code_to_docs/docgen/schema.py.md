@@ -20,6 +20,8 @@ structured outputs need ``additionalProperties: false`` and a full ``required`` 
 - [`SymbolDoc`](#symboldoc)
 - [`ModuleDoc`](#moduledoc)
   - [`ModuleDoc.by_name`](#moduledocby_name)
+- [`SymbolBatch`](#symbolbatch): Response to one chunk of a large module: symbol entries only.
+- [`ModuleOverview`](#moduleoverview): Response to the final request for a chunked module: the module-level prose, written from the symbol summaries of every chunk.
 - [`output_schema`](#output_schema): JSON schema for ``output_config.format`` (descriptions guide the model).
 
 ## Classes
@@ -154,16 +156,66 @@ def by_name(self) -> dict[str, SymbolDoc]
 
 <sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/schema.py#L57-L58)</sub>
 
+### `SymbolBatch`
+
+```python
+class SymbolBatch(_Strict)
+```
+
+Response to one chunk of a large module: symbol entries only.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/schema.py#L61-L64)</sub>
+
+#### `SymbolBatch.symbols`
+
+```python
+symbols: list[SymbolDoc] = Field(description="One entry per symbol in the inventory.")
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/schema.py#L64-L64)</sub>
+
+### `ModuleOverview`
+
+```python
+class ModuleOverview(_Strict)
+```
+
+Response to the final request for a chunked module: the module-level prose, written from the symbol summaries of every chunk.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/schema.py#L67-L75)</sub>
+
+#### `ModuleOverview.summary`
+
+```python
+summary: str = Field(description="One sentence describing the module's purpose.")
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/schema.py#L71-L71)</sub>
+
+#### `ModuleOverview.overview`
+
+```python
+overview: str = Field( description="Markdown paragraph(s): how the pieces fit together and when…
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/schema.py#L72-L75)</sub>
+
 ## Functions
 
 ### `output_schema`
 
 ```python
-def output_schema() -> dict[str, Any]
+def output_schema(model: type[BaseModel] = ModuleDoc) -> dict[str, Any]
 ```
 
 JSON schema for ``output_config.format`` (descriptions guide the model).
 
+**Parameters:**
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `model` | `type[BaseModel]` | `ModuleDoc` |  |
+
 **Returns:** `dict[str, Any]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/schema.py#L61-L63)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/schema.py#L78-L80)</sub>

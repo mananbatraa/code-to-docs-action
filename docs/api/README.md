@@ -2,7 +2,7 @@
 
 # API reference
 
-23 modules documented.
+24 modules documented.
 
 | Module | Language | Summary |
 | --- | --- | --- |
@@ -13,6 +13,7 @@
 | [`src/code_to_docs/discovery.py`](src/code_to_docs/discovery.py.md) | Python | Find the source files to document. |
 | [`src/code_to_docs/docgen/__init__.py`](src/code_to_docs/docgen/__init__.py.md) | Python | Turning extracted symbols into prose: the Claude-backed generator and an offline generator that only uses existing docstrings. |
 | [`src/code_to_docs/docgen/base.py`](src/code_to_docs/docgen/base.py.md) | Python | The generator interface the pipeline depends on. |
+| [`src/code_to_docs/docgen/chunking.py`](src/code_to_docs/docgen/chunking.py.md) | Python | Splitting large modules into several requests. |
 | [`src/code_to_docs/docgen/claude.py`](src/code_to_docs/docgen/claude.py.md) | Python | Doc generation with the Claude API, using structured outputs. |
 | [`src/code_to_docs/docgen/docstrings.py`](src/code_to_docs/docgen/docstrings.py.md) | Python | Best-effort parsing of Google-style, reST and JSDoc docstrings. |
 | [`src/code_to_docs/docgen/offline.py`](src/code_to_docs/docgen/offline.py.md) | Python | Generator that never calls a model: it restructures existing docstrings. |

@@ -99,7 +99,7 @@ def publishes(self) -> bool
 class Settings
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L77-L192)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L77-L210)</sub>
 
 #### `Settings.workspace`
 
@@ -152,7 +152,7 @@ include_private: bool = False
 #### `Settings.max_file_bytes`
 
 ```python
-max_file_bytes: int = 200_000
+max_file_bytes: int = 500_000
 ```
 
 <sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L85-L85)</sub>
@@ -199,13 +199,33 @@ max_tokens: int = 16_000
 
 <sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L93-L93)</sub>
 
+#### `Settings.max_symbols_per_request`
+
+```python
+max_symbols_per_request: int = 40
+```
+
+Modules with more symbols than this are documented in several requests.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L94-L94)</sub>
+
+#### `Settings.max_chars_per_request`
+
+```python
+max_chars_per_request: int = 80_000
+```
+
+Modules with more source than this are documented in several requests.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L96-L96)</sub>
+
 #### `Settings.max_concurrency`
 
 ```python
 max_concurrency: int = 4
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L94-L94)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L98-L98)</sub>
 
 #### `Settings.max_retries`
 
@@ -213,7 +233,7 @@ max_concurrency: int = 4
 max_retries: int = 4
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L95-L95)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L99-L99)</sub>
 
 #### `Settings.request_timeout`
 
@@ -221,7 +241,7 @@ max_retries: int = 4
 request_timeout: float = 600.0
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L96-L96)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L100-L100)</sub>
 
 #### `Settings.fail_on_error`
 
@@ -229,7 +249,7 @@ request_timeout: float = 600.0
 fail_on_error: bool = True
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L97-L97)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L101-L101)</sub>
 
 #### `Settings.mode`
 
@@ -237,7 +257,7 @@ fail_on_error: bool = True
 mode: Mode = Mode.NONE
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L100-L100)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L104-L104)</sub>
 
 #### `Settings.base_branch`
 
@@ -245,7 +265,7 @@ mode: Mode = Mode.NONE
 base_branch: str | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L101-L101)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L105-L105)</sub>
 
 #### `Settings.pr_branch`
 
@@ -253,7 +273,7 @@ base_branch: str | None = None
 pr_branch: str = "code-to-docs/update"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L102-L102)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L106-L106)</sub>
 
 #### `Settings.pr_title`
 
@@ -261,7 +281,7 @@ pr_branch: str = "code-to-docs/update"
 pr_title: str = "docs: update API reference"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L103-L103)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L107-L107)</sub>
 
 #### `Settings.commit_message`
 
@@ -269,7 +289,7 @@ pr_title: str = "docs: update API reference"
 commit_message: str = "docs: update API reference"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L104-L104)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L108-L108)</sub>
 
 #### `Settings.commit_author_name`
 
@@ -277,7 +297,7 @@ commit_message: str = "docs: update API reference"
 commit_author_name: str = "github-actions[bot]"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L105-L105)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L109-L109)</sub>
 
 #### `Settings.commit_author_email`
 
@@ -285,7 +305,7 @@ commit_author_name: str = "github-actions[bot]"
 commit_author_email: str = "41898282+github-actions[bot]@users.noreply.github.com"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L106-L106)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L110-L110)</sub>
 
 #### `Settings.github_token`
 
@@ -293,7 +313,7 @@ commit_author_email: str = "41898282+github-actions[bot]@users.noreply.github.co
 github_token: str | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L107-L107)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L111-L111)</sub>
 
 #### `Settings.repository`
 
@@ -303,7 +323,7 @@ repository: str | None = None
 
 ``owner/name``, from ``GITHUB_REPOSITORY``.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L108-L108)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L112-L112)</sub>
 
 #### `Settings.sha`
 
@@ -311,7 +331,7 @@ repository: str | None = None
 sha: str | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L110-L110)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L114-L114)</sub>
 
 #### `Settings.server_url`
 
@@ -319,7 +339,7 @@ sha: str | None = None
 server_url: str = "https://github.com"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L111-L111)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L115-L115)</sub>
 
 #### `Settings.api_url`
 
@@ -327,7 +347,7 @@ server_url: str = "https://github.com"
 api_url: str = "https://api.github.com"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L112-L112)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L116-L116)</sub>
 
 #### `Settings.output_path`
 
@@ -339,7 +359,7 @@ def output_path(self) -> Path
 
 **Returns:** `Path`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L114-L116)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L118-L120)</sub>
 
 #### `Settings.validate`
 
@@ -347,7 +367,7 @@ def output_path(self) -> Path
 def validate(self) -> None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L118-L138)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L122-L146)</sub>
 
 #### `Settings.from_env`
 
@@ -368,7 +388,7 @@ Build settings from action inputs (``INPUT_*``) and ``GITHUB_*`` variables.
 
 **Returns:** `Settings`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L140-L192)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/config.py#L148-L210)</sub>
 
 ## Constants
 
