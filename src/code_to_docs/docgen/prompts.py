@@ -4,8 +4,11 @@ should regenerate existing docs."""
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 
-from code_to_docs.models import ModuleInfo
+from code_to_docs.docgen.chunking import Chunk, module_preamble
+from code_to_docs.docgen.schema import SymbolDoc
+from code_to_docs.models import ModuleInfo, Symbol
 
 PROMPT_VERSION = 2
 
@@ -35,14 +38,60 @@ means and, when useful, a `description` of valid values or units; leave their \
 
 
 def build_user_prompt(module: ModuleInfo) -> str:
-    inventory = [
-        {"qualified_name": s.qualified_name, "kind": s.kind.value, "signature": s.signature}
-        for s in module.walk()
-    ]
+    """Prompt for a module documented in a single request."""
     return (
         f"Document the module `{module.path}` ({module.language.display_name}).\n\n"
         "Return exactly one entry in `symbols` for each item of this inventory, using "
         "its `qualified_name` verbatim:\n"
-        f"<inventory>\n{json.dumps(inventory, indent=2)}\n</inventory>\n\n"
+        f"{_inventory(module.walk())}\n\n"
         f'<source path="{module.path}">\n{module.source}\n</source>'
     )
+
+
+def build_chunk_prompt(module: ModuleInfo, chunk: Chunk) -> str:
+    """Prompt for one chunk of a module too large for a single request. Only the
+    chunk's own source is sent, after the module preamble (imports, docstring)."""
+    return (
+        f"Document lines {chunk.first_line}-{chunk.last_line} of the module "
+        f"`{module.path}` ({module.language.display_name}). The module is too large for "
+        "one request, so you are given its preamble and the source of the symbols in "
+        "this part only; the other parts are documented separately.\n\n"
+        "Return exactly one entry in `symbols` for each item of this inventory, using "
+        "its `qualified_name` verbatim:\n"
+        f"{_inventory(chunk.walk())}\n\n"
+        f'<preamble path="{module.path}">\n{module_preamble(module)}\n</preamble>\n\n'
+        f'<source path="{module.path}" lines="{chunk.first_line}-{chunk.last_line}">\n'
+        f"{chunk.source_excerpt(module)}\n</source>"
+    )
+
+
+def build_overview_prompt(module: ModuleInfo, symbols: Iterable[SymbolDoc]) -> str:
+    """Prompt for the module summary and overview of a chunked module, written from
+    the per-symbol summaries instead of the (too large) source."""
+    kinds = {s.qualified_name: s for s in module.walk()}
+    listing = [
+        {
+            "qualified_name": doc.qualified_name,
+            "kind": kinds[doc.qualified_name].kind.value,
+            "signature": kinds[doc.qualified_name].signature,
+            "summary": doc.summary,
+        }
+        for doc in symbols
+        if doc.qualified_name in kinds
+    ]
+    return (
+        f"The module `{module.path}` ({module.language.display_name}) was documented in "
+        "parts because it is large. Write its module-level `summary` and `overview` "
+        "from its preamble and the documented symbols below. The overview should say "
+        "how the pieces fit together and where a reader should start.\n\n"
+        f'<preamble path="{module.path}">\n{module_preamble(module)}\n</preamble>\n\n'
+        f"<symbols>\n{json.dumps(listing, indent=2)}\n</symbols>"
+    )
+
+
+def _inventory(symbols: Iterable[Symbol]) -> str:
+    items = [
+        {"qualified_name": s.qualified_name, "kind": s.kind.value, "signature": s.signature}
+        for s in symbols
+    ]
+    return f"<inventory>\n{json.dumps(items, indent=2)}\n</inventory>"

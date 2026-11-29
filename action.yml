@@ -54,6 +54,14 @@ inputs:
     description: "Maximum output tokens per module."
     required: false
     default: "16000"
+  max-symbols-per-request:
+    description: "Modules with more symbols than this are documented in several requests (chunks of whole top-level symbols)."
+    required: false
+    default: "40"
+  max-chars-per-request:
+    description: "Modules with more source characters than this are documented in several requests."
+    required: false
+    default: "80000"
   max-concurrency:
     description: "Modules documented in parallel."
     required: false
@@ -63,9 +71,9 @@ inputs:
     required: false
     default: "4"
   max-file-bytes:
-    description: "Files larger than this are skipped with a warning."
+    description: "Files larger than this are skipped with a warning (large files below it are chunked)."
     required: false
-    default: "200000"
+    default: "500000"
   fail-on-error:
     description: "Fail the step (and skip publishing) when any module fails."
     required: false
@@ -145,6 +153,8 @@ runs:
         INPUT_MODEL: ${{ inputs.model }}
         INPUT_EFFORT: ${{ inputs.effort }}
         INPUT_MAX_TOKENS: ${{ inputs.max-tokens }}
+        INPUT_MAX_SYMBOLS_PER_REQUEST: ${{ inputs.max-symbols-per-request }}
+        INPUT_MAX_CHARS_PER_REQUEST: ${{ inputs.max-chars-per-request }}
         INPUT_MAX_CONCURRENCY: ${{ inputs.max-concurrency }}
         INPUT_MAX_RETRIES: ${{ inputs.max-retries }}
         INPUT_MAX_FILE_BYTES: ${{ inputs.max-file-bytes }}

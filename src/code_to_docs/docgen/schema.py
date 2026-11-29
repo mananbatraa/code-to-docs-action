@@ -58,6 +58,23 @@ class ModuleDoc(_Strict):
         return {s.qualified_name: s for s in self.symbols}
 
 
-def output_schema() -> dict[str, Any]:
+class SymbolBatch(_Strict):
+    """Response to one chunk of a large module: symbol entries only."""
+
+    symbols: list[SymbolDoc] = Field(description="One entry per symbol in the inventory.")
+
+
+class ModuleOverview(_Strict):
+    """Response to the final request for a chunked module: the module-level prose,
+    written from the symbol summaries of every chunk."""
+
+    summary: str = Field(description="One sentence describing the module's purpose.")
+    overview: str = Field(
+        description="Markdown paragraph(s): how the pieces fit together and when to use them. "
+        "No headings."
+    )
+
+
+def output_schema(model: type[BaseModel] = ModuleDoc) -> dict[str, Any]:
     """JSON schema for ``output_config.format`` (descriptions guide the model)."""
-    return ModuleDoc.model_json_schema()
+    return model.model_json_schema()

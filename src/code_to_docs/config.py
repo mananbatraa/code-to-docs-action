@@ -82,7 +82,7 @@ class Settings:
     exclude: tuple[str, ...] = DEFAULT_EXCLUDE
     output_dir: str = "docs/api"
     include_private: bool = False
-    max_file_bytes: int = 200_000
+    max_file_bytes: int = 500_000
 
     # Doc generation
     offline: bool = False
@@ -91,6 +91,10 @@ class Settings:
     model: str = DEFAULT_MODEL
     effort: str = "medium"
     max_tokens: int = 16_000
+    max_symbols_per_request: int = 40
+    """Modules with more symbols than this are documented in several requests."""
+    max_chars_per_request: int = 80_000
+    """Modules with more source than this are documented in several requests."""
     max_concurrency: int = 4
     max_retries: int = 4
     request_timeout: float = 600.0
@@ -127,6 +131,10 @@ class Settings:
             raise ConfigError("max-concurrency must be at least 1")
         if self.max_tokens < 1024:
             raise ConfigError("max-tokens must be at least 1024")
+        if self.max_symbols_per_request < 1:
+            raise ConfigError("max-symbols-per-request must be at least 1")
+        if self.max_chars_per_request < 1000:
+            raise ConfigError("max-chars-per-request must be at least 1000")
         if self.max_file_bytes < 1:
             raise ConfigError("max-file-bytes must be positive")
         out = Path(self.output_dir)
@@ -170,6 +178,16 @@ class Settings:
             model=get("model") or defaults.model,
             effort=(get("effort") or defaults.effort).lower(),
             max_tokens=_parse_int(get("max-tokens"), defaults.max_tokens, "max-tokens"),
+            max_symbols_per_request=_parse_int(
+                get("max-symbols-per-request"),
+                defaults.max_symbols_per_request,
+                "max-symbols-per-request",
+            ),
+            max_chars_per_request=_parse_int(
+                get("max-chars-per-request"),
+                defaults.max_chars_per_request,
+                "max-chars-per-request",
+            ),
             max_concurrency=_parse_int(
                 get("max-concurrency"), defaults.max_concurrency, "max-concurrency"
             ),
