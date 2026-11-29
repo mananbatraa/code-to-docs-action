@@ -181,7 +181,7 @@ sequenceDiagram
 | [`parsing/`](src/code_to_docs/parsing) | tree-sitter grammars → language-neutral `ModuleInfo` / `Symbol` (name, kind, signature, parameters, return type, docstring/JSDoc, decorators, line range, visibility). |
 | [`discovery.py`](src/code_to_docs/discovery.py) | Walks `paths`, applies gitignore-style `**` globs, always excludes the output dir. |
 | [`docgen/claude.py`](src/code_to_docs/docgen/claude.py) | One Messages API request per module (or per chunk of a large one) with `output_config.format` (JSON schema) and `effort`; maps API errors to retryable/fatal. |
-| [`docgen/chunking.py`](src/code_to_docs/docgen/chunking.py) | Splits large modules into chunks of whole top-level symbols, each sent with the module preamble. |
+| [`docgen/chunking.py`](src/code_to_docs/docgen/chunking.py) | Splits large modules into chunks of whole top-level symbols (or slices of one huge class), each sent with the module preamble. |
 | [`docgen/offline.py`](src/code_to_docs/docgen/offline.py) | Same output shape from Google-style, reST and JSDoc docstrings. |
 | [`cache.py`](src/code_to_docs/cache.py) | Manifest committed next to the docs; decides which modules need the model. |
 | [`render.py`](src/code_to_docs/render.py) | Pure, deterministic Markdown rendering; merges parser facts with model prose by `qualified_name`. |
@@ -286,12 +286,15 @@ Files over `max-file-bytes` are skipped with a warning rather than silently trun
 <a id="large-files"></a>
 **Large files are chunked, not truncated.** A module over
 `max-symbols-per-request` symbols or `max-chars-per-request` characters is split
-into chunks of whole top-level symbols (a class always travels with its methods).
-Each chunk is sent with the module preamble (docstring and imports, so types still
+into chunks of whole top-level symbols, so a class normally travels with its
+methods. A class too large for one request on its own is cut into *slices* of whole
+members instead; every slice repeats the class header (decorators, signature,
+docstring) so the model still knows what it is documenting, the class entry itself
+is documented by the first slice only, and nested classes are never cut. Each chunk is sent with the module preamble (docstring and imports, so types still
 resolve) and only its own source lines; a final small request writes the module
 summary and overview from the chunk summaries (map, then reduce). If a response
 still stops at `max-tokens`, that request is halved and retried, down to a single
-symbol, so one dense class does not fail a whole file. Small modules keep the
+symbol or a single class member, so one dense class does not fail a whole file. Small modules keep the
 single-request path, so chunking never changes their output or cache keys.
 
 **One concurrency budget.** Modules are documented in parallel, and so are the
@@ -346,8 +349,9 @@ refresh those docs with `scripts/update-docs.sh`.
 - Instance attributes assigned in `__init__` (`self.x = ...`) are not documented;
   declare them in the class body to include them.
 - Files over `max-file-bytes` (500 KB by default) are skipped; anything smaller
-  is chunked. A single top-level symbol is never split, so a class whose methods
-  do not fit one response at your `max-tokens` fails with a clear error.
+  is chunked. A single function, or a single class member, is never cut mid-body,
+  so one whose documentation does not fit a response at your `max-tokens` fails
+  with a clear error.
 
 ## License
 
