@@ -80,6 +80,26 @@ def test_every_action_input_reaches_the_cli() -> None:
         assert f"{env}: ${{{{ inputs.{name} }}}}" in action, name
 
 
+@pytest.mark.parametrize(
+    ("ref", "number"),
+    [
+        ("refs/pull/42/merge", 42),
+        ("refs/pull/7/head", 7),
+        ("refs/heads/main", None),
+        ("refs/pull/x/merge", None),
+        (None, None),
+    ],
+)
+def test_pull_request_number_from_ref(ref: str | None, number: int | None) -> None:
+    env = {"GITHUB_REF": ref} if ref else {}
+    assert Settings.from_env(env).pr_number == number
+
+
+def test_pr_comment_input() -> None:
+    assert Settings.from_env({"INPUT_PR_COMMENT": "true"}).pr_comment is True
+    assert Settings.from_env({}).pr_comment is False
+
+
 def test_head_ref_wins_for_pull_request_events() -> None:
     s = Settings.from_env({"GITHUB_REF_NAME": "12/merge", "GITHUB_HEAD_REF": "feature"})
     assert s.base_branch == "feature"
