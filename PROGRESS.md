@@ -47,17 +47,38 @@ Done:
   **After changing anything in `src/`, run `scripts/update-docs.sh`** or CI fails.
 - README: check-mode usage, "what counts as API", updated limitations.
 
+**Run 3 (Nov 28, 10:40 PM Phoenix): large files, PR comments.**
+
+Done:
+- Chunking (`docgen/chunking.py`): modules over `max-symbols-per-request` (40)
+  or `max-chars-per-request` (80k) are documented in chunks of whole top-level
+  symbols, each with the module preamble (docstring + imports, capped 8k) and
+  only its own source lines; `SymbolBatch` schema per chunk, then one
+  `ModuleOverview` request for summary/overview (map then reduce). Any request
+  that stops at `max_tokens` is halved by inventory size and retried down to a
+  single symbol. Small modules keep the single-request path (no cache churn).
+  `max-file-bytes` default raised 200 KB to 500 KB.
+- `pr-comment: true` (check mode): one sticky PR comment found by a hidden
+  marker (`<!-- code-to-docs:check -->`), paginated search capped at 10 pages;
+  created only when stale, updated on every re-run, flips to "up to date".
+  PR number from `GITHUB_REF` (`refs/pull/N/merge`). 403 on forks only warns.
+  Dogfood CI job uses it (`pull-requests: write`).
+- Test guarding that every `action.yml` input is passed as `INPUT_*`.
+
 ## Tests
 
-191 passed (pytest). ruff + ruff format + mypy --strict clean.
+234 passed (pytest). ruff + ruff format + mypy --strict clean.
 LLM is always mocked: real Anthropic SDK over an `httpx2.MockTransport`.
 CI green on run 1's commits and the constants commit.
 
 ## Next steps
 
-1. Chunk very large files instead of skipping (split by top-level symbol).
-2. Optional PR-comment preview on pull_request events (which pages change).
+1. Run chunks of one module concurrently (today: modules in parallel, chunks
+   of a module sequential), sharing the max-concurrency budget.
+2. Optional: split one huge class by methods (class header + method subset).
 3. Prompt caching only pays off above the model's minimum cacheable prefix;
    the system prompt + schema are below it today, so skipped on purpose.
-4. Final polish pass + README screenshot of a generated page/PR (last run,
+4. Check CI on run 3's commits (pr-comment step should log "not a
+   pull_request event" on push builds).
+5. Final polish pass + README screenshot of a generated page/PR (last run,
    Nov 29 10:40 PM).
