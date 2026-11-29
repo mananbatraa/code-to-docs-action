@@ -81,18 +81,35 @@ Done:
   fail the tests. README "One concurrency budget" design note; action.yml text.
 - CI green on run 3's commits.
 
+**Run 5 (Nov 29, 4:40 PM Phoenix): huge classes.**
+
+Done:
+- A top-level class over a chunk budget on its own is cut into *slices* of whole
+  members (`chunking.Part`); each slice repeats the class header (decorators,
+  signature, docstring, capped at 4k chars) marked "context only" after the
+  first, the class entry is documented by the first slice only, nested classes
+  travel whole. Slices pack with neighbouring symbols like any other part, and
+  the header is counted in each slice's char budget.
+- Max-tokens halving now reaches into a lone class, down to a single member.
+- Chunk prompts that contain a slice get a short note; chunks of whole symbols
+  keep their exact prompt (no `PROMPT_VERSION` bump, no cache churn).
+- Two chunking tests updated for the new behaviour (a class over budget used to
+  stay whole); added 13 tests (coverage/order for every budget, header context,
+  truncation, one-member classes, TS classes, halving, prompt note, end to end).
+- CI green on run 4's commits.
+
 ## Tests
 
-242 passed (pytest). ruff + ruff format + mypy --strict clean.
+255 passed (pytest). ruff + ruff format + mypy --strict clean.
 LLM is always mocked: real Anthropic SDK over an `httpx2.MockTransport`.
 CI green on run 1's commits and the constants commit.
 
 ## Next steps
 
 1. (done in run 4) concurrent chunks.
-2. Optional: split one huge class by methods (class header + method subset).
+2. (done in run 5) split one huge class by methods.
 3. Prompt caching only pays off above the model's minimum cacheable prefix;
    the system prompt + schema are below it today, so skipped on purpose.
-4. Check CI on run 4's commits.
+4. Check CI on run 5's commits.
 5. Final polish pass + README screenshot of a generated page/PR (last run,
    Nov 29 10:40 PM).
