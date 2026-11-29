@@ -69,7 +69,7 @@ Prompt for one chunk of a module too large for a single request. Only the chunk'
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/prompts.py#L51-L65)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/prompts.py#L51-L66)</sub>
 
 ### `build_overview_prompt`
 
@@ -88,4 +88,4 @@ Prompt for the module summary and overview of a chunked module, written from the
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/prompts.py#L68-L89)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/prompts.py#L69-L90)</sub>

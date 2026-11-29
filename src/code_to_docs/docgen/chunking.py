@@ -2,12 +2,21 @@
 
 A module with hundreds of symbols does not fit one response: the output would hit
 ``max-tokens`` long before every symbol is documented. Such a module is split into
-*chunks* of whole top-level symbols (a class always travels with its methods), and
-each chunk is sent with only the source lines it needs plus the module preamble
-(docstring and imports), which carries the context the model needs to read types.
+*chunks*, and each chunk is sent with only the source lines it needs plus the module
+preamble (docstring and imports), which carries the context the model needs to read
+types.
+
+A chunk is a run of *parts*. Usually a part is one whole top-level symbol, so a
+class travels with its methods. A class too large for one request on its own is
+cut into *slices* instead: each slice carries the class header (its signature,
+decorators, docstring and anything else above the first member) followed by a run
+of whole members. The class entry itself is documented by the first slice only;
+later slices repeat the header purely as context, so every inventory item is still
+documented exactly once.
 
 Chunks are planned up front from two budgets (symbols and source characters) and
-split again in half if a response still runs out of tokens.
+split again in half if a response still runs out of tokens; halving reaches into a
+class too, down to a single member.
 """
 
 from __future__ import annotations
@@ -20,16 +29,37 @@ from code_to_docs.models import ModuleInfo, Symbol
 PREAMBLE_MAX_CHARS = 8_000
 """Cap on the module preamble repeated in every chunk."""
 
+HEADER_MAX_CHARS = 4_000
+"""Cap on the class header repeated in every slice of a sliced class."""
+
 
 @dataclass(frozen=True, slots=True)
-class Chunk:
-    """A run of consecutive top-level symbols documented in one request."""
+class Part:
+    """A top-level symbol, whole or as a slice of its members.
 
-    symbols: tuple[Symbol, ...]
+    ``members`` is ``None`` for the whole symbol. Otherwise it is a run of
+    consecutive direct children of ``symbol`` (a class), each documented whole,
+    and ``documents_owner`` says whether the class entry is in this part's
+    inventory or its header is only repeated as context.
+    """
+
+    symbol: Symbol
+    members: tuple[Symbol, ...] | None = None
+    documents_owner: bool = True
+
+    @property
+    def is_slice(self) -> bool:
+        return self.members is not None
 
     def walk(self) -> Iterator[Symbol]:
-        for symbol in self.symbols:
-            yield from symbol.walk()
+        """The inventory items this part documents, depth first."""
+        if self.members is None:
+            yield from self.symbol.walk()
+            return
+        if self.documents_owner:
+            yield self.symbol
+        for member in self.members:
+            yield from member.walk()
 
     @property
     def inventory_size(self) -> int:
@@ -37,29 +67,104 @@ class Chunk:
 
     @property
     def first_line(self) -> int:
-        return self.symbols[0].start_line
+        if self.members is None or self.documents_owner:
+            return self.symbol.start_line
+        return self.members[0].start_line
 
     @property
     def last_line(self) -> int:
-        return max(s.end_line for s in self.symbols)
+        if self.members is None:
+            return self.symbol.end_line
+        return max(m.end_line for m in self.members)
+
+    def as_slice(self) -> Part:
+        """This part as an explicit slice of all of its members (a no-op for a
+        part that already is a slice)."""
+        if self.members is not None:
+            return self
+        return Part(self.symbol, self.symbol.children, documents_owner=True)
+
+    def split(self) -> tuple[Part, Part] | None:
+        """Halve a class part by its members; ``None`` when it cannot be cut
+        (not a class with at least two members)."""
+        sliced = self.as_slice()
+        members = sliced.members or ()
+        if len(members) < 2:
+            return None
+        middle = _balanced_middle(members)
+        return (
+            Part(self.symbol, members[:middle], documents_owner=sliced.documents_owner),
+            Part(self.symbol, members[middle:], documents_owner=False),
+        )
+
+    def source_excerpt(self, lines: list[str]) -> str:
+        """The source of this part, each block marked with its line range."""
+        symbol = self.symbol
+        if self.members is None:
+            return _block(lines, symbol.start_line, symbol.end_line)
+        header_end = _header_end(symbol)
+        header = _block(lines, symbol.start_line, header_end, cap=HEADER_MAX_CHARS)
+        if not self.documents_owner:
+            header = f"# class header (context only, documented in another part)\n{header}"
+        members = [_block(lines, m.start_line, m.end_line) for m in self.members]
+        return "\n\n".join([header, *members])
+
+
+@dataclass(frozen=True, slots=True)
+class Chunk:
+    """A run of consecutive parts documented in one request."""
+
+    parts: tuple[Part, ...]
+
+    @classmethod
+    def of(cls, *symbols: Symbol) -> Chunk:
+        """A chunk of whole top-level symbols."""
+        return cls(tuple(Part(s) for s in symbols))
+
+    @property
+    def symbols(self) -> tuple[Symbol, ...]:
+        """The top-level symbols this chunk touches, whole or sliced."""
+        return tuple(part.symbol for part in self.parts)
+
+    @property
+    def sliced_classes(self) -> tuple[Symbol, ...]:
+        """Classes this chunk documents only some members of."""
+        return tuple(part.symbol for part in self.parts if part.is_slice)
+
+    def walk(self) -> Iterator[Symbol]:
+        for part in self.parts:
+            yield from part.walk()
+
+    @property
+    def inventory_size(self) -> int:
+        return sum(part.inventory_size for part in self.parts)
+
+    @property
+    def first_line(self) -> int:
+        return self.parts[0].first_line
+
+    @property
+    def last_line(self) -> int:
+        return max(part.last_line for part in self.parts)
 
     def split(self) -> tuple[Chunk, Chunk] | None:
-        """Halve the chunk by symbol count, or ``None`` for a single symbol."""
-        if len(self.symbols) < 2:
+        """Halve the chunk by inventory size. A chunk of one class part is cut
+        between the class's members; ``None`` when nothing is left to cut."""
+        if len(self.parts) >= 2:
+            middle = _balanced_middle(self.parts)
+            return Chunk(self.parts[:middle]), Chunk(self.parts[middle:])
+        if not self.parts:
             return None
-        middle = _balanced_middle(self.symbols)
-        return Chunk(self.symbols[:middle]), Chunk(self.symbols[middle:])
+        halves = self.parts[0].split()
+        if halves is None:
+            return None
+        return Chunk((halves[0],)), Chunk((halves[1],))
 
     def source_excerpt(self, module: ModuleInfo) -> str:
-        """The source lines of this chunk's symbols, each block marked with its line
+        """The source lines of this chunk's parts, each block marked with its line
         range so the model can tell the excerpts apart."""
         lines = module.source.splitlines()
-        blocks = [
-            f"# lines {symbol.start_line}-{symbol.end_line}\n"
-            + "\n".join(lines[symbol.start_line - 1 : symbol.end_line])
-            for symbol in self.symbols
-        ]
-        return "\n\n".join(blocks)
+        return "\n\n".join(part.source_excerpt(lines) for part in self.parts)
 
 
 def module_preamble(module: ModuleInfo) -> str:
@@ -75,12 +180,14 @@ def module_preamble(module: ModuleInfo) -> str:
 
 
 def plan_chunks(module: ModuleInfo, *, max_symbols: int, max_chars: int) -> list[Chunk]:
-    """Group top-level symbols greedily, in source order, so that each chunk stays
-    within ``max_symbols`` inventory items and ``max_chars`` of source.
+    """Group parts greedily, in source order, so that each chunk stays within
+    ``max_symbols`` inventory items and ``max_chars`` of source.
 
-    A module within both budgets is a single chunk. A top-level symbol that alone
-    exceeds a budget (a huge class) becomes its own chunk rather than being cut,
-    because a class split from its methods documents badly.
+    A module within both budgets is a single chunk. A top-level class that alone
+    exceeds a budget is cut into slices of whole members that fit it (each slice
+    repeats the class header). Anything else that exceeds a budget alone (a huge
+    function, or a class with a single huge member) becomes its own chunk rather
+    than being cut mid-body.
     """
     if max_symbols < 1 or max_chars < 1:
         raise ValueError("chunk budgets must be positive")
@@ -89,29 +196,89 @@ def plan_chunks(module: ModuleInfo, *, max_symbols: int, max_chars: int) -> list
     lines = module.source.splitlines()
 
     chunks: list[Chunk] = []
-    current: list[Symbol] = []
+    current: list[Part] = []
     count = chars = 0
     for symbol in module.symbols:
-        size = sum(1 for _ in symbol.walk())
-        length = sum(len(line) + 1 for line in lines[symbol.start_line - 1 : symbol.end_line])
-        if current and (count + size > max_symbols or chars + length > max_chars):
-            chunks.append(Chunk(tuple(current)))
-            current, count, chars = [], 0, 0
-        current.append(symbol)
-        count += size
-        chars += length
+        for part in _parts_of(symbol, lines, max_symbols=max_symbols, max_chars=max_chars):
+            size = part.inventory_size
+            length = _part_chars(part, lines)
+            if current and (count + size > max_symbols or chars + length > max_chars):
+                chunks.append(Chunk(tuple(current)))
+                current, count, chars = [], 0, 0
+            current.append(part)
+            count += size
+            chars += length
     chunks.append(Chunk(tuple(current)))
     return chunks
 
 
-def _balanced_middle(symbols: tuple[Symbol, ...]) -> int:
-    """Index that splits ``symbols`` into two halves of similar inventory size,
-    leaving at least one symbol on each side."""
-    sizes = [sum(1 for _ in s.walk()) for s in symbols]
+def _parts_of(symbol: Symbol, lines: list[str], *, max_symbols: int, max_chars: int) -> list[Part]:
+    """``symbol`` as one whole part, or as slices if it is a class over a budget."""
+    whole = Part(symbol)
+    fits = whole.inventory_size <= max_symbols and _part_chars(whole, lines) <= max_chars
+    if fits or len(symbol.children) < 2:
+        return [whole]
+
+    header = _span_chars(lines, symbol.start_line, _header_end(symbol), cap=HEADER_MAX_CHARS)
+    slices: list[Part] = []
+    run: list[Symbol] = []
+    # The first slice also documents the class entry itself.
+    count, chars = 1, header
+    for member in symbol.children:
+        size = sum(1 for _ in member.walk())
+        length = _span_chars(lines, member.start_line, member.end_line)
+        if run and (count + size > max_symbols or chars + length > max_chars):
+            slices.append(Part(symbol, tuple(run), documents_owner=not slices))
+            run, count, chars = [], 0, header
+        run.append(member)
+        count += size
+        chars += length
+    slices.append(Part(symbol, tuple(run), documents_owner=not slices))
+    return slices
+
+
+def _part_chars(part: Part, lines: list[str]) -> int:
+    if part.members is None:
+        return _span_chars(lines, part.symbol.start_line, part.symbol.end_line)
+    header = _span_chars(
+        lines, part.symbol.start_line, _header_end(part.symbol), cap=HEADER_MAX_CHARS
+    )
+    return header + sum(_span_chars(lines, m.start_line, m.end_line) for m in part.members)
+
+
+def _header_end(symbol: Symbol) -> int:
+    """Last line of a class header: the line before its first member."""
+    if not symbol.children:
+        return symbol.end_line
+    return max(symbol.start_line, min(c.start_line for c in symbol.children) - 1)
+
+
+def _span_chars(lines: list[str], start: int, end: int, *, cap: int | None = None) -> int:
+    total = sum(len(line) + 1 for line in lines[start - 1 : end])
+    return total if cap is None else min(total, cap)
+
+
+def _block(lines: list[str], start: int, end: int, *, cap: int | None = None) -> str:
+    body = "\n".join(lines[start - 1 : end])
+    if cap is not None and len(body) > cap:
+        body = body[:cap].rstrip() + "\n# … (header truncated)"
+    return f"# lines {start}-{end}\n{body}"
+
+
+def _balanced_middle(items: tuple[Symbol, ...] | tuple[Part, ...]) -> int:
+    """Index that splits ``items`` into two halves of similar inventory size,
+    leaving at least one item on each side."""
+    sizes = [_size(item) for item in items]
     total = sum(sizes)
     running = 0
     for index, size in enumerate(sizes[:-1], start=1):
         running += size
         if running * 2 >= total:
             return index
-    return len(symbols) - 1
+    return len(items) - 1
+
+
+def _size(item: Symbol | Part) -> int:
+    if isinstance(item, Part):
+        return item.inventory_size
+    return sum(1 for _ in item.walk())

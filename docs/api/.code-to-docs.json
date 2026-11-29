@@ -792,10 +792,10 @@
       }
     },
     "src/code_to_docs/docgen/chunking.py": {
-      "key": "915eca3400c0615abee8cbb9208a324702bdd40c86ce33272386a44961a1debb",
+      "key": "45875bd1f0a951f9375b4e4c9f463622aa34b9bcb3c9db5ab66875305260cb9e",
       "doc": {
         "summary": "Splitting large modules into several requests.",
-        "overview": "A module with hundreds of symbols does not fit one response: the output would hit\n``max-tokens`` long before every symbol is documented. Such a module is split into\n*chunks* of whole top-level symbols (a class always travels with its methods), and\neach chunk is sent with only the source lines it needs plus the module preamble\n(docstring and imports), which carries the context the model needs to read types.\n\nChunks are planned up front from two budgets (symbols and source characters) and\nsplit again in half if a response still runs out of tokens.",
+        "overview": "A module with hundreds of symbols does not fit one response: the output would hit\n``max-tokens`` long before every symbol is documented. Such a module is split into\n*chunks*, and each chunk is sent with only the source lines it needs plus the module\npreamble (docstring and imports), which carries the context the model needs to read\ntypes.\n\nA chunk is a run of *parts*. Usually a part is one whole top-level symbol, so a\nclass travels with its methods. A class too large for one request on its own is\ncut into *slices* instead: each slice carries the class header (its signature,\ndecorators, docstring and anything else above the first member) followed by a run\nof whole members. The class entry itself is documented by the first slice only;\nlater slices repeat the header purely as context, so every inventory item is still\ndocumented exactly once.\n\nChunks are planned up front from two budgets (symbols and source characters) and\nsplit again in half if a response still runs out of tokens; halving reaches into a\nclass too, down to a single member.",
         "symbols": [
           {
             "qualified_name": "PREAMBLE_MAX_CHARS",
@@ -807,8 +807,143 @@
             "example": ""
           },
           {
+            "qualified_name": "HEADER_MAX_CHARS",
+            "summary": "Cap on the class header repeated in every slice of a sliced class.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Part",
+            "summary": "A top-level symbol, whole or as a slice of its members.",
+            "description": "``members`` is ``None`` for the whole symbol. Otherwise it is a run of\nconsecutive direct children of ``symbol`` (a class), each documented whole,\nand ``documents_owner`` says whether the class entry is in this part's\ninventory or its header is only repeated as context.",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Part.symbol",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Part.members",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Part.documents_owner",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Part.is_slice",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Part.walk",
+            "summary": "The inventory items this part documents, depth first.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Part.inventory_size",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Part.first_line",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Part.last_line",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Part.as_slice",
+            "summary": "This part as an explicit slice of all of its members (a no-op for a part that already is a slice).",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Part.split",
+            "summary": "Halve a class part by its members; ``None`` when it cannot be cut (not a class with at least two members).",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Part.source_excerpt",
+            "summary": "The source of this part, each block marked with its line range.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
             "qualified_name": "Chunk",
-            "summary": "A run of consecutive top-level symbols documented in one request.",
+            "summary": "A run of consecutive parts documented in one request.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Chunk.parts",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Chunk.of",
+            "summary": "A chunk of whole top-level symbols.",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -817,7 +952,16 @@
           },
           {
             "qualified_name": "Chunk.symbols",
-            "summary": "",
+            "summary": "The top-level symbols this chunk touches, whole or sliced.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Chunk.sliced_classes",
+            "summary": "Classes this chunk documents only some members of.",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -862,7 +1006,7 @@
           },
           {
             "qualified_name": "Chunk.split",
-            "summary": "Halve the chunk by symbol count, or ``None`` for a single symbol.",
+            "summary": "Halve the chunk by inventory size. A chunk of one class part is cut between the class's members; ``None`` when nothing is left to cut.",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -871,7 +1015,7 @@
           },
           {
             "qualified_name": "Chunk.source_excerpt",
-            "summary": "The source lines of this chunk's symbols, each block marked with its line range so the model can tell the excerpts apart.",
+            "summary": "The source lines of this chunk's parts, each block marked with its line range so the model can tell the excerpts apart.",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -889,8 +1033,8 @@
           },
           {
             "qualified_name": "plan_chunks",
-            "summary": "Group top-level symbols greedily, in source order, so that each chunk stays within ``max_symbols`` inventory items and ``max_chars`` of source.",
-            "description": "A module within both budgets is a single chunk. A top-level symbol that alone\nexceeds a budget (a huge class) becomes its own chunk rather than being cut,\nbecause a class split from its methods documents badly.",
+            "summary": "Group parts greedily, in source order, so that each chunk stays within ``max_symbols`` inventory items and ``max_chars`` of source.",
+            "description": "A module within both budgets is a single chunk. A top-level class that alone\nexceeds a budget is cut into slices of whole members that fit it (each slice\nrepeats the class header). Anything else that exceeds a budget alone (a huge\nfunction, or a class with a single huge member) becomes its own chunk rather\nthan being cut mid-body.",
             "parameters": [],
             "returns": "",
             "raises": [],
@@ -1116,7 +1260,7 @@
       }
     },
     "src/code_to_docs/docgen/prompts.py": {
-      "key": "1a52f0dc3973b9b86e0fbc9ca0223217cea20971c5409ae69ce414d15464e482",
+      "key": "8c699129c949fd2a62db4a8d1da1782a68e25b98da396998c1ffc5b3d83b9c6b",
       "doc": {
         "summary": "Prompt text. Bump ``PROMPT_VERSION`` whenever the wording changes in a way that should regenerate existing docs.",
         "overview": "",

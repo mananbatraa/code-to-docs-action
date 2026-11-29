@@ -56,6 +56,7 @@ def build_chunk_prompt(module: ModuleInfo, chunk: Chunk) -> str:
         f"`{module.path}` ({module.language.display_name}). The module is too large for "
         "one request, so you are given its preamble and the source of the symbols in "
         "this part only; the other parts are documented separately.\n\n"
+        f"{_sliced_note(chunk)}"
         "Return exactly one entry in `symbols` for each item of this inventory, using "
         "its `qualified_name` verbatim:\n"
         f"{_inventory(chunk.walk())}\n\n"
@@ -86,6 +87,22 @@ def build_overview_prompt(module: ModuleInfo, symbols: Iterable[SymbolDoc]) -> s
         "how the pieces fit together and where a reader should start.\n\n"
         f'<preamble path="{module.path}">\n{module_preamble(module)}\n</preamble>\n\n'
         f"<symbols>\n{json.dumps(listing, indent=2)}\n</symbols>"
+    )
+
+
+def _sliced_note(chunk: Chunk) -> str:
+    """Explain class slices, so the model knows the header is context and that the
+    class has other members documented elsewhere. Empty for chunks of whole symbols,
+    which keeps their prompts (and cached docs) unchanged."""
+    names = [cls.qualified_name for cls in chunk.sliced_classes]
+    if not names:
+        return ""
+    listed = ", ".join(f"`{name}`" for name in names)
+    return (
+        f"The class {listed} is too large for one request, so this part holds only "
+        "some of its members, after the class header. Document the members in the "
+        "inventory as part of that class; its other members are documented "
+        "separately. Document the class itself only if it is in the inventory.\n\n"
     )
 
 
