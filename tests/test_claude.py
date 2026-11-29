@@ -4,6 +4,8 @@ so the request that would go over the wire is what gets asserted."""
 from __future__ import annotations
 
 import json
+import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -367,3 +369,142 @@ def test_chunked_module_through_the_pipeline(tmp_path: Path) -> None:
     again = pipeline.run(settings, gen)
     assert again.reused == ["pkg/big.py"]
     assert len(seen) == 5  # cached: no new requests
+
+
+# --- concurrent chunks -------------------------------------------------------
+
+
+class InFlight:
+    """Counts requests in flight inside a mock transport handler."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self.active = 0
+        self.peak = 0
+
+    def __enter__(self) -> None:
+        with self._lock:
+            self.active += 1
+            self.peak = max(self.peak, self.active)
+
+    def __exit__(self, *exc: object) -> None:
+        with self._lock:
+            self.active -= 1
+
+
+def test_chunks_of_one_module_run_concurrently() -> None:
+    """Five chunks, three slots: the first three requests can only all get past the
+    barrier if they are in flight at the same time; the peak never exceeds three."""
+    barrier = threading.Barrier(3, timeout=5)
+    flight = InFlight()
+    lock = threading.Lock()
+    count = 0
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        nonlocal count
+        with flight:
+            with lock:
+                count += 1
+                mine = count
+            if mine <= 3:
+                barrier.wait()
+            else:
+                time.sleep(0.01)
+            return smart()(request)
+
+    gen, seen = make_generator(handler, max_symbols_per_request=2, max_concurrency=3)
+    doc = gen.generate(BIG)
+    assert len(seen) == 6  # 5 chunks + overview
+    assert flight.peak == 3
+    assert [s.qualified_name for s in doc.symbols] == [f"f{i}" for i in range(10)]
+
+
+def test_concurrent_chunks_keep_source_order() -> None:
+    """The first chunk answers last; symbols still come back in source order and the
+    overview is requested only after every chunk is done."""
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        body = json.loads(request.content)
+        is_chunk = "symbols" in body["output_config"]["format"]["schema"]["properties"]
+        if is_chunk and "f0" in _inventory(body["messages"][0]["content"]):
+            time.sleep(0.1)
+        return smart()(request)
+
+    gen, seen = make_generator(handler, max_symbols_per_request=3, max_concurrency=4)
+    doc = gen.generate(BIG)
+    assert [s.qualified_name for s in doc.symbols] == [f"f{i}" for i in range(10)]
+    last = json.loads(seen[-1].content)
+    assert last["output_config"]["format"]["schema"] == output_schema(ModuleOverview)
+
+
+def test_concurrent_halves_after_max_tokens() -> None:
+    gen, seen = make_generator(smart(max_inventory=3), max_concurrency=4)
+    doc = gen.generate(BIG)
+    assert [s.qualified_name for s in doc.symbols] == [f"f{i}" for i in range(10)]
+    sizes = sorted(len(_inventory(b["messages"][0]["content"])) for b in _bodies(seen)[:-1])
+    assert sizes == sorted([10, 5, 3, 2, 5, 3, 2])
+
+
+def test_concurrent_chunk_failure_fails_the_module() -> None:
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        body = json.loads(request.content)
+        if "f4" in _inventory(body["messages"][0]["content"]):
+            return httpx2.Response(500, json={"type": "error", "error": {"message": "x"}})
+        return smart()(request)
+
+    gen, seen = make_generator(handler, max_symbols_per_request=2, max_concurrency=2)
+    with pytest.raises(DocGenerationError, match="500"):
+        gen.generate(BIG)
+    # No overview request is made for a failed module.
+    for body in _bodies(seen):
+        assert "symbols" in body["output_config"]["format"]["schema"]["properties"]
+
+
+def test_fatal_error_wins_over_a_concurrent_chunk_error() -> None:
+    """Chunk 1 fails with a 500 (slowly, so chunk 2 is already running) and chunk 2
+    with a 401: the run must still stop, so the fatal error is the one raised."""
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        names = _inventory(json.loads(request.content)["messages"][0]["content"])
+        if "f0" in names:
+            time.sleep(0.1)
+            return httpx2.Response(500, json={"type": "error", "error": {"message": "x"}})
+        if "f2" in names:
+            return api_error(401)(request)
+        return smart()(request)
+
+    gen, _ = make_generator(handler, max_symbols_per_request=2, max_concurrency=2)
+    with pytest.raises(FatalGenerationError):
+        gen.generate(BIG)
+
+
+def test_max_concurrency_must_be_positive() -> None:
+    with pytest.raises(ValueError, match="max_concurrency"):
+        make_generator(ok, max_concurrency=0)
+
+
+def test_max_concurrency_flows_from_settings() -> None:
+    settings = Settings(anthropic_api_key="sk-ant-x", max_concurrency=6)
+    assert ClaudeDocGenerator.from_settings(settings).max_concurrency == 6
+
+
+def test_modules_and_chunks_share_one_request_budget(tmp_path: Path) -> None:
+    """Three large modules, each in several chunks, with max-concurrency 2: module
+    workers and chunk workers together never have more than two requests open."""
+    (tmp_path / "pkg").mkdir()
+    for name in ("a", "b", "c"):
+        (tmp_path / "pkg" / f"{name}.py").write_text(BIG.source, encoding="utf-8")
+    flight = InFlight()
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        with flight:
+            time.sleep(0.02)
+            return smart()(request)
+
+    gen, seen = make_generator(handler, max_symbols_per_request=3, max_concurrency=2)
+    settings = Settings(workspace=tmp_path, anthropic_api_key="sk-ant-test", max_concurrency=2)
+    result = pipeline.run(settings, gen)
+
+    assert result.generated == ["pkg/a.py", "pkg/b.py", "pkg/c.py"]
+    assert len(seen) == 15  # 3 x (4 chunks + overview)
+    assert flight.peak == 2

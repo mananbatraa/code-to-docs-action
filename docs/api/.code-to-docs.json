@@ -900,7 +900,7 @@
       }
     },
     "src/code_to_docs/docgen/claude.py": {
-      "key": "6b5a040ad22e1becc88e2a302032aa21727e8b16fe427f3ec2ea39be66ee6985",
+      "key": "9377f2546585e39a79d8b9838a932507b6c81349ba38d398b9aa635df1a48119",
       "doc": {
         "summary": "Doc generation with the Claude API, using structured outputs.",
         "overview": "",
@@ -935,7 +935,7 @@
           {
             "qualified_name": "ClaudeDocGenerator",
             "summary": "One Messages API request per module, or several for a large one.",
-            "description": "Each response is constrained by ``output_config.format`` to a JSON schema\n(:class:`ModuleDoc` for a whole module), then validated again with pydantic.\n\nA module over ``max_symbols_per_request`` symbols or ``max_chars_per_request``\ncharacters of source is documented in chunks of whole top-level symbols\n(:mod:`code_to_docs.docgen.chunking`), followed by one small request that writes\nthe module summary and overview from the chunk results. A request that still\nstops at ``max_tokens`` is split in half and retried, down to a single symbol.\n\nThe SDK client is thread-safe, so one instance serves every worker thread.",
+            "description": "Each response is constrained by ``output_config.format`` to a JSON schema\n(:class:`ModuleDoc` for a whole module), then validated again with pydantic.\n\nA module over ``max_symbols_per_request`` symbols or ``max_chars_per_request``\ncharacters of source is documented in chunks of whole top-level symbols\n(:mod:`code_to_docs.docgen.chunking`), followed by one small request that writes\nthe module summary and overview from the chunk results. A request that still\nstops at ``max_tokens`` is split in half and retried, down to a single symbol.\n\nThe chunks of one module are documented concurrently. ``max_concurrency`` caps\nthe requests in flight across *every* caller of this instance: the pipeline's\nmodule workers and the chunk workers all draw from the same pool of request\nslots, so a run never has more than ``max_concurrency`` open API calls however\nits modules happen to be split. A slot is held only for the duration of one HTTP\nrequest, never while waiting on other work, so nested fan-out cannot deadlock.\n\nThe SDK client is thread-safe, so one instance serves every worker thread.",
             "parameters": [],
             "returns": "",
             "raises": [],

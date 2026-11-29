@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import threading
+from concurrent.futures import FIRST_EXCEPTION, Future, ThreadPoolExecutor, wait
 from typing import Any, TypeVar
 
 import anthropic
@@ -55,6 +57,13 @@ class ClaudeDocGenerator:
     the module summary and overview from the chunk results. A request that still
     stops at ``max_tokens`` is split in half and retried, down to a single symbol.
 
+    The chunks of one module are documented concurrently. ``max_concurrency`` caps
+    the requests in flight across *every* caller of this instance: the pipeline's
+    module workers and the chunk workers all draw from the same pool of request
+    slots, so a run never has more than ``max_concurrency`` open API calls however
+    its modules happen to be split. A slot is held only for the duration of one HTTP
+    request, never while waiting on other work, so nested fan-out cannot deadlock.
+
     The SDK client is thread-safe, so one instance serves every worker thread.
     """
 
@@ -67,15 +76,20 @@ class ClaudeDocGenerator:
         max_tokens: int = 16_000,
         max_symbols_per_request: int = DEFAULT_MAX_SYMBOLS_PER_REQUEST,
         max_chars_per_request: int = DEFAULT_MAX_CHARS_PER_REQUEST,
+        max_concurrency: int = 1,
         use_fallbacks: bool = True,
     ) -> None:
+        if max_concurrency < 1:
+            raise ValueError("max_concurrency must be at least 1")
         self._client = client
         self.model = model
         self.effort = effort
         self.max_tokens = max_tokens
         self.max_symbols_per_request = max_symbols_per_request
         self.max_chars_per_request = max_chars_per_request
+        self.max_concurrency = max_concurrency
         self.use_fallbacks = use_fallbacks
+        self._request_slots = threading.BoundedSemaphore(max_concurrency)
 
     @classmethod
     def from_settings(cls, settings: Settings) -> ClaudeDocGenerator:
@@ -91,6 +105,7 @@ class ClaudeDocGenerator:
             max_tokens=settings.max_tokens,
             max_symbols_per_request=settings.max_symbols_per_request,
             max_chars_per_request=settings.max_chars_per_request,
+            max_concurrency=settings.max_concurrency,
         )
 
     @property
@@ -118,9 +133,7 @@ class ClaudeDocGenerator:
                 chunks = list(halves)
 
         log.info("%s: documenting in %d part(s)", module.path, len(chunks))
-        symbols: list[SymbolDoc] = []
-        for chunk in chunks:
-            symbols += self._document_chunk(module, chunk)
+        symbols = self._document_chunks(module, chunks)
         overview = self._request(
             module.path,
             self._params(build_overview_prompt(module, symbols), ModuleOverview),
@@ -142,7 +155,26 @@ class ClaudeDocGenerator:
                 chunk.first_line,
                 chunk.last_line,
             )
-            return self._document_chunk(module, halves[0]) + self._document_chunk(module, halves[1])
+            return self._document_chunks(module, list(halves))
+
+    def _document_chunks(self, module: ModuleInfo, chunks: list[Chunk]) -> list[SymbolDoc]:
+        """Document ``chunks`` concurrently and return their symbols in source order.
+
+        If any chunk fails the module fails: chunks not yet started are cancelled,
+        and a fatal error (bad key, unknown model) wins over a per-module one so the
+        whole run still stops.
+        """
+        if len(chunks) == 1 or self.max_concurrency == 1:
+            return [doc for chunk in chunks for doc in self._document_chunk(module, chunk)]
+
+        workers = min(len(chunks), self.max_concurrency)
+        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="docgen-chunk") as pool:
+            futures = [pool.submit(self._document_chunk, module, chunk) for chunk in chunks]
+            _, pending = wait(futures, return_when=FIRST_EXCEPTION)
+            for future in pending:
+                future.cancel()
+        _raise_first_error(futures)
+        return [doc for future in futures for doc in future.result()]
 
     def _params(self, prompt: str, response_model: type[BaseModel]) -> dict[str, Any]:
         params: dict[str, Any] = {
@@ -162,7 +194,8 @@ class ClaudeDocGenerator:
 
     def _request(self, path: str, params: dict[str, Any], response_model: type[_Doc]) -> _Doc:
         try:
-            response = self._client.beta.messages.create(**params)
+            with self._request_slots:
+                response = self._client.beta.messages.create(**params)
         except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as exc:
             raise FatalGenerationError(
                 f"Claude API rejected the credentials ({exc.status_code}); "
@@ -207,6 +240,21 @@ def claude_fingerprint(model: str, effort: str) -> str:
     """Cache fingerprint of a Claude configuration; also used by check mode, which
     needs to recognise cached docs without being able to call the API."""
     return f"claude:{model}:{effort}:prompt-v{PROMPT_VERSION}"
+
+
+def _raise_first_error(futures: list[Future[list[SymbolDoc]]]) -> None:
+    """Re-raise the most severe error among finished futures: a fatal one if any,
+    otherwise the first in source order."""
+    errors = [
+        error
+        for future in futures
+        if not future.cancelled() and (error := future.exception()) is not None
+    ]
+    for error in errors:
+        if isinstance(error, FatalGenerationError):
+            raise error
+    if errors:
+        raise errors[0]
 
 
 def _error_message(exc: anthropic.APIStatusError) -> str:

@@ -38,14 +38,21 @@ characters of source is documented in chunks of whole top-level symbols
 the module summary and overview from the chunk results. A request that still
 stops at ``max_tokens`` is split in half and retried, down to a single symbol.
 
+The chunks of one module are documented concurrently. ``max_concurrency`` caps
+the requests in flight across *every* caller of this instance: the pipeline's
+module workers and the chunk workers all draw from the same pool of request
+slots, so a run never has more than ``max_concurrency`` open API calls however
+its modules happen to be split. A slot is held only for the duration of one HTTP
+request, never while waiting on other work, so nested fan-out cannot deadlock.
+
 The SDK client is thread-safe, so one instance serves every worker thread.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L46-L203)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L48-L236)</sub>
 
 #### `ClaudeDocGenerator.__init__`
 
 ```python
-def __init__( self, client: anthropic.Anthropic, *, model: str, effort: str = "medium", max_tokens: int = 16_000, max_symbols_per_request: int = DEFAULT_MAX_SYMBOLS_PER_REQUEST, max_chars_per_request: int = DEFAULT_MAX_CHARS_PER_REQUEST, use_fallbacks: bool = True, ) -> None
+def __init__( self, client: anthropic.Anthropic, *, model: str, effort: str = "medium", max_tokens: int = 16_000, max_symbols_per_request: int = DEFAULT_MAX_SYMBOLS_PER_REQUEST, max_chars_per_request: int = DEFAULT_MAX_CHARS_PER_REQUEST, max_concurrency: int = 1, use_fallbacks: bool = True, ) -> None
 ```
 
 **Parameters:**
@@ -58,9 +65,10 @@ def __init__( self, client: anthropic.Anthropic, *, model: str, effort: str = "m
 | `max_tokens` | `int` | `16_000` |  |
 | `max_symbols_per_request` | `int` | `DEFAULT_MAX_SYMBOLS_PER_REQUEST` |  |
 | `max_chars_per_request` | `int` | `DEFAULT_MAX_CHARS_PER_REQUEST` |  |
+| `max_concurrency` | `int` | `1` |  |
 | `use_fallbacks` | `bool` | `True` |  |
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L61-L78)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L70-L92)</sub>
 
 #### `ClaudeDocGenerator.from_settings`
 
@@ -78,7 +86,7 @@ def from_settings(cls, settings: Settings) -> ClaudeDocGenerator
 
 **Returns:** `ClaudeDocGenerator`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L80-L94)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L94-L109)</sub>
 
 #### `ClaudeDocGenerator.fingerprint`
 
@@ -90,7 +98,7 @@ def fingerprint(self) -> str
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L96-L98)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L111-L113)</sub>
 
 #### `ClaudeDocGenerator.request_params`
 
@@ -108,7 +116,7 @@ The request that documents ``module`` in one go.
 
 **Returns:** `dict[str, Any]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L100-L102)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L115-L117)</sub>
 
 #### `ClaudeDocGenerator.generate`
 
@@ -124,7 +132,7 @@ def generate(self, module: ModuleInfo) -> ModuleDoc
 
 **Returns:** `ModuleDoc`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L104-L129)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L119-L142)</sub>
 
 ## Constants
 
@@ -134,7 +142,7 @@ def generate(self, module: ModuleInfo) -> ModuleDoc
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L34-L34)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L36-L36)</sub>
 
 ### `DEFAULT_MAX_SYMBOLS_PER_REQUEST`
 
@@ -142,7 +150,7 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 DEFAULT_MAX_SYMBOLS_PER_REQUEST = 40
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L36-L36)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L38-L38)</sub>
 
 ### `DEFAULT_MAX_CHARS_PER_REQUEST`
 
@@ -150,7 +158,7 @@ DEFAULT_MAX_SYMBOLS_PER_REQUEST = 40
 DEFAULT_MAX_CHARS_PER_REQUEST = 80_000
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L37-L37)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L39-L39)</sub>
 
 ## Functions
 
@@ -171,4 +179,4 @@ Cache fingerprint of a Claude configuration; also used by check mode, which need
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L206-L209)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L239-L242)</sub>
