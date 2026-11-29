@@ -136,7 +136,7 @@
       }
     },
     "src/code_to_docs/cli.py": {
-      "key": "9495c0f7ddea39fc21994e899b160e757d65c3c098d47984d39a9e466f4c7ba1",
+      "key": "99718abd66b521e4641cdd5b2607daab9f0814fa794b210e364e12d00a3d1bf5",
       "doc": {
         "summary": "Command-line entry point, used both by the action and locally.",
         "overview": "code-to-docs generate            # reads INPUT_* / GITHUB_* like the action does\ncode-to-docs generate --offline  # docstrings only, no API key needed\ncode-to-docs inspect src/app.py  # print what the parser extracted, as JSON",
@@ -226,7 +226,7 @@
       }
     },
     "src/code_to_docs/config.py": {
-      "key": "4c583828e572af6e71b5461473ffb27a203514dfc26103e0e3e3d7198dc6cc5f",
+      "key": "e1424a9497ccb9e87a736a9df8a0ba2572cb7a1f1bad0686b77925c1f0e3d124",
       "doc": {
         "summary": "Runtime configuration.",
         "overview": "Settings come from three layers, highest priority first:\n\n1. CLI flags (``code-to-docs generate --mode commit``)\n2. Environment variables. ``action.yml`` maps every action input to ``INPUT_<NAME>``\n   (upper case, dashes become underscores), the same convention JavaScript and\n   Docker actions use, and the standard ``GITHUB_*`` variables fill in the rest.\n3. Defaults defined here.",
@@ -576,6 +576,24 @@
           {
             "qualified_name": "Settings.sha",
             "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.pr_comment",
+            "summary": "Check mode: post (or update) one comment on the pull request listing stale docs.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Settings.pr_number",
+            "summary": "The pull request being checked, from ``GITHUB_REF`` (``refs/pull/N/merge``).",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -2259,7 +2277,7 @@
       }
     },
     "src/code_to_docs/publish.py": {
-      "key": "53d8aef75a2e0bdd5ff36011a3d74ccaa8d1713b9dffd702a88c69dc43adb468",
+      "key": "ffed6c9579de7bceae9c415e68316ae36fe940a8aeb900d5a6b7c93ba934125d",
       "doc": {
         "summary": "Publishing generated docs: commit and push, optionally opening a pull request.",
         "overview": "",
@@ -2267,6 +2285,15 @@
           {
             "qualified_name": "GITHUB_API_VERSION",
             "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "MAX_COMMENT_PAGES",
+            "summary": "Stop looking for our comment after this many pages (1000 comments).",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -2375,6 +2402,15 @@
           {
             "qualified_name": "GitHubClient.ensure_pull_request",
             "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "GitHubClient.upsert_comment",
+            "summary": "Update the issue/PR comment containing ``marker``, or post a new one when ``create`` is true. Returns the comment URL, or ``None`` if nothing was done. One comment per marker keeps re-runs from piling up comments.",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -2538,7 +2574,7 @@
       }
     },
     "src/code_to_docs/report.py": {
-      "key": "2d6e314232177a7ef1ac6c01d736243a197e5e3bfb79bc0237461a2c17e1d5c9",
+      "key": "e91ac004117bdf3a3544a439f3a5307a0bd92a8746fb4dc6d743200aec3a33f0",
       "doc": {
         "summary": "Human-readable summaries for the PR body, step summary and console.",
         "overview": "",
@@ -2555,6 +2591,24 @@
           {
             "qualified_name": "step_summary",
             "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CHECK_COMMENT_MARKER",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "check_comment",
+            "summary": "Body of the pull-request comment posted by ``mode: check`` with ``pr-comment: true``. Carries a hidden marker so later runs edit it in place.",
             "description": "",
             "parameters": [],
             "returns": "",

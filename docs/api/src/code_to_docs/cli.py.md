@@ -30,7 +30,7 @@ code-to-docs inspect src/app.py  # print what the parser extracted, as JSON
 EXIT_OK = 0
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L38-L38)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L43-L43)</sub>
 
 ### `EXIT_FAILED`
 
@@ -38,7 +38,7 @@ EXIT_OK = 0
 EXIT_FAILED = 1
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L39-L39)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L44-L44)</sub>
 
 ### `EXIT_CONFIG`
 
@@ -46,7 +46,7 @@ EXIT_FAILED = 1
 EXIT_CONFIG = 2
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L40-L40)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L45-L45)</sub>
 
 ## Functions
 
@@ -58,7 +58,7 @@ def build_parser() -> argparse.ArgumentParser
 
 **Returns:** `argparse.ArgumentParser`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L43-L71)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L48-L76)</sub>
 
 ### `settings_from`
 
@@ -75,7 +75,7 @@ def settings_from(args: argparse.Namespace, env: Mapping[str, str]) -> Settings
 
 **Returns:** `Settings`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L74-L87)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L79-L92)</sub>
 
 ### `make_generator`
 
@@ -91,7 +91,7 @@ def make_generator(settings: Settings) -> DocGenerator
 
 **Returns:** `DocGenerator`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L90-L95)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L95-L100)</sub>
 
 ### `cmd_generate`
 
@@ -109,7 +109,7 @@ def cmd_generate( settings: Settings, env: Mapping[str, str], generator: DocGene
 
 **Returns:** `int`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L98-L126)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L103-L131)</sub>
 
 ### `cmd_inspect`
 
@@ -126,7 +126,7 @@ def cmd_inspect(files: Sequence[Path], include_private: bool) -> int
 
 **Returns:** `int`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L166-L175)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L203-L212)</sub>
 
 ### `main`
 
@@ -143,4 +143,4 @@ def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
 
 **Returns:** `int`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L184-L214)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/cli.py#L221-L251)</sub>

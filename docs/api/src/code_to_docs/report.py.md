@@ -8,8 +8,20 @@ Human-readable summaries for the PR body, step summary and console.
 
 ## Contents
 
+- [`CHECK_COMMENT_MARKER`](#check_comment_marker)
 - [`pr_body`](#pr_body)
 - [`step_summary`](#step_summary)
+- [`check_comment`](#check_comment): Body of the pull-request comment posted by ``mode: check`` with ``pr-comment: true``. Carries a hidden marker so later runs edit it in place.
+
+## Constants
+
+### `CHECK_COMMENT_MARKER`
+
+```python
+CHECK_COMMENT_MARKER = "<!-- code-to-docs:check -->"
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/report.py#L98-L98)</sub>
 
 ## Functions
 
@@ -48,3 +60,22 @@ def step_summary(result: RunResult, published: PublishResult, *, check: bool = F
 **Returns:** `str`
 
 <sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/report.py#L53-L79)</sub>
+
+### `check_comment`
+
+```python
+def check_comment(result: RunResult, output_dir: str) -> str
+```
+
+Body of the pull-request comment posted by ``mode: check`` with ``pr-comment: true``. Carries a hidden marker so later runs edit it in place.
+
+**Parameters:**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `result` | `RunResult` |  |
+| `output_dir` | `str` |  |
+
+**Returns:** `str`
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/report.py#L101-L110)</sub>

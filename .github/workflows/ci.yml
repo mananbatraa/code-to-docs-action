@@ -68,6 +68,9 @@ jobs:
   docs:
     name: API docs are up to date (dogfood)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # for pr-comment; read-only on forks, which only warns
     steps:
       - uses: actions/checkout@v4
       # This repository documents itself with its own action. Check mode makes no
@@ -80,3 +83,4 @@ jobs:
           offline: "true"
           paths: src
           base-branch: main
+          pr-comment: "true"

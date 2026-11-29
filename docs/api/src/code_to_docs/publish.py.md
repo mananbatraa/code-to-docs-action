@@ -17,8 +17,10 @@ Publishing generated docs: commit and push, optionally opening a pull request.
 - [`GitHubClient`](#githubclient): The few REST calls needed to open or refresh the docs pull request.
   - [`GitHubClient.__init__`](#githubclient__init__)
   - [`GitHubClient.ensure_pull_request`](#githubclientensure_pull_request)
+  - [`GitHubClient.upsert_comment`](#githubclientupsert_comment): Update the issue/PR comment containing ``marker``, or post a new one when ``create`` is true. Returns the comment URL, or ``None`` if nothing was done. One comment per marker keeps re-runs from piling up comments.
 - [`PublishResult`](#publishresult)
 - [`GITHUB_API_VERSION`](#github_api_version)
+- [`MAX_COMMENT_PAGES`](#max_comment_pages): Stop looking for our comment after this many pages (1000 comments).
 - [`publish`](#publish)
 
 ## Classes
@@ -31,7 +33,7 @@ class Git
 
 Thin wrapper over the git CLI, run inside the workspace.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L22-L58)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L24-L60)</sub>
 
 #### `Git.__init__`
 
@@ -45,7 +47,7 @@ def __init__(self, cwd: Path) -> None
 | --- | --- | --- |
 | `cwd` | `Path` |  |
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L25-L26)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L27-L28)</sub>
 
 #### `Git.run`
 
@@ -62,7 +64,7 @@ def run(self, *args: str, check: bool = True) -> subprocess.CompletedProcess[str
 
 **Returns:** `subprocess.CompletedProcess[str]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L28-L42)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L30-L44)</sub>
 
 #### `Git.has_staged_changes`
 
@@ -78,7 +80,7 @@ def has_staged_changes(self, path: str) -> bool
 
 **Returns:** `bool`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L44-L45)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L46-L47)</sub>
 
 #### `Git.commit`
 
@@ -96,7 +98,7 @@ def commit(self, message: str, author_name: str, author_email: str) -> str
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L47-L58)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L49-L60)</sub>
 
 ### `PullRequest`
 
@@ -106,7 +108,7 @@ def commit(self, message: str, author_name: str, author_email: str) -> str
 class PullRequest
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L61-L65)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L63-L67)</sub>
 
 #### `PullRequest.number`
 
@@ -114,7 +116,7 @@ class PullRequest
 number: int
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L63-L63)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L65-L65)</sub>
 
 #### `PullRequest.url`
 
@@ -122,7 +124,7 @@ number: int
 url: str
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L64-L64)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L66-L66)</sub>
 
 #### `PullRequest.created`
 
@@ -130,7 +132,7 @@ url: str
 created: bool
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L65-L65)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L67-L67)</sub>
 
 ### `GitHubClient`
 
@@ -140,7 +142,7 @@ class GitHubClient
 
 The few REST calls needed to open or refresh the docs pull request.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L68-L130)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L70-L167)</sub>
 
 #### `GitHubClient.__init__`
 
@@ -156,7 +158,7 @@ def __init__( self, token: str, api_url: str = "https://api.github.com", client:
 | `api_url` | `str` | `"https://api.github.com"` |  |
 | `client` | `httpx.Client \| None` | `None` |  |
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L71-L83)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L73-L85)</sub>
 
 #### `GitHubClient.ensure_pull_request`
 
@@ -176,7 +178,29 @@ def ensure_pull_request( self, repository: str, head: str, base: str, title: str
 
 **Returns:** `PullRequest`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L110-L130)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L112-L132)</sub>
+
+#### `GitHubClient.upsert_comment`
+
+```python
+def upsert_comment( self, repository: str, number: int, marker: str, body: str, *, create: bool = True ) -> str | None
+```
+
+Update the issue/PR comment containing ``marker``, or post a new one when ``create`` is true. Returns the comment URL, or ``None`` if nothing was done. One comment per marker keeps re-runs from piling up comments.
+
+**Parameters:**
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `repository` | `str` |  |  |
+| `number` | `int` |  |  |
+| `marker` | `str` |  |  |
+| `body` | `str` |  |  |
+| `create` | `bool` | `True` |  |
+
+**Returns:** `str | None`
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L134-L151)</sub>
 
 ### `PublishResult`
 
@@ -186,7 +210,7 @@ def ensure_pull_request( self, repository: str, head: str, base: str, title: str
 class PublishResult
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L133-L138)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L170-L175)</sub>
 
 #### `PublishResult.committed`
 
@@ -194,7 +218,7 @@ class PublishResult
 committed: bool = False
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L135-L135)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L172-L172)</sub>
 
 #### `PublishResult.commit_sha`
 
@@ -202,7 +226,7 @@ committed: bool = False
 commit_sha: str | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L136-L136)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L173-L173)</sub>
 
 #### `PublishResult.branch`
 
@@ -210,7 +234,7 @@ commit_sha: str | None = None
 branch: str | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L137-L137)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L174-L174)</sub>
 
 #### `PublishResult.pull_request`
 
@@ -218,7 +242,7 @@ branch: str | None = None
 pull_request: PullRequest | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L138-L138)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L175-L175)</sub>
 
 ## Constants
 
@@ -229,6 +253,16 @@ GITHUB_API_VERSION = "2022-11-28"
 ```
 
 <sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L19-L19)</sub>
+
+### `MAX_COMMENT_PAGES`
+
+```python
+MAX_COMMENT_PAGES = 10
+```
+
+Stop looking for our comment after this many pages (1000 comments).
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L20-L20)</sub>
 
 ## Functions
 
@@ -249,4 +283,4 @@ def publish( settings: Settings, pr_body: str, *, git: Git | None = None, github
 
 **Returns:** `PublishResult`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L141-L183)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L178-L220)</sub>

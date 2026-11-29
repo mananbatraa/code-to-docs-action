@@ -89,6 +89,14 @@ jobs:
 Check mode uses the same model/effort settings as the run that generated the
 docs to recognise them, so keep `model`, `effort` and `offline` in sync.
 
+To also tell the author on the pull request itself, add `pr-comment: true` and
+grant `permissions: pull-requests: write`. The action then keeps **one** comment
+per pull request (found again by a hidden marker): it is posted when docs go
+stale, edited on every re-run, and flipped to "up to date" once they are fixed.
+Pull requests whose docs were never stale get no comment at all. On forks the
+token is read-only, so the comment is skipped with a warning and the check
+result is unchanged.
+
 ## What a page looks like
 
 ````markdown
@@ -202,6 +210,7 @@ sequenceDiagram
 | `max-concurrency` | `4` | Modules documented in parallel. |
 | `max-retries` | `4` | SDK retries on 429/5xx/network errors (exponential backoff). |
 | `max-file-bytes` | `500000` | Larger files are skipped with a warning instead of truncated. |
+| `pr-comment` | `false` | Check mode on pull requests: keep one comment listing stale docs. |
 | `fail-on-error` | `true` | Fail the step and skip publishing if any module fails. |
 | `base-branch` | triggering branch | Branch the docs describe (PR base, source links). |
 | `pr-branch` | `code-to-docs/update` | Branch the action owns and force-pushes. |
