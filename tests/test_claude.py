@@ -5,16 +5,18 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import anthropic
 import httpx2
 import pytest
 
+from code_to_docs import pipeline
 from code_to_docs.config import Settings
 from code_to_docs.docgen.claude import FALLBACK_BETA, ClaudeDocGenerator
 from code_to_docs.docgen.prompts import SYSTEM_PROMPT
-from code_to_docs.docgen.schema import ModuleDoc, output_schema
+from code_to_docs.docgen.schema import ModuleDoc, ModuleOverview, SymbolBatch, output_schema
 from code_to_docs.errors import DocGenerationError, FatalGenerationError
 from code_to_docs.models import ModuleInfo
 from code_to_docs.parsing import parse_source
@@ -194,3 +196,174 @@ def test_schema_is_strict() -> None:
 
 def test_schema_roundtrip() -> None:
     assert ModuleDoc.model_validate_json(GOOD_DOC.model_dump_json()) == GOOD_DOC
+
+
+# --- chunking large modules -------------------------------------------------
+
+BIG_SOURCE = "".join(f"def f{i}(x: int) -> int:\n    return x + {i}\n\n" for i in range(10))
+BIG: ModuleInfo = parse_source("pkg/big.py", '"""Big."""\nimport os\n\n' + BIG_SOURCE)
+
+
+def _inventory(prompt: str) -> list[str]:
+    raw = prompt.split("<inventory>\n", 1)[1].split("\n</inventory>", 1)[0]
+    return [item["qualified_name"] for item in json.loads(raw)]
+
+
+def _symbol(name: str) -> dict[str, Any]:
+    return {
+        "qualified_name": name,
+        "summary": f"Does {name}.",
+        "description": "",
+        "parameters": [],
+        "returns": "",
+        "raises": [],
+        "example": "",
+    }
+
+
+def smart(*, max_inventory: int | None = None) -> Handler:
+    """Answers whichever request it gets: whole module, chunk or overview. With
+    ``max_inventory``, requests with more items stop at max_tokens."""
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        body = json.loads(request.content)
+        prompt = body["messages"][0]["content"]
+        props = body["output_config"]["format"]["schema"]["properties"]
+        if "symbols" not in props:
+            out: dict[str, Any] = {"summary": "Big module.", "overview": "Start with f0."}
+            return httpx2.Response(200, json=message(json.dumps(out)))
+        names = _inventory(prompt)
+        if max_inventory is not None and len(names) > max_inventory:
+            return httpx2.Response(200, json=message('{"symbols": [', "max_tokens"))
+        out = {"symbols": [_symbol(n) for n in names]}
+        if "summary" in props:
+            out |= {"summary": "Whole.", "overview": "Whole overview."}
+        return httpx2.Response(200, json=message(json.dumps(out)))
+
+    return handler
+
+
+def _bodies(seen: list[httpx2.Request]) -> list[dict[str, Any]]:
+    return [json.loads(r.content) for r in seen]
+
+
+def test_small_module_uses_one_request() -> None:
+    gen, seen = make_generator(smart())
+    doc = gen.generate(BIG)
+    assert len(seen) == 1
+    assert doc.summary == "Whole."
+    assert [s.qualified_name for s in doc.symbols] == [f"f{i}" for i in range(10)]
+
+
+def test_large_module_is_documented_in_chunks_then_overview() -> None:
+    gen, seen = make_generator(smart(), max_symbols_per_request=4)
+    doc = gen.generate(BIG)
+
+    bodies = _bodies(seen)
+    assert len(bodies) == 4  # 3 chunks (4 + 4 + 2) + overview
+    chunk_prompts = [b["messages"][0]["content"] for b in bodies[:3]]
+    assert [_inventory(p) for p in chunk_prompts] == [
+        ["f0", "f1", "f2", "f3"],
+        ["f4", "f5", "f6", "f7"],
+        ["f8", "f9"],
+    ]
+    for body in bodies[:3]:
+        assert body["output_config"]["format"]["schema"] == output_schema(SymbolBatch)
+    first = chunk_prompts[0]
+    assert '<preamble path="pkg/big.py">\n"""Big."""\nimport os\n</preamble>' in first
+    assert "def f0(x: int)" in first
+    assert "def f4(x: int)" not in first  # only this chunk's source is sent
+    assert 'lines="4-' in first
+
+    overview = bodies[3]
+    assert overview["output_config"]["format"]["schema"] == output_schema(ModuleOverview)
+    listing = overview["messages"][0]["content"]
+    assert '"summary": "Does f9."' in listing
+    assert '"signature": "def f9(x: int) -> int"' in listing
+
+    assert doc.summary == "Big module."
+    assert doc.overview == "Start with f0."
+    assert [s.qualified_name for s in doc.symbols] == [f"f{i}" for i in range(10)]
+
+
+def test_char_budget_triggers_chunking() -> None:
+    gen, seen = make_generator(smart(), max_chars_per_request=100)
+    doc = gen.generate(BIG)
+    assert len(seen) > 2
+    assert len(doc.symbols) == 10
+
+
+def test_max_tokens_splits_the_request_and_retries() -> None:
+    gen, seen = make_generator(smart(max_inventory=3))
+    doc = gen.generate(BIG)
+    assert [s.qualified_name for s in doc.symbols] == [f"f{i}" for i in range(10)]
+    sizes = [len(_inventory(b["messages"][0]["content"])) for b in _bodies(seen)[:-1]]
+    # The whole module (10) runs out, then each half (5) does too and is halved again.
+    assert sizes == [10, 5, 3, 2, 5, 3, 2]
+    assert doc.summary == "Big module."
+
+
+def test_max_tokens_on_a_single_symbol_fails() -> None:
+    gen, _ = make_generator(smart(max_inventory=0))
+    with pytest.raises(DocGenerationError, match="single symbol"):
+        gen.generate(BIG)
+    with pytest.raises(DocGenerationError, match="max-tokens"):
+        gen.generate(MODULE)
+
+
+def test_chunk_failure_fails_the_module() -> None:
+    calls = 0
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            return httpx2.Response(500, json={"type": "error", "error": {"message": "x"}})
+        return smart()(request)
+
+    gen, _ = make_generator(handler, max_symbols_per_request=4)
+    with pytest.raises(DocGenerationError, match="500"):
+        gen.generate(BIG)
+
+
+def test_fatal_error_in_a_chunk_is_fatal() -> None:
+    gen, _ = make_generator(api_error(401), max_symbols_per_request=4)
+    with pytest.raises(FatalGenerationError):
+        gen.generate(BIG)
+
+
+def test_chunk_settings_flow_from_settings() -> None:
+    settings = Settings(
+        anthropic_api_key="sk-ant-x", max_symbols_per_request=7, max_chars_per_request=5000
+    )
+    gen = ClaudeDocGenerator.from_settings(settings)
+    assert gen.max_symbols_per_request == 7
+    assert gen.max_chars_per_request == 5000
+
+
+def test_chunk_schemas_are_strict() -> None:
+    for model in (SymbolBatch, ModuleOverview):
+        for obj in _walk_objects(output_schema(model)):
+            assert obj["additionalProperties"] is False
+            assert sorted(obj["required"]) == sorted(obj["properties"])
+
+
+def test_chunked_module_through_the_pipeline(tmp_path: Path) -> None:
+    """A large file goes through discovery, chunked generation, the cache and the
+    renderer like any other: one page with every symbol and the overview."""
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "big.py").write_text(BIG.source, encoding="utf-8")
+    gen, seen = make_generator(smart(), max_symbols_per_request=3)
+    settings = Settings(workspace=tmp_path, anthropic_api_key="sk-ant-test")
+
+    result = pipeline.run(settings, gen)
+    assert result.generated == ["pkg/big.py"]
+    assert len(seen) == 5  # 4 chunks + overview
+    page = (tmp_path / "docs/api/pkg/big.py.md").read_text(encoding="utf-8")
+    assert "Start with f0." in page
+    for i in range(10):
+        assert f"Does f{i}." in page
+
+    again = pipeline.run(settings, gen)
+    assert again.reused == ["pkg/big.py"]
+    assert len(seen) == 5  # cached: no new requests

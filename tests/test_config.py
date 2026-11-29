@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -56,6 +57,29 @@ def test_inputs_and_github_env() -> None:
     s.validate()
 
 
+def test_chunk_inputs() -> None:
+    settings = Settings.from_env(
+        {"INPUT_MAX_SYMBOLS_PER_REQUEST": "12", "INPUT_MAX_CHARS_PER_REQUEST": "30000"}
+    )
+    assert settings.max_symbols_per_request == 12
+    assert settings.max_chars_per_request == 30_000
+    defaults = Settings.from_env({})
+    assert (defaults.max_symbols_per_request, defaults.max_chars_per_request) == (40, 80_000)
+
+
+def test_every_action_input_reaches_the_cli() -> None:
+    """action.yml must pass each input through as INPUT_<NAME>, or it is silently
+    ignored."""
+
+    action = (Path(__file__).parent.parent / "action.yml").read_text(encoding="utf-8")
+    inputs_block = action.split("\ninputs:\n", 1)[1].split("\noutputs:\n", 1)[0]
+    inputs = re.findall(r"^  ([a-z][a-z-]*):$", inputs_block, flags=re.M)
+    assert "max-symbols-per-request" in inputs
+    for name in inputs:
+        env = f"INPUT_{name.upper().replace('-', '_')}"
+        assert f"{env}: ${{{{ inputs.{name} }}}}" in action, name
+
+
 def test_head_ref_wins_for_pull_request_events() -> None:
     s = Settings.from_env({"GITHUB_REF_NAME": "12/merge", "GITHUB_HEAD_REF": "feature"})
     assert s.base_branch == "feature"
@@ -91,6 +115,8 @@ def test_parse_errors(env: dict[str, str], message: str) -> None:
         ({"offline": True, "max_concurrency": 0}, "max-concurrency"),
         ({"offline": True, "max_tokens": 10}, "max-tokens"),
         ({"offline": True, "max_file_bytes": 0}, "max-file-bytes"),
+        ({"offline": True, "max_symbols_per_request": 0}, "max-symbols-per-request"),
+        ({"offline": True, "max_chars_per_request": 10}, "max-chars-per-request"),
         ({"offline": True, "output_dir": "../docs"}, "output-dir"),
         ({"offline": True, "output_dir": "/abs"}, "output-dir"),
         ({"offline": True, "output_dir": "."}, "output-dir"),
