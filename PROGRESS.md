@@ -98,9 +98,29 @@ Done:
   truncation, one-member classes, TS classes, halving, prompt note, end to end).
 - CI green on run 4's commits.
 
+**Run 6 (Nov 29, 10:40 PM Phoenix): final polish, instance attributes.**
+
+Done:
+- Python `self.name = ...` assignments in `__init__` (also inside if/elif/else,
+  try/except/finally, with, for, while, match blocks; not nested functions or
+  classes) are documented as attributes. Receiver is `__init__`'s first
+  parameter; first assignment wins; a class-body declaration wins; dunders,
+  `self.a.b`, other objects and chained targets are skipped. A restated
+  parameter (`self.url = url`) shows no value. `EXTRACTOR_VERSION` 3.
+- Class children are kept in source order; the renderer lists fields before
+  methods. Chunking groups a member with the members nested in its lines
+  (`_units`), so slices and max-tokens halving never separate `__init__` from
+  its attributes and the excerpt sends its lines once.
+- Five chunking/parser tests updated for the larger inventory (budgets raised by
+  one so each still tests what it did); 7 tests added.
+- Regenerated `docs/api` and `examples/sample-output`; README "what counts as
+  API", slicing note and limitations updated.
+- CI green on run 5's commits.
+
 ## Tests
 
-255 passed (pytest). ruff + ruff format + mypy --strict clean.
+262 passed (pytest), 98% line coverage. ruff + ruff format + mypy --strict clean;
+docs freshness check clean.
 LLM is always mocked: real Anthropic SDK over an `httpx2.MockTransport`.
 CI green on run 1's commits and the constants commit.
 
@@ -110,6 +130,7 @@ CI green on run 1's commits and the constants commit.
 2. (done in run 5) split one huge class by methods.
 3. Prompt caching only pays off above the model's minimum cacheable prefix;
    the system prompt + schema are below it today, so skipped on purpose.
-4. Check CI on run 5's commits.
-5. Final polish pass + README screenshot of a generated page/PR (last run,
-   Nov 29 10:40 PM).
+4. (done) CI on run 5's commits is green.
+5. (done in run 6) final polish. The build schedule is over; ideas if work
+   resumes: tag a `v1` release for `uses: ...@v1`, a README screenshot of a real
+   generated PR, attributes first set outside `__init__`, more languages (Go).
