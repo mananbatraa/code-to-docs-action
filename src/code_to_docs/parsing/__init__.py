@@ -11,9 +11,10 @@ from code_to_docs.parsing.base import LanguageParser
 from code_to_docs.parsing.javascript import JavaScriptParser
 from code_to_docs.parsing.python import PythonParser
 
-EXTRACTOR_VERSION = 2
+EXTRACTOR_VERSION = 3
 """Bump when parsers extract different symbols from the same source (v2: constants
-and class attributes), so cached docs are regenerated with the new inventory."""
+and class attributes; v3: instance attributes set in ``__init__``), so cached docs
+are regenerated with the new inventory."""
 
 EXTENSIONS: dict[str, Language] = {
     ".py": Language.PYTHON,

@@ -49,6 +49,62 @@ The SDK client is thread-safe, so one instance serves every worker thread.
 
 <sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L48-L236)</sub>
 
+#### `ClaudeDocGenerator.model`
+
+```python
+model
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L85-L85)</sub>
+
+#### `ClaudeDocGenerator.effort`
+
+```python
+effort
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L86-L86)</sub>
+
+#### `ClaudeDocGenerator.max_tokens`
+
+```python
+max_tokens
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L87-L87)</sub>
+
+#### `ClaudeDocGenerator.max_symbols_per_request`
+
+```python
+max_symbols_per_request
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L88-L88)</sub>
+
+#### `ClaudeDocGenerator.max_chars_per_request`
+
+```python
+max_chars_per_request
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L89-L89)</sub>
+
+#### `ClaudeDocGenerator.max_concurrency`
+
+```python
+max_concurrency
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L90-L90)</sub>
+
+#### `ClaudeDocGenerator.use_fallbacks`
+
+```python
+use_fallbacks
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/claude.py#L91-L91)</sub>
+
 #### `ClaudeDocGenerator.__init__`
 
 ```python

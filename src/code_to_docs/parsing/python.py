@@ -123,6 +123,7 @@ class PythonParser(LanguageParser):
         body = node.child_by_field_name("body")
 
         children: list[Symbol] = []
+        init: Node | None = None
         if body is not None:
             for child in body.named_children:
                 member = self._definition(child, ctx, parent=qualified) or _class_attribute(
@@ -130,6 +131,13 @@ class PythonParser(LanguageParser):
                 )
                 if member is not None:
                     children.append(member)
+                    if member.name == "__init__" and member.kind is SymbolKind.METHOD:
+                        init = _function_node(child)
+        if init is not None:
+            declared = {c.name for c in children}
+            children += _instance_attributes(init, ctx, qualified, declared)
+            # Source order, so an attribute follows the ``__init__`` that sets it.
+            children.sort(key=lambda c: c.start_line)
 
         start, end = line_range(outer)
         return Symbol(
@@ -184,7 +192,8 @@ def _module_value(node: Node, ctx: SourceContext, exported: frozenset[str] | Non
 
 def _class_attribute(node: Node, ctx: SourceContext, parent: str) -> Symbol | None:
     """A field declared in a class body: dataclass/pydantic fields, enum members,
-    class constants. Instance attributes set in ``__init__`` are not included."""
+    class constants. Instance attributes set in ``__init__`` are found by
+    :func:`_instance_attributes`."""
     parts = _assignment_parts(node, ctx)
     if parts is None:
         return None
@@ -196,6 +205,102 @@ def _class_attribute(node: Node, ctx: SourceContext, parent: str) -> Symbol | No
         qualified=f"{parent}.{name}",
         kind=SymbolKind.ATTRIBUTE,
         annotation=annotation,
+        value=value,
+    )
+
+
+# Statements whose blocks still run as part of ``__init__``; nested functions,
+# classes and lambdas are not descended into.
+_INIT_BLOCKS = frozenset(
+    {
+        "if_statement",
+        "elif_clause",
+        "else_clause",
+        "try_statement",
+        "except_clause",
+        "finally_clause",
+        "with_statement",
+        "for_statement",
+        "while_statement",
+        "match_statement",
+        "case_clause",
+        "block",
+    }
+)
+
+
+def _function_node(node: Node) -> Node | None:
+    """The ``function_definition`` of ``node``, looking through decorators."""
+    if node.type == "decorated_definition":
+        return node.child_by_field_name("definition")
+    return node if node.type == "function_definition" else None
+
+
+def _instance_attributes(
+    init: Node, ctx: SourceContext, parent: str, declared: set[str]
+) -> list[Symbol]:
+    """Attributes ``__init__`` assigns on its receiver (``self.x = ...``).
+
+    The first assignment of each name wins, names already declared in the class
+    body are left to that declaration, and only plain ``receiver.name`` targets
+    count (not ``self.a.b`` or ``other.x``).
+    """
+    params = init.child_by_field_name("parameters")
+    receiver = next(
+        (ctx.text(p) for p in (params.named_children if params else []) if p.type == "identifier"),
+        None,
+    )
+    body = init.child_by_field_name("body")
+    if receiver is None or body is None:
+        return []
+
+    found: list[Symbol] = []
+    seen = set(declared)
+
+    def visit(block: Node) -> None:
+        for stmt in block.named_children:
+            if stmt.type in _INIT_BLOCKS:
+                visit(stmt)
+                continue
+            symbol = _instance_attribute(stmt, ctx, parent, receiver)
+            if symbol is not None and symbol.name not in seen:
+                seen.add(symbol.name)
+                found.append(symbol)
+
+    visit(body)
+    return found
+
+
+def _instance_attribute(
+    node: Node, ctx: SourceContext, parent: str, receiver: str
+) -> Symbol | None:
+    if node.type != "expression_statement" or node.named_child_count != 1:
+        return None
+    assign = node.named_children[0]
+    if assign.type != "assignment":
+        return None
+    left = assign.child_by_field_name("left")
+    if left is None or left.type != "attribute":
+        return None
+    obj = left.child_by_field_name("object")
+    attr = left.child_by_field_name("attribute")
+    if obj is None or attr is None or obj.type != "identifier" or ctx.text(obj) != receiver:
+        return None
+    name = ctx.text(attr)
+    if name.startswith("__") and name.endswith("__"):
+        return None
+    right = assign.child_by_field_name("right")
+    if right is not None and right.type in ("assignment", "augmented_assignment"):
+        return None  # chained `self.a = self.b = 1`
+    # `self.retries = retries` restates a parameter; only show informative values.
+    value = None if right is None or right.type == "identifier" else ctx.text(right)
+    return _value_symbol(
+        node,
+        ctx,
+        name=name,
+        qualified=f"{parent}.{name}",
+        kind=SymbolKind.ATTRIBUTE,
+        annotation=_opt(ctx, assign.child_by_field_name("type")),
         value=value,
     )
 

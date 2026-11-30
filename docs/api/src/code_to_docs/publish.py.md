@@ -35,6 +35,14 @@ Thin wrapper over the git CLI, run inside the workspace.
 
 <sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L24-L60)</sub>
 
+#### `Git.cwd`
+
+```python
+cwd
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/publish.py#L28-L28)</sub>
+
 #### `Git.__init__`
 
 ```python

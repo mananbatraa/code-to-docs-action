@@ -183,7 +183,11 @@ def _render_symbol(
         url = f"{options.source_url}/{module.path}#L{symbol.start_line}-L{symbol.end_line}"
         lines += [f"<sub>[source]({url})</sub>", ""]
 
-    for child in symbol.children:
+    # Fields first, as a reader expects them before the methods; children are in
+    # source order, so attributes set in ``__init__`` would otherwise come after it.
+    fields = [c for c in symbol.children if c.kind is SymbolKind.ATTRIBUTE]
+    others = [c for c in symbol.children if c.kind is not SymbolKind.ATTRIBUTE]
+    for child in fields + others:
         lines += _render_symbol(child, docs, module, options, level=level + 1)
     return lines
 

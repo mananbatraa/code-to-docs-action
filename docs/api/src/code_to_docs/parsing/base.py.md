@@ -82,6 +82,14 @@ Byte-accurate access to source text (tree-sitter offsets are in bytes).
 
 <sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L45-L57)</sub>
 
+#### `SourceContext.data`
+
+```python
+data
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L49-L49)</sub>
+
 #### `SourceContext.__init__`
 
 ```python

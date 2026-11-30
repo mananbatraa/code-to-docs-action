@@ -8,7 +8,7 @@ Parser registry: maps file extensions to language parsers.
 
 ## Contents
 
-- [`EXTRACTOR_VERSION`](#extractor_version): Bump when parsers extract different symbols from the same source (v2: constants and class attributes), so cached docs are regenerated with the new inventory.
+- [`EXTRACTOR_VERSION`](#extractor_version): Bump when parsers extract different symbols from the same source (v2: constants and class attributes; v3: instance attributes set in ``__init__``), so cached docs are regenerated with the new inventory.
 - [`EXTENSIONS`](#extensions)
 - [`language_for`](#language_for)
 - [`parser_for`](#parser_for)
@@ -19,10 +19,10 @@ Parser registry: maps file extensions to language parsers.
 ### `EXTRACTOR_VERSION`
 
 ```python
-EXTRACTOR_VERSION = 2
+EXTRACTOR_VERSION = 3
 ```
 
-Bump when parsers extract different symbols from the same source (v2: constants and class attributes), so cached docs are regenerated with the new inventory.
+Bump when parsers extract different symbols from the same source (v2: constants and class attributes; v3: instance attributes set in ``__init__``), so cached docs are regenerated with the new inventory.
 
 <sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L14-L14)</sub>
 
@@ -32,7 +32,7 @@ Bump when parsers extract different symbols from the same source (v2: constants 
 EXTENSIONS: dict[str, Language] = { ".py": Language.PYTHON, ".pyi": Language.PYTHON, ".js": Language.JAVASCRIPT,…
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L18-L29)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L19-L30)</sub>
 
 ## Functions
 
@@ -50,7 +50,7 @@ def language_for(path: str) -> Language | None
 
 **Returns:** `Language | None`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L32-L33)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L33-L34)</sub>
 
 ### `parser_for`
 
@@ -68,7 +68,7 @@ def parser_for(language: Language) -> LanguageParser
 
 **Returns:** `LanguageParser`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L36-L40)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L37-L41)</sub>
 
 ### `parse_source`
 
@@ -87,4 +87,4 @@ Parse ``source`` as the language implied by ``path``'s extension.
 
 **Returns:** `ModuleInfo`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L43-L48)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L44-L49)</sub>

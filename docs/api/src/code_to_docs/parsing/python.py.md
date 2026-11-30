@@ -23,7 +23,7 @@ the symbols tree-sitter could recover, instead of failing outright.
 class PythonParser(LanguageParser)
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/python.py#L36-L146)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/python.py#L36-L154)</sub>
 
 #### `PythonParser.__init__`
 

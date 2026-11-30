@@ -88,13 +88,15 @@ class Part:
         """Halve a class part by its members; ``None`` when it cannot be cut
         (not a class with at least two members)."""
         sliced = self.as_slice()
-        members = sliced.members or ()
-        if len(members) < 2:
+        units = _units(sliced.members or ())
+        if len(units) < 2:
             return None
-        middle = _balanced_middle(members)
+        middle = _middle([sum(_size(m) for m in unit) for unit in units])
+        first = tuple(m for unit in units[:middle] for m in unit)
+        second = tuple(m for unit in units[middle:] for m in unit)
         return (
-            Part(self.symbol, members[:middle], documents_owner=sliced.documents_owner),
-            Part(self.symbol, members[middle:], documents_owner=False),
+            Part(self.symbol, first, documents_owner=sliced.documents_owner),
+            Part(self.symbol, second, documents_owner=False),
         )
 
     def source_excerpt(self, lines: list[str]) -> str:
@@ -106,7 +108,7 @@ class Part:
         header = _block(lines, symbol.start_line, header_end, cap=HEADER_MAX_CHARS)
         if not self.documents_owner:
             header = f"# class header (context only, documented in another part)\n{header}"
-        members = [_block(lines, m.start_line, m.end_line) for m in self.members]
+        members = [_block(lines, m.start_line, m.end_line) for m in _heads(self.members)]
         return "\n\n".join([header, *members])
 
 
@@ -216,7 +218,8 @@ def _parts_of(symbol: Symbol, lines: list[str], *, max_symbols: int, max_chars: 
     """``symbol`` as one whole part, or as slices if it is a class over a budget."""
     whole = Part(symbol)
     fits = whole.inventory_size <= max_symbols and _part_chars(whole, lines) <= max_chars
-    if fits or len(symbol.children) < 2:
+    units = _units(symbol.children)
+    if fits or len(units) < 2:
         return [whole]
 
     header = _span_chars(lines, symbol.start_line, _header_end(symbol), cap=HEADER_MAX_CHARS)
@@ -224,13 +227,13 @@ def _parts_of(symbol: Symbol, lines: list[str], *, max_symbols: int, max_chars: 
     run: list[Symbol] = []
     # The first slice also documents the class entry itself.
     count, chars = 1, header
-    for member in symbol.children:
-        size = sum(1 for _ in member.walk())
-        length = _span_chars(lines, member.start_line, member.end_line)
+    for unit in units:
+        size = sum(_size(m) for m in unit)
+        length = _span_chars(lines, unit[0].start_line, unit[0].end_line)
         if run and (count + size > max_symbols or chars + length > max_chars):
             slices.append(Part(symbol, tuple(run), documents_owner=not slices))
             run, count, chars = [], 0, header
-        run.append(member)
+        run += unit
         count += size
         chars += length
     slices.append(Part(symbol, tuple(run), documents_owner=not slices))
@@ -243,7 +246,7 @@ def _part_chars(part: Part, lines: list[str]) -> int:
     header = _span_chars(
         lines, part.symbol.start_line, _header_end(part.symbol), cap=HEADER_MAX_CHARS
     )
-    return header + sum(_span_chars(lines, m.start_line, m.end_line) for m in part.members)
+    return header + sum(_span_chars(lines, m.start_line, m.end_line) for m in _heads(part.members))
 
 
 def _header_end(symbol: Symbol) -> int:
@@ -265,17 +268,42 @@ def _block(lines: list[str], start: int, end: int, *, cap: int | None = None) ->
     return f"# lines {start}-{end}\n{body}"
 
 
+def _units(members: tuple[Symbol, ...]) -> list[tuple[Symbol, ...]]:
+    """``members`` grouped so that a member whose lines lie inside the previous
+    one (an instance attribute set in ``__init__``) travels with it: a slice
+    boundary never separates them, and their source is sent once."""
+    units: list[list[Symbol]] = []
+    for member in members:
+        if units and _contains(units[-1][0], member):
+            units[-1].append(member)
+        else:
+            units.append([member])
+    return [tuple(unit) for unit in units]
+
+
+def _heads(members: tuple[Symbol, ...]) -> list[Symbol]:
+    """The members whose source is not already part of another member's."""
+    return [unit[0] for unit in _units(members)]
+
+
+def _contains(outer: Symbol, inner: Symbol) -> bool:
+    return outer.start_line <= inner.start_line and inner.end_line <= outer.end_line
+
+
 def _balanced_middle(items: tuple[Symbol, ...] | tuple[Part, ...]) -> int:
     """Index that splits ``items`` into two halves of similar inventory size,
     leaving at least one item on each side."""
-    sizes = [_size(item) for item in items]
+    return _middle([_size(item) for item in items])
+
+
+def _middle(sizes: list[int]) -> int:
     total = sum(sizes)
     running = 0
     for index, size in enumerate(sizes[:-1], start=1):
         running += size
         if running * 2 >= total:
             return index
-    return len(items) - 1
+    return len(sizes) - 1
 
 
 def _size(item: Symbol | Part) -> int:
