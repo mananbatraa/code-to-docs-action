@@ -1,4 +1,4 @@
-"""Constants, type aliases and class attributes (extractor v2)."""
+"""Constants, type aliases, class attributes (extractor v2) and instance attributes (v3)."""
 
 from __future__ import annotations
 
@@ -235,3 +235,125 @@ def test_values_never_render_returns() -> None:
     page = render_module(module, doc)
     assert "Upper bound." in page
     assert "Returns" not in page
+
+
+INIT = '''\
+class Client:
+    """A client."""
+
+    timeout: float = 3.0
+
+    def __init__(self, base_url: str, retries: int = 3, *, debug: bool = False) -> None:
+        self.base_url = base_url
+        """Root URL every request is relative to."""
+        self.retries: int = retries
+        #: Open sessions by host.
+        self.sessions = {}
+        self.timeout = 5.0
+        self._lock = None
+        self.retries = 0
+        if debug:
+            self.trace = []
+        try:
+            self.socket = None
+        except OSError:
+            pass
+
+        def callback() -> None:
+            self.hidden = 1
+
+        self.config.verbose = debug
+        other.x = 1
+        self.a = self.b = 2
+        self.__dict__ = {}
+
+    def get(self, path: str) -> None:
+        self.last_path = path
+'''
+
+
+def test_python_instance_attributes_set_in_init() -> None:
+    module = parse_source("client.py", INIT)
+    (client,) = module.symbols
+    assert [c.qualified_name for c in client.children] == [
+        "Client.timeout",
+        "Client.__init__",
+        "Client.base_url",
+        "Client.retries",
+        "Client.sessions",
+        "Client._lock",
+        "Client.trace",
+        "Client.socket",
+        "Client.get",
+    ]
+    symbols = by_name(module)
+    base_url = symbols["Client.base_url"]
+    assert base_url.kind is SymbolKind.ATTRIBUTE
+    assert base_url.signature == "base_url"  # a restated parameter is not shown
+    assert base_url.docstring == "Root URL every request is relative to."
+    assert base_url.start_line == base_url.end_line == 7
+    assert symbols["Client.retries"].signature == "retries: int"  # first assignment wins
+    assert symbols["Client.sessions"].signature == "sessions = {}"
+    assert symbols["Client.sessions"].docstring == "Open sessions by host."
+    # The class-body declaration wins over the assignment in __init__.
+    assert symbols["Client.timeout"].signature == "timeout: float = 3.0"
+    assert symbols["Client.trace"].signature == "trace = []"
+    assert not symbols["Client._lock"].is_public
+    assert "Client._lock" not in [s.qualified_name for s in module.public_only().walk()]
+
+
+def test_instance_attributes_use_the_receiver_name_and_skip_static_init() -> None:
+    src = (
+        "class A:\n"
+        "    def __init__(this, x):\n"
+        "        this.x = x\n"
+        "        self.y = 1\n"
+        "class B:\n"
+        "    def __init__():\n"
+        "        pass\n"
+        "class C:\n"
+        "    @some_decorator\n"
+        "    def __init__(self):\n"
+        "        self.z = 2\n"
+    )
+    names = [s.qualified_name for s in parse_source("m.py", src).walk()]
+    assert "A.x" in names
+    assert "A.y" not in names
+    assert [n for n in names if n.startswith("B.")] == ["B.__init__"]
+    assert "C.z" in names
+
+
+def test_nested_class_init_attributes_belong_to_the_nested_class() -> None:
+    src = (
+        "class Outer:\n"
+        "    class Inner:\n"
+        "        def __init__(self):\n"
+        "            self.value = 1\n"
+        "    def __init__(self):\n"
+        "        self.inner = None\n"
+    )
+    names = [s.qualified_name for s in parse_source("m.py", src).walk()]
+    assert names == [
+        "Outer",
+        "Outer.Inner",
+        "Outer.Inner.__init__",
+        "Outer.Inner.value",
+        "Outer.__init__",
+        "Outer.inner",
+    ]
+
+
+def test_render_lists_fields_before_methods() -> None:
+    module = parse_source("client.py", INIT)
+    doc = DocstringDocGenerator().generate(module)
+    page = render_module(module, doc)
+    order = [
+        page.index("#### `Client.timeout`"),
+        page.index("#### `Client.base_url`"),
+        page.index("#### `Client.socket`"),
+        page.index("#### `Client.__init__`"),
+        page.index("#### `Client.get`"),
+    ]
+    assert order == sorted(order)
+    assert "Root URL every request is relative to." in page
+    assert "[`Client.base_url`]" not in page  # attributes stay out of the contents

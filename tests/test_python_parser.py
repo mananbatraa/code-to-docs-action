@@ -26,6 +26,8 @@ def test_fixture_module_structure() -> None:
         "Circle._cache_key",
         "Rectangle",
         "Rectangle.__init__",
+        "Rectangle.width",
+        "Rectangle.height",
         "Rectangle.area",
         "total_area",
         "helper_not_exported",

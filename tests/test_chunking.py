@@ -45,35 +45,37 @@ def test_small_module_is_one_chunk() -> None:
 
 
 def test_symbol_budget_groups_whole_top_level_symbols() -> None:
-    chunks = plan_chunks(MODULE, max_symbols=3, max_chars=80_000)
-    # Square has 3 inventory items (class, __init__, area); it fits, so it is kept whole.
+    chunks = plan_chunks(MODULE, max_symbols=4, max_chars=80_000)
+    # Square has 4 inventory items (class, __init__, side, area); it fits, so it is
+    # kept whole.
     assert [names(c) for c in chunks] == [
         ["area"],
-        ["Square", "Square.__init__", "Square.area"],
+        ["Square", "Square.__init__", "Square.side", "Square.area"],
         ["perimeter"],
     ]
     assert not any(c.sliced_classes for c in chunks)
 
 
 def test_class_over_the_symbol_budget_is_sliced_by_members() -> None:
-    chunks = plan_chunks(MODULE, max_symbols=2, max_chars=80_000)
-    # Square (3 items) exceeds the budget alone, so it is cut between its methods;
-    # the class entry is documented by its first slice only, and the second slice
-    # still packs with the next top-level symbol.
+    chunks = plan_chunks(MODULE, max_symbols=3, max_chars=80_000)
+    # Square (4 items) exceeds the budget alone, so it is cut between its methods;
+    # the class entry is documented by its first slice only, ``side`` stays with the
+    # ``__init__`` that sets it, and the second slice still packs with the next
+    # top-level symbol.
     assert [names(c) for c in chunks] == [
         ["area"],
-        ["Square", "Square.__init__"],
+        ["Square", "Square.__init__", "Square.side"],
         ["Square.area", "perimeter"],
     ]
     assert [[s.name for s in c.sliced_classes] for c in chunks] == [[], ["Square"], ["Square"]]
-    assert all(c.inventory_size <= 2 for c in chunks)
+    assert all(c.inventory_size <= 3 for c in chunks)
 
 
 def test_char_budget() -> None:
     chunks = plan_chunks(MODULE, max_symbols=40, max_chars=60)
     assert [names(c) for c in chunks] == [
         ["area"],
-        ["Square", "Square.__init__"],
+        ["Square", "Square.__init__", "Square.side"],
         ["Square.area"],
         ["perimeter"],
     ]
@@ -102,7 +104,7 @@ def test_budgets_must_be_positive() -> None:
 
 
 def test_source_excerpt_has_only_the_chunk_lines() -> None:
-    chunks = plan_chunks(MODULE, max_symbols=3, max_chars=80_000)
+    chunks = plan_chunks(MODULE, max_symbols=4, max_chars=80_000)
     excerpt = chunks[1].source_excerpt(MODULE)
     assert excerpt.startswith("# lines 8-13\nclass Square:")
     assert "return self.side**2" in excerpt
@@ -116,7 +118,7 @@ def test_split_balances_inventory_size() -> None:
     halves = chunk.split()
     assert halves is not None
     left, right = halves
-    assert names(left) == ["area", "Square", "Square.__init__", "Square.area"]
+    assert names(left) == ["area", "Square", "Square.__init__", "Square.side", "Square.area"]
     assert names(right) == ["perimeter"]
     assert left.split() is not None
     assert Chunk(left.parts[:1]).split() is None  # a lone function cannot be cut
@@ -301,3 +303,65 @@ def test_typescript_class_is_sliced() -> None:
     assert flat == [s.qualified_name for s in module.walk()]
     assert len(chunks) > 1
     assert all(c.source_excerpt(module).count("export class Api {") == 1 for c in chunks)
+
+
+INIT_HEAVY = """\
+class Client:
+    def __init__(self, url: str) -> None:
+        self.url = url
+        self.retries = 3
+        self.timeout = 5.0
+
+    def get(self) -> None:
+        pass
+
+    def post(self) -> None:
+        pass
+"""
+
+
+def test_slices_never_separate_init_from_the_attributes_it_sets() -> None:
+    module = parse_source("client.py", INIT_HEAVY)
+    for budget in range(1, 8):
+        chunks = plan_chunks(module, max_symbols=budget, max_chars=80_000)
+        for chunk in chunks:
+            inventory = names(chunk)
+            attrs = [
+                n for n in inventory if n in ("Client.url", "Client.retries", "Client.timeout")
+            ]
+            if attrs or "Client.__init__" in inventory:
+                assert "Client.__init__" in inventory, budget
+                assert len(attrs) == 3, budget
+        flat = [n for c in chunks for n in names(c)]
+        assert flat == [s.qualified_name for s in module.walk()], budget
+
+
+def test_slice_excerpt_sends_init_once() -> None:
+    module = parse_source("client.py", INIT_HEAVY)
+    chunks = plan_chunks(module, max_symbols=5, max_chars=80_000)
+    assert [names(c) for c in chunks] == [
+        ["Client", "Client.__init__", "Client.url", "Client.retries", "Client.timeout"],
+        ["Client.get", "Client.post"],
+    ]
+    excerpt = chunks[0].source_excerpt(module)
+    assert excerpt.count("self.url = url") == 1
+    assert excerpt.count("# lines") == 2  # the class header and __init__, nothing nested
+
+
+def test_halving_keeps_init_with_its_attributes() -> None:
+    module = parse_source("client.py", INIT_HEAVY)
+    (chunk,) = plan_chunks(module, max_symbols=40, max_chars=80_000)
+    halves = chunk.split()
+    assert halves is not None
+    left, right = halves
+    assert names(left) == [
+        "Client",
+        "Client.__init__",
+        "Client.url",
+        "Client.retries",
+        "Client.timeout",
+    ]
+    assert names(right) == ["Client.get", "Client.post"]
+    # The __init__ unit alone cannot be cut further.
+    lone = Chunk((Part(module.symbols[0], module.symbols[0].children[:4]),))
+    assert lone.split() is None
