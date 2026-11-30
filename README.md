@@ -6,9 +6,9 @@
 
 A GitHub Action that keeps a Markdown API reference in sync with your code. It
 parses **Python, JavaScript and TypeScript** with [tree-sitter], extracts every
-public function, class, method, interface, type alias, enum, constant and class
-attribute with its exact signature, asks **Claude** to explain what each one does, and opens a pull request
-with the result.
+public function, class, method, interface, type alias, enum, constant and
+attribute with its exact signature, asks **Claude** to explain what each one
+does, and opens a pull request with the result.
 
 - **Signatures come from the parser, prose comes from the model.** The model never
   writes a signature, so it cannot document an API that does not exist.
@@ -242,8 +242,10 @@ instead of failing the run.
 enums always. Values only when they look deliberate: in Python, module-level names
 that are UPPER_CASE, annotated, listed in `__all__` or declared as type aliases
 (`log = logging.getLogger()` is not documented, `TypeVar`s are skipped), plus
-class-body fields such as dataclass/pydantic fields and enum members, with PEP 257
-attribute docstrings or Sphinx `#:` comments. In JS/TS, exported `const` values and
+class-body fields such as dataclass/pydantic fields and enum members, and instance
+attributes that `__init__` sets on `self` (also inside `if`/`try`/`with` blocks;
+the first assignment wins, and a class-body declaration wins over both), with
+PEP 257 attribute docstrings or Sphinx `#:` comments. In JS/TS, exported `const` values and
 class properties; arrow-function properties are documented as methods because
 that is how they are called.
 
@@ -290,7 +292,8 @@ into chunks of whole top-level symbols, so a class normally travels with its
 methods. A class too large for one request on its own is cut into *slices* of whole
 members instead; every slice repeats the class header (decorators, signature,
 docstring) so the model still knows what it is documenting, the class entry itself
-is documented by the first slice only, and nested classes are never cut. Each chunk is sent with the module preamble (docstring and imports, so types still
+is documented by the first slice only, nested classes are never cut, and an
+`__init__` always travels with the attributes it sets. Each chunk is sent with the module preamble (docstring and imports, so types still
 resolve) and only its own source lines; a final small request writes the module
 summary and overview from the chunk summaries (map, then reduce). If a response
 still stops at `max-tokens`, that request is halved and retried, down to a single
@@ -346,8 +349,9 @@ refresh those docs with `scripts/update-docs.sh`.
 - Languages: Python, JavaScript (incl. JSX), TypeScript (incl. TSX). CommonJS
   `module.exports` is not tracked; files without ES exports document every
   top-level declaration.
-- Instance attributes assigned in `__init__` (`self.x = ...`) are not documented;
-  declare them in the class body to include them.
+- Instance attributes are found in `__init__` only; one first set in another
+  method (`self.x = ...` in `connect()`) is not documented, so declare it in the
+  class body to include it.
 - Files over `max-file-bytes` (500 KB by default) are skipped; anything smaller
   is chunked. A single function, or a single class member, is never cut mid-body,
   so one whose documentation does not fit a response at your `max-tokens` fails
