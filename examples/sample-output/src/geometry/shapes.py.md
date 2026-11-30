@@ -72,6 +72,18 @@ Return a scaled copy.
 class Rectangle
 ```
 
+#### `Rectangle.width`
+
+```python
+width
+```
+
+#### `Rectangle.height`
+
+```python
+height
+```
+
 #### `Rectangle.__init__`
 
 ```python

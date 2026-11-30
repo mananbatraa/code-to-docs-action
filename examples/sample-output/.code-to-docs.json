@@ -2,7 +2,7 @@
   "version": 1,
   "modules": {
     "src/geometry/shapes.py": {
-      "key": "f1b5543d8b98fcb096cd77a851c6a5743c1f952ff038a41bd8520ecc9aa9b747",
+      "key": "356e483e9952ab907f4acee8b810b829b755ae4937f01f52bf33077df87ad0ca",
       "doc": {
         "summary": "Basic 2D shapes.",
         "overview": "Shapes know their own area and can be scaled.",
@@ -69,6 +69,24 @@
             "example": ""
           },
           {
+            "qualified_name": "Rectangle.width",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Rectangle.height",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
             "qualified_name": "Rectangle.area",
             "summary": "",
             "description": "",
@@ -90,7 +108,7 @@
       }
     },
     "web/cart.ts": {
-      "key": "7c7fb9be8461b5b931b9a6c35335eba95094c8f67d90aad751111c219942e690",
+      "key": "0085994584a5e3aa3d2b4dc67bcb19887fcc2830eb17b048b1692ace78a8eaea",
       "doc": {
         "summary": "Shopping cart helpers.",
         "overview": "",
@@ -164,7 +182,7 @@
       }
     },
     "web/util.js": {
-      "key": "e8f78be793d48cb1898a9900a433a3088716bed9b309d95ca1ff4ec96a7838c0",
+      "key": "123e763649a56cca212428686293896af8f0671f218c552d33bc522f145f7b3a",
       "doc": {
         "summary": "",
         "overview": "",
