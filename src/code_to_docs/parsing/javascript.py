@@ -48,7 +48,7 @@ class _Found:
 
 class JavaScriptParser(LanguageParser):
     def __init__(self, language: Language = Language.JAVASCRIPT) -> None:
-        if language is Language.PYTHON:
+        if language in (Language.PYTHON, Language.GO):
             raise ValueError("JavaScriptParser handles JavaScript/TypeScript only")
         super().__init__(language)
 

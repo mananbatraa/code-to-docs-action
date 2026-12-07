@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "modules": {
+    "cache/cache.go": {
+      "key": "51808b772b0051f17654ed8c29d7c8d626ebb6de2b141c9191e070efae16dfce",
+      "doc": {
+        "summary": "Package cache is a small generic LRU cache with per-entry expiry.",
+        "overview": "A Cache is safe for concurrent use by multiple goroutines.",
+        "symbols": [
+          {
+            "qualified_name": "DefaultCapacity",
+            "summary": "DefaultCapacity is used when New is given a capacity below one.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Expired",
+            "summary": "Expired means the entry outlived its TTL.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Capacity",
+            "summary": "evicted to make room",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ErrNotFound",
+            "summary": "ErrNotFound is returned by MustGet for a missing key.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Reason",
+            "summary": "Reason says why an entry left the cache.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cache",
+            "summary": "Cache is a fixed-capacity LRU cache.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cache.OnEvict",
+            "summary": "OnEvict, if set, is called for every evicted entry.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cache.TTL",
+            "summary": "zero means entries never expire",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Store",
+            "summary": "Store is what a Cache offers to callers that only read and write.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Store.Get",
+            "summary": "Get returns the value for key and whether it was present.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Store.Set",
+            "summary": "adds or replaces a value",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "New",
+            "summary": "New returns an empty cache holding at most capacity entries.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Option",
+            "summary": "Option configures a Cache.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "cache/lru.go": {
+      "key": "91d287e58cb2de7b3fe911cad0693fb06f97cfc410b31652dae414068bb457fa",
+      "doc": {
+        "summary": "",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "Cache.Get",
+            "summary": "Get returns the value for key and whether it was present.",
+            "description": "A hit moves the entry to the front of the LRU list.",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cache.Set",
+            "summary": "Set adds or replaces the value for key.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Reason.String",
+            "summary": "String names the reason.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    }
+  }
+}

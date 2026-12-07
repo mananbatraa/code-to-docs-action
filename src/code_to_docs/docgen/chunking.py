@@ -17,6 +17,10 @@ documented exactly once.
 Chunks are planned up front from two budgets (symbols and source characters) and
 split again in half if a response still runs out of tokens; halving reaches into a
 class too, down to a single member.
+
+A member need not sit inside its owner's lines: a Go method is declared after (or
+before) its type, so a whole part's excerpt is the owner's lines plus those of each
+*detached* member, and only members inside the owner bound its header.
 """
 
 from __future__ import annotations
@@ -74,7 +78,7 @@ class Part:
     @property
     def last_line(self) -> int:
         if self.members is None:
-            return self.symbol.end_line
+            return max([self.symbol.end_line, *(m.end_line for m in _detached(self.symbol))])
         return max(m.end_line for m in self.members)
 
     def as_slice(self) -> Part:
@@ -103,7 +107,9 @@ class Part:
         """The source of this part, each block marked with its line range."""
         symbol = self.symbol
         if self.members is None:
-            return _block(lines, symbol.start_line, symbol.end_line)
+            blocks = [_block(lines, symbol.start_line, symbol.end_line)]
+            blocks += [_block(lines, m.start_line, m.end_line) for m in _detached(symbol)]
+            return "\n\n".join(blocks)
         header_end = _header_end(symbol)
         header = _block(lines, symbol.start_line, header_end, cap=HEADER_MAX_CHARS)
         if not self.documents_owner:
@@ -242,7 +248,10 @@ def _parts_of(symbol: Symbol, lines: list[str], *, max_symbols: int, max_chars: 
 
 def _part_chars(part: Part, lines: list[str]) -> int:
     if part.members is None:
-        return _span_chars(lines, part.symbol.start_line, part.symbol.end_line)
+        symbol = part.symbol
+        return _span_chars(lines, symbol.start_line, symbol.end_line) + sum(
+            _span_chars(lines, m.start_line, m.end_line) for m in _detached(symbol)
+        )
     header = _span_chars(
         lines, part.symbol.start_line, _header_end(part.symbol), cap=HEADER_MAX_CHARS
     )
@@ -250,10 +259,16 @@ def _part_chars(part: Part, lines: list[str]) -> int:
 
 
 def _header_end(symbol: Symbol) -> int:
-    """Last line of a class header: the line before its first member."""
-    if not symbol.children:
+    """Last line of a class header: the line before its first member inside it."""
+    inside = [c.start_line for c in symbol.children if _contains(symbol, c)]
+    if not inside:
         return symbol.end_line
-    return max(symbol.start_line, min(c.start_line for c in symbol.children) - 1)
+    return max(symbol.start_line, min(inside) - 1)
+
+
+def _detached(symbol: Symbol) -> list[Symbol]:
+    """Direct children declared outside ``symbol``'s lines (Go methods), heads only."""
+    return _heads(tuple(c for c in symbol.children if not _contains(symbol, c)))
 
 
 def _span_chars(lines: list[str], start: int, end: int, *, cap: int | None = None) -> int:

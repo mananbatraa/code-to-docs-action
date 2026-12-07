@@ -5,7 +5,7 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 A GitHub Action that keeps a Markdown API reference in sync with your code. It
-parses **Python, JavaScript and TypeScript** with [tree-sitter], extracts every
+parses **Python, JavaScript, TypeScript and Go** with [tree-sitter], extracts every
 public function, class, method, interface, type alias, enum, constant and
 attribute with its exact signature, asks **Claude** to explain what each one
 does, and opens a pull request with the result.
@@ -65,7 +65,9 @@ The next push to `main` opens a pull request titled *docs: update API reference*
 with one page per module under `docs/api/` plus an index at `docs/api/README.md`.
 See [`examples/api-docs.yml`](examples/api-docs.yml) and the
 [sample output](examples/sample-output/README.md) (generated in offline mode from
-the [test fixtures](tests/fixtures/sample_project)).
+the [test fixtures](tests/fixtures/sample_project)), and the
+[Go sample output](examples/sample-output-go/README.md) for a small
+[generic Go package](tests/fixtures/go_project/cache).
 
 ### Fail pull requests whose docs are stale
 
@@ -133,7 +135,7 @@ flowchart LR
     subgraph Action["GitHub Action (composite, uv)"]
         CLI["cli.py<br/>inputs → Settings"]
         D["discovery.py<br/>glob include/exclude"]
-        P["parsing/<br/>tree-sitter Python · JS · TS · TSX"]
+        P["parsing/<br/>tree-sitter Python · JS · TS · TSX · Go"]
         C[("docs/api/.code-to-docs.json<br/>manifest: key → ModuleDoc")]
         G["docgen/<br/>ClaudeDocGenerator ·<br/>DocstringDocGenerator"]
         R["render.py<br/>Markdown + index"]
@@ -247,7 +249,20 @@ attributes that `__init__` sets on `self` (also inside `if`/`try`/`with` blocks;
 the first assignment wins, and a class-body declaration wins over both), with
 PEP 257 attribute docstrings or Sphinx `#:` comments. In JS/TS, exported `const` values and
 class properties; arrow-function properties are documented as methods because
-that is how they are called.
+that is how they are called. In Go, exported names (upper-case first letter) are
+public: functions, struct types (fields, including embedded ones and struct tags,
+are their attributes), interfaces (their method set), other named types and
+aliases, and package-level `const`/`var` names (an implicit `iota` repetition keeps
+the previous spec's type). Doc comments follow `go doc`: the comment group directly
+above a declaration, the package comment above `package`, `//go:` directives
+dropped, and a trailing `// comment` when there is nothing above.
+
+**Go methods live under their type.** A method declared in the same file as its
+receiver type is nested under that type, whatever the order in the file; a
+method whose type is in another file of the package is listed under Functions as
+`Type.Method`. Chunking knows a member can sit outside its owner's lines: a
+type's excerpt is its own lines plus each method's, and line ranges start at the
+doc comment, so the model always sees it.
 
 **The model writes prose, never facts.** Claude receives the source plus an
 *inventory* of extracted symbols and must return one entry per `qualified_name`.
@@ -346,9 +361,11 @@ refresh those docs with `scripts/update-docs.sh`.
 
 ## Limitations
 
-- Languages: Python, JavaScript (incl. JSX), TypeScript (incl. TSX). CommonJS
+- Languages: Python, JavaScript (incl. JSX), TypeScript (incl. TSX), Go. CommonJS
   `module.exports` is not tracked; files without ES exports document every
-  top-level declaration.
+  top-level declaration. Go is documented file by file, so a type's methods from
+  other files of its package appear on those files' pages; `_test.go`, `vendor/`
+  and `testdata/` are excluded by default.
 - Instance attributes are found in `__init__` only; one first set in another
   method (`self.x = ...` in `connect()`) is not documented, so declare it in the
   class body to include it.

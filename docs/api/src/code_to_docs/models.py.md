@@ -33,7 +33,7 @@ the ground truth for names and signatures: the model only adds prose.
 class Language(StrEnum)
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L14-L37)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L14-L40)</sub>
 
 #### `Language.PYTHON`
 
@@ -67,6 +67,14 @@ TSX = "tsx"
 
 <sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L18-L18)</sub>
 
+#### `Language.GO`
+
+```python
+GO = "go"
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L19-L19)</sub>
+
 #### `Language.display_name`
 
 `@property`
@@ -77,7 +85,7 @@ def display_name(self) -> str
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L20-L27)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L21-L29)</sub>
 
 #### `Language.fence`
 
@@ -91,7 +99,7 @@ Code-fence info string for Markdown highlighting.
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L29-L37)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L31-L40)</sub>
 
 ### `SymbolKind`
 
@@ -99,7 +107,7 @@ Code-fence info string for Markdown highlighting.
 class SymbolKind(StrEnum)
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L40-L58)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L43-L61)</sub>
 
 #### `SymbolKind.FUNCTION`
 
@@ -107,7 +115,7 @@ class SymbolKind(StrEnum)
 FUNCTION = "function"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L41-L41)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L44-L44)</sub>
 
 #### `SymbolKind.METHOD`
 
@@ -115,7 +123,7 @@ FUNCTION = "function"
 METHOD = "method"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L42-L42)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L45-L45)</sub>
 
 #### `SymbolKind.CLASS`
 
@@ -123,7 +131,7 @@ METHOD = "method"
 CLASS = "class"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L43-L43)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L46-L46)</sub>
 
 #### `SymbolKind.INTERFACE`
 
@@ -131,7 +139,7 @@ CLASS = "class"
 INTERFACE = "interface"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L44-L44)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L47-L47)</sub>
 
 #### `SymbolKind.TYPE_ALIAS`
 
@@ -139,7 +147,7 @@ INTERFACE = "interface"
 TYPE_ALIAS = "type"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L45-L45)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L48-L48)</sub>
 
 #### `SymbolKind.ENUM`
 
@@ -147,7 +155,7 @@ TYPE_ALIAS = "type"
 ENUM = "enum"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L46-L46)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L49-L49)</sub>
 
 #### `SymbolKind.CONSTANT`
 
@@ -157,7 +165,7 @@ CONSTANT = "constant"
 
 A module-level value: ``MAX_SIZE = 10`` or ``export const DEFAULTS = {...}``.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L47-L47)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L50-L50)</sub>
 
 #### `SymbolKind.ATTRIBUTE`
 
@@ -167,7 +175,7 @@ ATTRIBUTE = "attribute"
 
 A class-level field: dataclass/pydantic fields, enum members, TS properties.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L49-L49)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L52-L52)</sub>
 
 #### `SymbolKind.is_callable`
 
@@ -179,7 +187,7 @@ def is_callable(self) -> bool
 
 **Returns:** `bool`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L52-L54)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L55-L57)</sub>
 
 #### `SymbolKind.is_value`
 
@@ -191,7 +199,7 @@ def is_value(self) -> bool
 
 **Returns:** `bool`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L56-L58)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L59-L61)</sub>
 
 ### `Parameter`
 
@@ -201,7 +209,7 @@ def is_value(self) -> bool
 class Parameter
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L61-L65)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L64-L68)</sub>
 
 #### `Parameter.name`
 
@@ -209,7 +217,7 @@ class Parameter
 name: str
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L63-L63)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L66-L66)</sub>
 
 #### `Parameter.annotation`
 
@@ -217,7 +225,7 @@ name: str
 annotation: str | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L64-L64)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L67-L67)</sub>
 
 #### `Parameter.default`
 
@@ -225,7 +233,7 @@ annotation: str | None = None
 default: str | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L65-L65)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L68-L68)</sub>
 
 ### `Symbol`
 
@@ -237,7 +245,7 @@ class Symbol
 
 A documentable declaration: function, method, class, interface, type, enum, constant or class attribute.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L68-L91)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L71-L94)</sub>
 
 #### `Symbol.name`
 
@@ -245,7 +253,7 @@ A documentable declaration: function, method, class, interface, type, enum, cons
 name: str
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L73-L73)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L76-L76)</sub>
 
 #### `Symbol.qualified_name`
 
@@ -253,7 +261,7 @@ name: str
 qualified_name: str
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L74-L74)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L77-L77)</sub>
 
 #### `Symbol.kind`
 
@@ -261,7 +269,7 @@ qualified_name: str
 kind: SymbolKind
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L75-L75)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L78-L78)</sub>
 
 #### `Symbol.signature`
 
@@ -269,7 +277,7 @@ kind: SymbolKind
 signature: str
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L76-L76)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L79-L79)</sub>
 
 #### `Symbol.start_line`
 
@@ -277,7 +285,7 @@ signature: str
 start_line: int
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L77-L77)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L80-L80)</sub>
 
 #### `Symbol.end_line`
 
@@ -285,7 +293,7 @@ start_line: int
 end_line: int
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L78-L78)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L81-L81)</sub>
 
 #### `Symbol.parameters`
 
@@ -293,7 +301,7 @@ end_line: int
 parameters: tuple[Parameter, ...] = ()
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L79-L79)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L82-L82)</sub>
 
 #### `Symbol.returns`
 
@@ -301,7 +309,7 @@ parameters: tuple[Parameter, ...] = ()
 returns: str | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L80-L80)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L83-L83)</sub>
 
 #### `Symbol.docstring`
 
@@ -309,7 +317,7 @@ returns: str | None = None
 docstring: str | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L81-L81)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L84-L84)</sub>
 
 #### `Symbol.decorators`
 
@@ -317,7 +325,7 @@ docstring: str | None = None
 decorators: tuple[str, ...] = ()
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L82-L82)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L85-L85)</sub>
 
 #### `Symbol.is_async`
 
@@ -325,7 +333,7 @@ decorators: tuple[str, ...] = ()
 is_async: bool = False
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L83-L83)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L86-L86)</sub>
 
 #### `Symbol.is_public`
 
@@ -333,7 +341,7 @@ is_async: bool = False
 is_public: bool = True
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L84-L84)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L87-L87)</sub>
 
 #### `Symbol.children`
 
@@ -341,7 +349,7 @@ is_public: bool = True
 children: tuple[Symbol, ...] = ()
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L85-L85)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L88-L88)</sub>
 
 #### `Symbol.walk`
 
@@ -353,7 +361,7 @@ Yield this symbol and all nested symbols, depth first.
 
 **Returns:** `Iterator[Symbol]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L87-L91)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L90-L94)</sub>
 
 ### `ModuleInfo`
 
@@ -365,7 +373,7 @@ class ModuleInfo
 
 Everything extracted from one source file.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L94-L129)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L97-L132)</sub>
 
 #### `ModuleInfo.path`
 
@@ -375,7 +383,7 @@ path: str
 
 Repository-relative POSIX path, e.g. ``src/pkg/mod.py``.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L98-L98)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L101-L101)</sub>
 
 #### `ModuleInfo.language`
 
@@ -383,7 +391,7 @@ Repository-relative POSIX path, e.g. ``src/pkg/mod.py``.
 language: Language
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L100-L100)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L103-L103)</sub>
 
 #### `ModuleInfo.source`
 
@@ -391,7 +399,7 @@ language: Language
 source: str
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L101-L101)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L104-L104)</sub>
 
 #### `ModuleInfo.symbols`
 
@@ -399,7 +407,7 @@ source: str
 symbols: tuple[Symbol, ...] = ()
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L102-L102)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L105-L105)</sub>
 
 #### `ModuleInfo.docstring`
 
@@ -407,7 +415,7 @@ symbols: tuple[Symbol, ...] = ()
 docstring: str | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L103-L103)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L106-L106)</sub>
 
 #### `ModuleInfo.has_syntax_errors`
 
@@ -415,7 +423,7 @@ docstring: str | None = None
 has_syntax_errors: bool = False
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L104-L104)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L107-L107)</sub>
 
 #### `ModuleInfo.line_count`
 
@@ -423,7 +431,7 @@ has_syntax_errors: bool = False
 line_count: int = field(default=0)
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L105-L105)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L108-L108)</sub>
 
 #### `ModuleInfo.walk`
 
@@ -433,7 +441,7 @@ def walk(self) -> Iterator[Symbol]
 
 **Returns:** `Iterator[Symbol]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L107-L109)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L110-L112)</sub>
 
 #### `ModuleInfo.public_only`
 
@@ -445,7 +453,7 @@ Return a copy without private symbols (recursively).
 
 **Returns:** `ModuleInfo`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L111-L125)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L114-L128)</sub>
 
 #### `ModuleInfo.is_empty`
 
@@ -457,4 +465,4 @@ def is_empty(self) -> bool
 
 **Returns:** `bool`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L127-L129)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L130-L132)</sub>

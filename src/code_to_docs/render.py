@@ -21,8 +21,13 @@ _SECTIONS: tuple[tuple[str, tuple[SymbolKind, ...]], ...] = (
     ("Interfaces", (SymbolKind.INTERFACE,)),
     ("Types", (SymbolKind.TYPE_ALIAS, SymbolKind.ENUM)),
     ("Constants", (SymbolKind.CONSTANT,)),
-    ("Functions", (SymbolKind.FUNCTION,)),
+    # A top-level method is a Go method whose receiver type lives in another file.
+    ("Functions", (SymbolKind.FUNCTION, SymbolKind.METHOD)),
 )
+
+_SECTION_TITLES: dict[Language, dict[str, str]] = {
+    Language.GO: {"Classes": "Structs"},
+}
 
 
 @dataclass(frozen=True)
@@ -70,7 +75,11 @@ def render_module(module: ModuleInfo, doc: ModuleDoc, options: RenderOptions | N
     if doc.overview:
         lines += [doc.overview.strip(), ""]
 
-    groups = [(title, [s for s in module.symbols if s.kind in kinds]) for title, kinds in _SECTIONS]
+    titles = _SECTION_TITLES.get(module.language, {})
+    groups = [
+        (titles.get(title, title), [s for s in module.symbols if s.kind in kinds])
+        for title, kinds in _SECTIONS
+    ]
     groups = [(t, syms) for t, syms in groups if syms]
 
     # Anchors must be assigned in document order, so pre-compute them in that order.
@@ -170,7 +179,7 @@ def _render_symbol(
         lines += [f"**Returns:** `{symbol.returns}`", ""]
 
     if doc is not None and doc.raises:
-        label = "Raises" if module.language is Language.PYTHON else "Throws"
+        label = {Language.PYTHON: "Raises", Language.GO: "Errors"}.get(module.language, "Throws")
         lines += [f"**{label}:**", ""]
         lines += [f"- {_inline(item)}" for item in doc.raises]
         lines.append("")

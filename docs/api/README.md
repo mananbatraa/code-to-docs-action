@@ -2,7 +2,7 @@
 
 # API reference
 
-24 modules documented.
+25 modules documented.
 
 | Module | Language | Summary |
 | --- | --- | --- |
@@ -24,6 +24,7 @@
 | [`src/code_to_docs/models.py`](src/code_to_docs/models.py.md) | Python | Language-neutral description of the code a parser extracted. |
 | [`src/code_to_docs/parsing/__init__.py`](src/code_to_docs/parsing/__init__.py.md) | Python | Parser registry: maps file extensions to language parsers. |
 | [`src/code_to_docs/parsing/base.py`](src/code_to_docs/parsing/base.py.md) | Python | Shared tree-sitter plumbing for the language parsers. |
+| [`src/code_to_docs/parsing/golang.py`](src/code_to_docs/parsing/golang.py.md) | Python | Go extraction with tree-sitter-go. |
 | [`src/code_to_docs/parsing/javascript.py`](src/code_to_docs/parsing/javascript.py.md) | Python | JavaScript / TypeScript / TSX extraction with tree-sitter. |
 | [`src/code_to_docs/parsing/python.py`](src/code_to_docs/parsing/python.py.md) | Python | Python extraction with tree-sitter-python. |
 | [`src/code_to_docs/pipeline.py`](src/code_to_docs/pipeline.py.md) | Python | The end-to-end run: discover → parse → generate (cached, concurrent) → render → write. |

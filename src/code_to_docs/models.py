@@ -16,6 +16,7 @@ class Language(StrEnum):
     JAVASCRIPT = "javascript"
     TYPESCRIPT = "typescript"
     TSX = "tsx"
+    GO = "go"
 
     @property
     def display_name(self) -> str:
@@ -24,6 +25,7 @@ class Language(StrEnum):
             Language.JAVASCRIPT: "JavaScript",
             Language.TYPESCRIPT: "TypeScript",
             Language.TSX: "TypeScript (TSX)",
+            Language.GO: "Go",
         }[self]
 
     @property
@@ -34,6 +36,7 @@ class Language(StrEnum):
             Language.JAVASCRIPT: "javascript",
             Language.TYPESCRIPT: "typescript",
             Language.TSX: "tsx",
+            Language.GO: "go",
         }[self]
 
 

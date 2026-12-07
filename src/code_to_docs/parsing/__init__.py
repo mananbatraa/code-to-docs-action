@@ -8,6 +8,7 @@ from pathlib import PurePosixPath
 from code_to_docs.errors import ParseError
 from code_to_docs.models import Language, ModuleInfo
 from code_to_docs.parsing.base import LanguageParser
+from code_to_docs.parsing.golang import GoParser
 from code_to_docs.parsing.javascript import JavaScriptParser
 from code_to_docs.parsing.python import PythonParser
 
@@ -27,6 +28,7 @@ EXTENSIONS: dict[str, Language] = {
     ".mts": Language.TYPESCRIPT,
     ".cts": Language.TYPESCRIPT,
     ".tsx": Language.TSX,
+    ".go": Language.GO,
 }
 
 
@@ -38,6 +40,8 @@ def language_for(path: str) -> Language | None:
 def parser_for(language: Language) -> LanguageParser:
     if language is Language.PYTHON:
         return PythonParser()
+    if language is Language.GO:
+        return GoParser()
     return JavaScriptParser(language)
 
 

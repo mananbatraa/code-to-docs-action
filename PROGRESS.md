@@ -117,9 +117,33 @@ Done:
   API", slicing note and limitations updated.
 - CI green on run 5's commits.
 
+**Improvement run (Dec 7 2026, 3:20 AM Phoenix): Go support.**
+
+Done:
+- `parsing/golang.py` on tree-sitter-go 0.25: exported = upper-case first letter;
+  struct -> CLASS with field ATTRIBUTEs (multi-name, embedded named after their
+  type, struct tags in the signature), interface -> INTERFACE with method-set
+  METHODs (type sets/embedded stay in the signature), other named types and
+  `type A = B` -> TYPE_ALIAS, package-level const/var -> CONSTANT (implicit
+  `iota` repetition keeps the previous type; `_` skipped). Generic signatures,
+  variadic params, unnamed params skipped, receivers stripped.
+- Methods nest under their receiver type when it is in the same file (any order);
+  otherwise top-level METHOD `Type.Method`, rendered under Functions.
+- go doc comment rules: group directly above, package comment, `//go:` directives
+  dropped, block comments, trailing `// comment` fallback, single-spec group
+  comment. Line ranges start at the doc comment.
+- Chunking: a whole part's excerpt and char count include *detached* members
+  (children outside the owner's lines); the class header ends before the first
+  member inside it. No change for Python/JS (no cache churn, EXTRACTOR_VERSION 3).
+- Renderer: "Structs" section title and "Errors" label for Go, `go` fences.
+- Defaults: include `**/*.go`; exclude `**/*_test.go`, `**/vendor/**`,
+  `**/testdata/**`.
+- `tests/fixtures/go_project`, `examples/sample-output-go`, CI action smoke step
+  on the Go package, README.
+
 ## Tests
 
-262 passed (pytest), 98% line coverage. ruff + ruff format + mypy --strict clean;
+287 passed (pytest), 98% line coverage (golang.py 95%+). ruff + ruff format + mypy --strict clean;
 docs freshness check clean.
 LLM is always mocked: real Anthropic SDK over an `httpx2.MockTransport`.
 CI green on run 1's commits and the constants commit.
@@ -133,4 +157,6 @@ CI green on run 1's commits and the constants commit.
 4. (done) CI on run 5's commits is green.
 5. (done in run 6) final polish. The build schedule is over; ideas if work
    resumes: tag a `v1` release for `uses: ...@v1`, a README screenshot of a real
-   generated PR, attributes first set outside `__init__`, more languages (Go).
+   generated PR, attributes first set outside `__init__`, (done Dec 7) Go;
+   next: Rust or Java, or a package-level Go page that merges a type's methods
+   from every file of the package.

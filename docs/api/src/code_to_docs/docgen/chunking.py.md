@@ -24,6 +24,10 @@ Chunks are planned up front from two budgets (symbols and source characters) and
 split again in half if a response still runs out of tokens; halving reaches into a
 class too, down to a single member.
 
+A member need not sit inside its owner's lines: a Go method is declared after (or
+before) its type, so a whole part's excerpt is the owner's lines plus those of each
+*detached* member, and only members inside the owner bound its header.
+
 ## Contents
 
 - [`Part`](#part): A top-level symbol, whole or as a slice of its members.
@@ -67,7 +71,7 @@ consecutive direct children of ``symbol`` (a class), each documented whole,
 and ``documents_owner`` says whether the class entry is in this part's
 inventory or its header is only repeated as context.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L36-L112)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L40-L118)</sub>
 
 #### `Part.symbol`
 
@@ -75,7 +79,7 @@ inventory or its header is only repeated as context.
 symbol: Symbol
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L46-L46)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L50-L50)</sub>
 
 #### `Part.members`
 
@@ -83,7 +87,7 @@ symbol: Symbol
 members: tuple[Symbol, ...] | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L47-L47)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L51-L51)</sub>
 
 #### `Part.documents_owner`
 
@@ -91,7 +95,7 @@ members: tuple[Symbol, ...] | None = None
 documents_owner: bool = True
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L48-L48)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L52-L52)</sub>
 
 #### `Part.is_slice`
 
@@ -103,7 +107,7 @@ def is_slice(self) -> bool
 
 **Returns:** `bool`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L50-L52)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L54-L56)</sub>
 
 #### `Part.walk`
 
@@ -115,7 +119,7 @@ The inventory items this part documents, depth first.
 
 **Returns:** `Iterator[Symbol]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L54-L62)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L58-L66)</sub>
 
 #### `Part.inventory_size`
 
@@ -127,7 +131,7 @@ def inventory_size(self) -> int
 
 **Returns:** `int`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L64-L66)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L68-L70)</sub>
 
 #### `Part.first_line`
 
@@ -139,7 +143,7 @@ def first_line(self) -> int
 
 **Returns:** `int`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L68-L72)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L72-L76)</sub>
 
 #### `Part.last_line`
 
@@ -151,7 +155,7 @@ def last_line(self) -> int
 
 **Returns:** `int`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L74-L78)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L78-L82)</sub>
 
 #### `Part.as_slice`
 
@@ -163,7 +167,7 @@ This part as an explicit slice of all of its members (a no-op for a part that al
 
 **Returns:** `Part`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L80-L85)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L84-L89)</sub>
 
 #### `Part.split`
 
@@ -175,7 +179,7 @@ Halve a class part by its members; ``None`` when it cannot be cut (not a class w
 
 **Returns:** `tuple[Part, Part] | None`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L87-L100)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L91-L104)</sub>
 
 #### `Part.source_excerpt`
 
@@ -193,7 +197,7 @@ The source of this part, each block marked with its line range.
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L102-L112)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L106-L118)</sub>
 
 ### `Chunk`
 
@@ -205,7 +209,7 @@ class Chunk
 
 A run of consecutive parts documented in one request.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L115-L169)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L121-L175)</sub>
 
 #### `Chunk.parts`
 
@@ -213,7 +217,7 @@ A run of consecutive parts documented in one request.
 parts: tuple[Part, ...]
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L119-L119)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L125-L125)</sub>
 
 #### `Chunk.of`
 
@@ -233,7 +237,7 @@ A chunk of whole top-level symbols.
 
 **Returns:** `Chunk`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L121-L124)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L127-L130)</sub>
 
 #### `Chunk.symbols`
 
@@ -247,7 +251,7 @@ The top-level symbols this chunk touches, whole or sliced.
 
 **Returns:** `tuple[Symbol, ...]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L126-L129)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L132-L135)</sub>
 
 #### `Chunk.sliced_classes`
 
@@ -261,7 +265,7 @@ Classes this chunk documents only some members of.
 
 **Returns:** `tuple[Symbol, ...]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L131-L134)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L137-L140)</sub>
 
 #### `Chunk.walk`
 
@@ -271,7 +275,7 @@ def walk(self) -> Iterator[Symbol]
 
 **Returns:** `Iterator[Symbol]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L136-L138)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L142-L144)</sub>
 
 #### `Chunk.inventory_size`
 
@@ -283,7 +287,7 @@ def inventory_size(self) -> int
 
 **Returns:** `int`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L140-L142)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L146-L148)</sub>
 
 #### `Chunk.first_line`
 
@@ -295,7 +299,7 @@ def first_line(self) -> int
 
 **Returns:** `int`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L144-L146)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L150-L152)</sub>
 
 #### `Chunk.last_line`
 
@@ -307,7 +311,7 @@ def last_line(self) -> int
 
 **Returns:** `int`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L148-L150)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L154-L156)</sub>
 
 #### `Chunk.split`
 
@@ -319,7 +323,7 @@ Halve the chunk by inventory size. A chunk of one class part is cut between the 
 
 **Returns:** `tuple[Chunk, Chunk] | None`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L152-L163)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L158-L169)</sub>
 
 #### `Chunk.source_excerpt`
 
@@ -337,7 +341,7 @@ The source lines of this chunk's parts, each block marked with its line range so
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L165-L169)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L171-L175)</sub>
 
 ## Constants
 
@@ -349,7 +353,7 @@ PREAMBLE_MAX_CHARS = 8_000
 
 Cap on the module preamble repeated in every chunk.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L29-L29)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L33-L33)</sub>
 
 ### `HEADER_MAX_CHARS`
 
@@ -359,7 +363,7 @@ HEADER_MAX_CHARS = 4_000
 
 Cap on the class header repeated in every slice of a sliced class.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L32-L32)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L36-L36)</sub>
 
 ## Functions
 
@@ -379,7 +383,7 @@ Everything above the first symbol (module docstring, imports, setup), truncated 
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L172-L181)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L178-L187)</sub>
 
 ### `plan_chunks`
 
@@ -405,4 +409,4 @@ than being cut mid-body.
 
 **Returns:** `list[Chunk]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L184-L214)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/chunking.py#L190-L220)</sub>

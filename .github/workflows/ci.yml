@@ -64,6 +64,24 @@ jobs:
           grep -q "function total(items: LineItem\[\], discount = 0): number" \
             build/api-docs/tests/fixtures/sample_project/web/cart.ts.md
           cat build/api-docs/README.md
+      - name: Run the action on the Go sample package
+        id: go-docs
+        uses: ./
+        with:
+          offline: "true"
+          mode: none
+          paths: tests/fixtures/go_project
+          exclude: "**/*_test.go"
+          output-dir: build/go-docs
+      - name: Check Go outputs and files
+        env:
+          GENERATED: ${{ steps.go-docs.outputs.generated-count }}
+        run: |
+          test "$GENERATED" = "2"
+          test ! -e build/go-docs/tests/fixtures/go_project/cache/cache_test.go.md
+          grep -q "type Cache\[K comparable, V any\] struct" \
+            build/go-docs/tests/fixtures/go_project/cache/cache.go.md
+          grep -q "^### \`Cache.Get\`" build/go-docs/tests/fixtures/go_project/cache/lru.go.md
 
   docs:
     name: API docs are up to date (dogfood)

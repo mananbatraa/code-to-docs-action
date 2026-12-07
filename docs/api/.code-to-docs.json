@@ -226,7 +226,7 @@
       }
     },
     "src/code_to_docs/config.py": {
-      "key": "0515fb0d6455552a504563031b6b56120fb133c64918550a53feed008a23b0fb",
+      "key": "2e7a8384972e44d09ee3a658bcb8a5a2150ce12ded499d47f98a0a75459cfc0d",
       "doc": {
         "summary": "Runtime configuration.",
         "overview": "Settings come from three layers, highest priority first:\n\n1. CLI flags (``code-to-docs generate --mode commit``)\n2. Environment variables. ``action.yml`` maps every action input to ``INPUT_<NAME>``\n   (upper case, dashes become underscores), the same convention JavaScript and\n   Docker actions use, and the standard ``GITHUB_*`` variables fill in the rest.\n3. Defaults defined here.",
@@ -792,10 +792,10 @@
       }
     },
     "src/code_to_docs/docgen/chunking.py": {
-      "key": "b90cfe3d725af99a2b49fec9200a5c79792949b6c99b6d697af3d059fd82caeb",
+      "key": "baa9f08729baa59af99720a566039b99318cb12bba7e2a1e62bd3fb49d059c51",
       "doc": {
         "summary": "Splitting large modules into several requests.",
-        "overview": "A module with hundreds of symbols does not fit one response: the output would hit\n``max-tokens`` long before every symbol is documented. Such a module is split into\n*chunks*, and each chunk is sent with only the source lines it needs plus the module\npreamble (docstring and imports), which carries the context the model needs to read\ntypes.\n\nA chunk is a run of *parts*. Usually a part is one whole top-level symbol, so a\nclass travels with its methods. A class too large for one request on its own is\ncut into *slices* instead: each slice carries the class header (its signature,\ndecorators, docstring and anything else above the first member) followed by a run\nof whole members. The class entry itself is documented by the first slice only;\nlater slices repeat the header purely as context, so every inventory item is still\ndocumented exactly once.\n\nChunks are planned up front from two budgets (symbols and source characters) and\nsplit again in half if a response still runs out of tokens; halving reaches into a\nclass too, down to a single member.",
+        "overview": "A module with hundreds of symbols does not fit one response: the output would hit\n``max-tokens`` long before every symbol is documented. Such a module is split into\n*chunks*, and each chunk is sent with only the source lines it needs plus the module\npreamble (docstring and imports), which carries the context the model needs to read\ntypes.\n\nA chunk is a run of *parts*. Usually a part is one whole top-level symbol, so a\nclass travels with its methods. A class too large for one request on its own is\ncut into *slices* instead: each slice carries the class header (its signature,\ndecorators, docstring and anything else above the first member) followed by a run\nof whole members. The class entry itself is documented by the first slice only;\nlater slices repeat the header purely as context, so every inventory item is still\ndocumented exactly once.\n\nChunks are planned up front from two budgets (symbols and source characters) and\nsplit again in half if a response still runs out of tokens; halving reaches into a\nclass too, down to a single member.\n\nA member need not sit inside its owner's lines: a Go method is declared after (or\nbefore) its type, so a whole part's excerpt is the owner's lines plus those of each\n*detached* member, and only members inside the owner bound its header.",
         "symbols": [
           {
             "qualified_name": "PREAMBLE_MAX_CHARS",
@@ -1701,7 +1701,7 @@
       }
     },
     "src/code_to_docs/models.py": {
-      "key": "26fda911138878ba3d609ddbf89ae568df5092f9608f6804ff3ef9a87a6722ab",
+      "key": "a31de0012e9916cb2b1281dc433348da5395ea9591b70896ec95eeccd17e4912",
       "doc": {
         "summary": "Language-neutral description of the code a parser extracted.",
         "overview": "Parsers produce these; the doc generator and the renderer consume them. They are\nthe ground truth for names and signatures: the model only adds prose.",
@@ -1744,6 +1744,15 @@
           },
           {
             "qualified_name": "Language.TSX",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Language.GO",
             "summary": "",
             "description": "",
             "parameters": [],
@@ -2142,7 +2151,7 @@
       }
     },
     "src/code_to_docs/parsing/__init__.py": {
-      "key": "95125bbc6d9a178832c468deee63a8a201e47b8db5bd02609b4c3007597082e8",
+      "key": "f0dd0240ccd318d31380c8e4dff37030be0ce0ff63b2b4b74fbd88f18cb81dc0",
       "doc": {
         "summary": "Parser registry: maps file extensions to language parsers.",
         "overview": "",
@@ -2196,7 +2205,7 @@
       }
     },
     "src/code_to_docs/parsing/base.py": {
-      "key": "328e951245d8c410be56d71178ff352eaf84a8e090adbc0a0e9d7ac94c62bd18",
+      "key": "064f6fbe2668e93e4505368cfa85d816fc1d62d6a6a9df496f1cacdcab4968c3",
       "doc": {
         "summary": "Shared tree-sitter plumbing for the language parsers.",
         "overview": "",
@@ -2330,8 +2339,44 @@
         ]
       }
     },
+    "src/code_to_docs/parsing/golang.py": {
+      "key": "895db79fc6c28c7bc529bfbe1bb4a46282c3051dc8da5e10684f06d1feb8ca83",
+      "doc": {
+        "summary": "Go extraction with tree-sitter-go.",
+        "overview": "Go has no classes and no export keyword, so the mapping is:\n\n- a struct type is a ``CLASS`` whose fields are ``ATTRIBUTE`` children (an embedded\n  field is named after its type, as Go does);\n- an interface type is an ``INTERFACE`` whose method set is ``METHOD`` children;\n- any other named type (``type Level int``, ``type ID = string``, func types) is a\n  ``TYPE_ALIAS``;\n- package-level ``const`` and ``var`` names are ``CONSTANT``;\n- a method declaration (``func (c *Cache) Get(...)``) becomes a ``METHOD`` child of\n  its receiver's type when that type is declared in the same file, and a top-level\n  ``METHOD`` named ``Type.Method`` otherwise (Go spreads a type's methods over the\n  files of its package).\n\nA name is public when it is exported, i.e. starts with an upper-case letter. Doc\ncomments follow Go's rules: the run of ``//`` (or ``/* */``) comment lines directly\nabove a declaration, with no blank line in between; the package comment is the one\ndirectly above the ``package`` clause. ``//go:`` directives are not documentation.\nA field or spec with no doc comment above it uses its trailing line comment.",
+        "symbols": [
+          {
+            "qualified_name": "is_exported",
+            "summary": "Go's export rule: the identifier starts with an upper-case letter.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "GoParser",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "GoParser.__init__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
     "src/code_to_docs/parsing/javascript.py": {
-      "key": "5089c91dc164cc72e470822799139d4e65061b04de0d91557f99bcc7a6362334",
+      "key": "01797fb0ef130ccf71d3f3b04a285de8756c7b37dee5a00aea42b4c4539867ca",
       "doc": {
         "summary": "JavaScript / TypeScript / TSX extraction with tree-sitter.",
         "overview": "The three grammars share node names for everything documented here, so one parser\nclass handles all of them. TypeScript-only nodes (interfaces, type aliases, enums,\noptional parameters) simply never appear in JavaScript trees.",
@@ -2700,7 +2745,7 @@
       }
     },
     "src/code_to_docs/render.py": {
-      "key": "a2166f1e78d0aa5c2b97c8b0870e1e04f1b9efebe52ae8ec0073ae1fdbb264a3",
+      "key": "2829dcb2e1ad1a76deff42ff059be497b0172623fc33bdb240c49ffff138d16e",
       "doc": {
         "summary": "Markdown rendering.",
         "overview": "Rendering is a pure function of the parsed module and the model's prose, so a file\nwhose source did not change renders byte-for-byte the same and produces no diff.",
