@@ -141,9 +141,38 @@ Done:
 - `tests/fixtures/go_project`, `examples/sample-output-go`, CI action smoke step
   on the Go package, README.
 
+**Improvement run (Dec 12 2026, 3:20 AM Phoenix): Rust support.**
+
+Done:
+- `parsing/rust.py` on tree-sitter-rust 0.24: plain `pub` = public (and every
+  enclosing inline `mod` public); `pub(crate)`/`pub(super)`/`pub(in ..)` are not.
+  struct/union -> CLASS with named-field ATTRIBUTEs (`Cache.capacity`; tuple and
+  unit structs keep fields in the signature), enum -> ENUM with variant
+  ATTRIBUTEs, trait -> INTERFACE with METHODs + associated type/const ATTRIBUTEs
+  (inherit trait visibility), `type` -> TYPE_ALIAS, const/static -> CONSTANT,
+  fn -> FUNCTION (async flag, `self` skipped, patterns kept as names),
+  `macro_rules!` -> FUNCTION `name!` (public iff `#[macro_export]`, crate root).
+- Inherent impl members nest under the type when it is in the same scope (any
+  order, `Type::method`); otherwise top-level METHOD. Trait impls skipped.
+  Members of a private type are private. Inline `mod` qualifies as `m::Item`;
+  `#[cfg(test)]` modules and `mod x;` skipped.
+- Docs: `///` and `/** */` above the item, across attributes and plain comments;
+  `//!`/`/*! */` module docs; rustdoc-style common-indent removal. Attributes kept
+  as `#[...]` decorators (lint levels and `#[doc]` dropped); renderer shows them
+  without the `@`. Line ranges start at the first doc comment/attribute.
+- `docstrings.py`: rustdoc sections (`# Arguments`, `# Returns`, `# Errors`,
+  `# Panics` -> "Panics: ..." raises, `# Examples` code fences only, hidden `# `
+  lines dropped); other headings -> bold in prose; headings inside fences ignored.
+  Offline generator fingerprint v2 (cache keys change once).
+- Renderer: Structs / Traits / "Types and enums" titles and Errors label for Rust.
+- Defaults: include `**/*.rs`; exclude `**/target/**`, `**/benches/**`.
+- `tests/fixtures/rust_project` (a real crate: `cargo test` passes incl. doc test),
+  `examples/sample-output-rust`, `scripts/update-samples.sh` (regenerates the Go
+  and Rust samples), CI smoke steps (action on the crate + `cargo test`), README.
+
 ## Tests
 
-287 passed (pytest), 98% line coverage (golang.py 95%+). ruff + ruff format + mypy --strict clean;
+311 passed (pytest), 98% line coverage (golang.py 95%+, rust.py 98%). ruff + ruff format + mypy --strict clean;
 docs freshness check clean.
 LLM is always mocked: real Anthropic SDK over an `httpx2.MockTransport`.
 CI green on run 1's commits and the constants commit.
@@ -158,5 +187,5 @@ CI green on run 1's commits and the constants commit.
 5. (done in run 6) final polish. The build schedule is over; ideas if work
    resumes: tag a `v1` release for `uses: ...@v1`, a README screenshot of a real
    generated PR, attributes first set outside `__init__`, (done Dec 7) Go;
-   next: Rust or Java, or a package-level Go page that merges a type's methods
+   (done Dec 12) Rust; next: Java, or a package-level Go/Rust page that merges a type's methods
    from every file of the package.
