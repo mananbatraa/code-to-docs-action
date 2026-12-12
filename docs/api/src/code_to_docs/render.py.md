@@ -31,7 +31,7 @@ whose source did not change renders byte-for-byte the same and produces no diff.
 class RenderOptions
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L33-L37)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L37-L41)</sub>
 
 #### `RenderOptions.source_url`
 
@@ -41,7 +41,7 @@ source_url: str | None = None
 
 Base URL for source links, e.g. ``https://github.com/o/r/blob/main``. A branch (not a commit SHA) keeps unchanged pages stable across commits.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L35-L35)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L39-L39)</sub>
 
 ### `Slugger`
 
@@ -51,7 +51,7 @@ class Slugger
 
 Reproduces GitHub's heading anchors, including ``-1``, ``-2`` de-duplication.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L45-L55)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L49-L59)</sub>
 
 #### `Slugger.__init__`
 
@@ -59,7 +59,7 @@ Reproduces GitHub's heading anchors, including ``-1``, ``-2`` de-duplication.
 def __init__(self) -> None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L48-L49)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L52-L53)</sub>
 
 #### `Slugger.slug`
 
@@ -75,7 +75,7 @@ def slug(self, heading: str) -> str
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L51-L55)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L55-L59)</sub>
 
 ## Constants
 
@@ -113,7 +113,7 @@ Docs path of a module, relative to the output directory.
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L40-L42)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L44-L46)</sub>
 
 ### `render_module`
 
@@ -131,7 +131,7 @@ def render_module(module: ModuleInfo, doc: ModuleDoc, options: RenderOptions | N
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L58-L107)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L62-L111)</sub>
 
 ### `render_index`
 
@@ -147,4 +147,4 @@ def render_index(entries: Iterable[tuple[ModuleInfo, ModuleDoc]]) -> str
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L110-L125)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/render.py#L114-L129)</sub>

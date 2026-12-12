@@ -4,7 +4,12 @@
 
 <sub>Python · [source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py)</sub>
 
-Best-effort parsing of Google-style, reST and JSDoc docstrings.
+Best-effort parsing of Google-style, reST, JSDoc and rustdoc docstrings.
+
+rustdoc uses Markdown headings for its conventional sections (``# Arguments``,
+``# Returns``, ``# Errors``, ``# Panics``, ``# Examples``); a heading is only read as
+a section outside a code fence, and an example keeps just its code (rustdoc's hidden
+``# `` lines dropped).
 
 Used by the offline generator, which builds docs without a model.
 
@@ -23,7 +28,7 @@ Used by the offline generator, which builds docs without a model.
 class ParsedDocstring
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L36-L43)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L55-L62)</sub>
 
 #### `ParsedDocstring.summary`
 
@@ -31,7 +36,7 @@ class ParsedDocstring
 summary: str = ""
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L38-L38)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L57-L57)</sub>
 
 #### `ParsedDocstring.description`
 
@@ -39,7 +44,7 @@ summary: str = ""
 description: str = ""
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L39-L39)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L58-L58)</sub>
 
 #### `ParsedDocstring.params`
 
@@ -47,7 +52,7 @@ description: str = ""
 params: dict[str, str] = field(default_factory=dict)
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L40-L40)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L59-L59)</sub>
 
 #### `ParsedDocstring.returns`
 
@@ -55,7 +60,7 @@ params: dict[str, str] = field(default_factory=dict)
 returns: str = ""
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L41-L41)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L60-L60)</sub>
 
 #### `ParsedDocstring.raises`
 
@@ -63,7 +68,7 @@ returns: str = ""
 raises: list[str] = field(default_factory=list)
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L42-L42)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L61-L61)</sub>
 
 #### `ParsedDocstring.example`
 
@@ -71,7 +76,7 @@ raises: list[str] = field(default_factory=list)
 example: str = ""
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L43-L43)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L62-L62)</sub>
 
 ## Functions
 
@@ -89,4 +94,4 @@ def parse_docstring(text: str | None) -> ParsedDocstring
 
 **Returns:** `ParsedDocstring`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L46-L133)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/docstrings.py#L65-L193)</sub>

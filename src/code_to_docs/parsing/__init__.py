@@ -11,6 +11,7 @@ from code_to_docs.parsing.base import LanguageParser
 from code_to_docs.parsing.golang import GoParser
 from code_to_docs.parsing.javascript import JavaScriptParser
 from code_to_docs.parsing.python import PythonParser
+from code_to_docs.parsing.rust import RustParser
 
 EXTRACTOR_VERSION = 3
 """Bump when parsers extract different symbols from the same source (v2: constants
@@ -29,6 +30,7 @@ EXTENSIONS: dict[str, Language] = {
     ".cts": Language.TYPESCRIPT,
     ".tsx": Language.TSX,
     ".go": Language.GO,
+    ".rs": Language.RUST,
 }
 
 
@@ -42,6 +44,8 @@ def parser_for(language: Language) -> LanguageParser:
         return PythonParser()
     if language is Language.GO:
         return GoParser()
+    if language is Language.RUST:
+        return RustParser()
     return JavaScriptParser(language)
 
 

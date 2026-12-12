@@ -21,13 +21,17 @@ _SECTIONS: tuple[tuple[str, tuple[SymbolKind, ...]], ...] = (
     ("Interfaces", (SymbolKind.INTERFACE,)),
     ("Types", (SymbolKind.TYPE_ALIAS, SymbolKind.ENUM)),
     ("Constants", (SymbolKind.CONSTANT,)),
-    # A top-level method is a Go method whose receiver type lives in another file.
+    # A top-level method is a Go method whose receiver type lives in another file, or
+    # a Rust method of an impl block whose type is declared elsewhere.
     ("Functions", (SymbolKind.FUNCTION, SymbolKind.METHOD)),
 )
 
 _SECTION_TITLES: dict[Language, dict[str, str]] = {
     Language.GO: {"Classes": "Structs"},
+    Language.RUST: {"Classes": "Structs", "Interfaces": "Traits", "Types": "Types and enums"},
 }
+
+_RAISES_LABELS = {Language.PYTHON: "Raises", Language.GO: "Errors", Language.RUST: "Errors"}
 
 
 @dataclass(frozen=True)
@@ -157,7 +161,8 @@ def _render_symbol(
     badges = []
     if symbol.is_async:
         badges.append("async")
-    badges += [f"@{d}" for d in symbol.decorators]
+    # Rust attributes are kept as written (`#[derive(Debug)]`); decorators get an `@`.
+    badges += [d if d.startswith("#[") else f"@{d}" for d in symbol.decorators]
     if badges:
         lines += [" ".join(f"`{b}`" for b in badges), ""]
 
@@ -179,7 +184,7 @@ def _render_symbol(
         lines += [f"**Returns:** `{symbol.returns}`", ""]
 
     if doc is not None and doc.raises:
-        label = {Language.PYTHON: "Raises", Language.GO: "Errors"}.get(module.language, "Throws")
+        label = _RAISES_LABELS.get(module.language, "Throws")
         lines += [f"**{label}:**", ""]
         lines += [f"- {_inline(item)}" for item in doc.raises]
         lines.append("")
