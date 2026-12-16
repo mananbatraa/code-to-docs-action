@@ -23,7 +23,7 @@ available, and as a deterministic baseline in tests.
 class DocstringDocGenerator
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/offline.py#L16-L27)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/offline.py#L17-L28)</sub>
 
 #### `DocstringDocGenerator.fingerprint`
 
@@ -35,7 +35,7 @@ def fingerprint(self) -> str
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/offline.py#L17-L19)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/offline.py#L18-L20)</sub>
 
 #### `DocstringDocGenerator.generate`
 
@@ -51,4 +51,4 @@ def generate(self, module: ModuleInfo) -> ModuleDoc
 
 **Returns:** `ModuleDoc`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/offline.py#L21-L27)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/docgen/offline.py#L22-L28)</sub>

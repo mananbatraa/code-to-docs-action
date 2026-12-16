@@ -1,5 +1,5 @@
 name: "Code to Docs"
-description: "Parse Python, JS/TS and Go with tree-sitter and generate Markdown API docs with Claude, then commit them or open a pull request."
+description: "Parse Python, JS/TS, Go and Rust with tree-sitter and generate Markdown API docs with Claude, then commit them or open a pull request."
 author: "Manan Batra"
 branding:
   icon: "book-open"
@@ -22,7 +22,7 @@ inputs:
     required: false
     default: "."
   include:
-    description: "Glob patterns of files to document. Defaults to all supported Python/JS/TS/Go extensions."
+    description: "Glob patterns of files to document. Defaults to all supported Python/JS/TS/Go/Rust extensions."
     required: false
   exclude:
     description: "Glob patterns to skip. Replaces the defaults (tests, node_modules, dist, build, .d.ts, ...)."

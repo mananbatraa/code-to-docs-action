@@ -10,7 +10,8 @@ from code_to_docs.docgen.docstrings import parse_docstring
 from code_to_docs.docgen.schema import ModuleDoc, ParameterDoc, SymbolDoc
 from code_to_docs.models import ModuleInfo, Symbol
 
-_VERSION = 1
+_VERSION = 2
+"""v2: rustdoc sections (``# Errors``, ``# Examples`` ...) in docstrings."""
 
 
 class DocstringDocGenerator:

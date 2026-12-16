@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "modules": {
+    "src/lib.rs": {
+      "key": "9a839136f420d082d7b3caaed4307c69805afbf42a1aae784ced0a126b89d9c0",
+      "doc": {
+        "summary": "A small bounded key-value cache.",
+        "overview": "Entries expire after a time-to-live, and the least recently used entry is\nevicted when the cache is full.",
+        "symbols": [
+          {
+            "qualified_name": "DEFAULT_CAPACITY",
+            "summary": "Default number of entries a [`Cache`] holds.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Result",
+            "summary": "The result type of cache operations.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheError",
+            "summary": "Why a cache operation failed.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheError::Full",
+            "summary": "The cache holds `capacity` entries and none could be evicted.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheError::ZeroTtl",
+            "summary": "The entry's time-to-live is zero.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Store",
+            "summary": "Something that stores values by key.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Store::Miss",
+            "summary": "How the store reports a lookup miss.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Store::get",
+            "summary": "Returns the value stored under `key`.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [
+              "Returns `Self::Miss` when `key` is absent or expired."
+            ],
+            "example": ""
+          },
+          {
+            "qualified_name": "Store::len",
+            "summary": "Number of live entries.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Store::is_empty",
+            "summary": "`true` when the store holds no entries.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cache",
+            "summary": "A bounded cache with per-entry expiry.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": "use kvcache::Cache;\n\nlet mut cache = Cache::new(2);\ncache.put(\"a\", 1, Duration::from_secs(60)).unwrap();\nassert_eq!(cache.peek(&\"a\"), Some(&1));"
+          },
+          {
+            "qualified_name": "Cache.capacity",
+            "summary": "Maximum number of entries.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cache::new",
+            "summary": "Creates an empty cache holding at most `capacity` entries.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [
+              "Panics: If `capacity` is zero."
+            ],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cache::put",
+            "summary": "Stores `value` under `key` for `ttl`, evicting the least recently used entry when the cache is full.",
+            "description": "",
+            "parameters": [
+              {
+                "name": "key",
+                "description": "the key to store under; an existing entry is replaced."
+              },
+              {
+                "name": "value",
+                "description": "the value to store."
+              },
+              {
+                "name": "ttl",
+                "description": "how long the entry stays live."
+              }
+            ],
+            "returns": "",
+            "raises": [
+              "[`CacheError::ZeroTtl`] if `ttl` is zero.",
+              "[`CacheError::Full`] if nothing could be evicted."
+            ],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cache::peek",
+            "summary": "Returns the live value under `key` without touching its recency.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cache::put_async",
+            "summary": "Async variant of [`Cache::put`] for callers inside a runtime.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "cache!",
+            "summary": "Builds a [`Cache`] from `key => value` pairs with a one-hour time-to-live.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/lru.rs": {
+      "key": "83e8f5a28b26b77274deaf8deb5c7aca3dfe31a4fddfef16e2d6d5b8d9224f71",
+      "doc": {
+        "summary": "Least-recently-used eviction for [`crate::Cache`].",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "Cache::evict_lru",
+            "summary": "Removes the least recently used entry and returns its key, or `None` when the cache is empty.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cache::purge_expired",
+            "summary": "Drops every expired entry and returns how many were removed.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    }
+  }
+}

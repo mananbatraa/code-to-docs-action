@@ -32,6 +32,7 @@ DEFAULT_INCLUDE: tuple[str, ...] = (
     "**/*.mts",
     "**/*.cts",
     "**/*.go",
+    "**/*.rs",
 )
 
 DEFAULT_EXCLUDE: tuple[str, ...] = (
@@ -56,6 +57,8 @@ DEFAULT_EXCLUDE: tuple[str, ...] = (
     "**/*_test.go",
     "**/vendor/**",
     "**/testdata/**",
+    "**/target/**",
+    "**/benches/**",
 )
 
 EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")

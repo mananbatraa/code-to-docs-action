@@ -2,7 +2,7 @@
   "version": 1,
   "modules": {
     "src/code_to_docs/__init__.py": {
-      "key": "790ec201a9379c27da577933f384da7c044befa55f23cff575a17d601c795831",
+      "key": "6240d7f779941caa9607014310ce5976a87d6dad4d2ba2744a8da344f8a42f6f",
       "doc": {
         "summary": "code-to-docs: generate Markdown API documentation from source code with Claude.",
         "overview": "",
@@ -10,7 +10,7 @@
       }
     },
     "src/code_to_docs/cache.py": {
-      "key": "1c28e0e3610ea17822a5be760242d63e3af7f268d05380aebb0294b34cff261e",
+      "key": "cf959226755c544fab7321bf821b7966856ec5ff21b06e78d2c7bcdc33e90e73",
       "doc": {
         "summary": "Manifest of generated docs, committed next to them.",
         "overview": "It stores, per source file, a content key and the model's structured output. On the\nnext run a file whose key is unchanged reuses the stored output instead of calling\nthe model, which keeps runs on large repositories cheap and makes unchanged pages\nrender identically (no noisy diffs).",
@@ -136,7 +136,7 @@
       }
     },
     "src/code_to_docs/cli.py": {
-      "key": "bd943a05f385713e3153c0471d75b8c5178706e98c1b9b2db9ffad67318b2af9",
+      "key": "fb8f4a601b0eb26ade836ffc6b817281c6ccbfe547e618211d8e3bf5955f96ff",
       "doc": {
         "summary": "Command-line entry point, used both by the action and locally.",
         "overview": "code-to-docs generate            # reads INPUT_* / GITHUB_* like the action does\ncode-to-docs generate --offline  # docstrings only, no API key needed\ncode-to-docs inspect src/app.py  # print what the parser extracted, as JSON",
@@ -226,7 +226,7 @@
       }
     },
     "src/code_to_docs/config.py": {
-      "key": "2e7a8384972e44d09ee3a658bcb8a5a2150ce12ded499d47f98a0a75459cfc0d",
+      "key": "d28396fedebbf2344c4d0c6e04da87bc8ef54e1ef96f4828ba302a03c45875b0",
       "doc": {
         "summary": "Runtime configuration.",
         "overview": "Settings come from three layers, highest priority first:\n\n1. CLI flags (``code-to-docs generate --mode commit``)\n2. Environment variables. ``action.yml`` maps every action input to ``INPUT_<NAME>``\n   (upper case, dashes become underscores), the same convention JavaScript and\n   Docker actions use, and the standard ``GITHUB_*`` variables fill in the rest.\n3. Defaults defined here.",
@@ -649,7 +649,7 @@
       }
     },
     "src/code_to_docs/discovery.py": {
-      "key": "17f31d931289ed0d77f7dcc840430e70acf019ec88028e47334026320b4b21e5",
+      "key": "8b4e6f07be07588494df1f9e422e56e8b4d61b54bd2584c6a1d056aa19f7bc82",
       "doc": {
         "summary": "Find the source files to document.",
         "overview": "Glob patterns use gitignore-like semantics: ``*`` matches within one path segment,\n``**`` matches any number of segments (including none), ``?`` one character.\nPython 3.11 has no ``PurePath.full_match``, so patterns are compiled to regexes here.",
@@ -712,7 +712,7 @@
       }
     },
     "src/code_to_docs/docgen/__init__.py": {
-      "key": "f1372aeaf10bcd153060a860e98eef30919c1cd43c2b8133a1ca051c3aeac37f",
+      "key": "c29c8f71bf7c21be14d4cc1edf02f2a21de4f04075a811de9b4c04af12eece7e",
       "doc": {
         "summary": "Turning extracted symbols into prose: the Claude-backed generator and an offline generator that only uses existing docstrings.",
         "overview": "",
@@ -720,7 +720,7 @@
       }
     },
     "src/code_to_docs/docgen/base.py": {
-      "key": "0a8e6ad1817d0b5bf25ca8de1b265abc2712377baa875ec41b17a7d6a803ad98",
+      "key": "943e25faf6217c0ce87daa37a626ad918fd68b99269093a8fdf79f367c51f198",
       "doc": {
         "summary": "The generator interface the pipeline depends on.",
         "overview": "",
@@ -792,7 +792,7 @@
       }
     },
     "src/code_to_docs/docgen/chunking.py": {
-      "key": "baa9f08729baa59af99720a566039b99318cb12bba7e2a1e62bd3fb49d059c51",
+      "key": "1d8b98c16370593edafbb09062c2f509d2434b2f11dda6b922c937456f453b8e",
       "doc": {
         "summary": "Splitting large modules into several requests.",
         "overview": "A module with hundreds of symbols does not fit one response: the output would hit\n``max-tokens`` long before every symbol is documented. Such a module is split into\n*chunks*, and each chunk is sent with only the source lines it needs plus the module\npreamble (docstring and imports), which carries the context the model needs to read\ntypes.\n\nA chunk is a run of *parts*. Usually a part is one whole top-level symbol, so a\nclass travels with its methods. A class too large for one request on its own is\ncut into *slices* instead: each slice carries the class header (its signature,\ndecorators, docstring and anything else above the first member) followed by a run\nof whole members. The class entry itself is documented by the first slice only;\nlater slices repeat the header purely as context, so every inventory item is still\ndocumented exactly once.\n\nChunks are planned up front from two budgets (symbols and source characters) and\nsplit again in half if a response still runs out of tokens; halving reaches into a\nclass too, down to a single member.\n\nA member need not sit inside its owner's lines: a Go method is declared after (or\nbefore) its type, so a whole part's excerpt is the owner's lines plus those of each\n*detached* member, and only members inside the owner bound its header.",
@@ -1044,7 +1044,7 @@
       }
     },
     "src/code_to_docs/docgen/claude.py": {
-      "key": "f2e57b2f0cf5a4b9869aee856be55ba25c5dd4c447f55624d6e3b30d917500df",
+      "key": "eb95deb6e3c6c4fa39eb7fab941df795d3ad60632ef249b3cab0648776c90e0a",
       "doc": {
         "summary": "Doc generation with the Claude API, using structured outputs.",
         "overview": "",
@@ -1206,10 +1206,10 @@
       }
     },
     "src/code_to_docs/docgen/docstrings.py": {
-      "key": "effdf769a4e58a3808caeb54b4a1707d9a0ebea776cfec5d9f0996ad3693a3f3",
+      "key": "8854b1e3d242eac752bb432ec24b53372bd160440f68e87ef50cacb7feef2e44",
       "doc": {
-        "summary": "Best-effort parsing of Google-style, reST and JSDoc docstrings.",
-        "overview": "Used by the offline generator, which builds docs without a model.",
+        "summary": "Best-effort parsing of Google-style, reST, JSDoc and rustdoc docstrings.",
+        "overview": "rustdoc uses Markdown headings for its conventional sections (``# Arguments``,\n``# Returns``, ``# Errors``, ``# Panics``, ``# Examples``); a heading is only read as\na section outside a code fence, and an example keeps just its code (rustdoc's hidden\n``# `` lines dropped).\n\nUsed by the offline generator, which builds docs without a model.",
         "symbols": [
           {
             "qualified_name": "ParsedDocstring",
@@ -1287,7 +1287,7 @@
       }
     },
     "src/code_to_docs/docgen/offline.py": {
-      "key": "a635dec40cffe9f65304070b67a3cc72fbf9fb8602eb7e10bc5e95bee12dc70c",
+      "key": "4f20b2d1e58f0af4b59614053807e18c6a20179d69956ac443b2d99be1b851ef",
       "doc": {
         "summary": "Generator that never calls a model: it restructures existing docstrings.",
         "overview": "Useful for trying the action without an API key, for forks where secrets are not\navailable, and as a deterministic baseline in tests.",
@@ -1323,7 +1323,7 @@
       }
     },
     "src/code_to_docs/docgen/prompts.py": {
-      "key": "92996bdd25ec2ed9d651b595a88de4fbbd759c8b194dfbf9793c7d8d90c09ab7",
+      "key": "30f3d177db09da0af2c9718bd7cdf0ba6288753ba3d9cb47424fa9a2448ee38f",
       "doc": {
         "summary": "Prompt text. Bump ``PROMPT_VERSION`` whenever the wording changes in a way that should regenerate existing docs.",
         "overview": "",
@@ -1377,7 +1377,7 @@
       }
     },
     "src/code_to_docs/docgen/schema.py": {
-      "key": "0c481cd2e1f484e501957d06223279ce2ce483e9641e637996c258aba5ae4d45",
+      "key": "1b5b6a89c3feddb97c5413fcbf2f8d8ab3cb324192eb099897037d7008de67c4",
       "doc": {
         "summary": "The structured output contract between the model and the renderer.",
         "overview": "The model returns prose only. Names, signatures, parameter types and defaults come\nfrom the parser, so a model mistake can make a description wrong but can never\ninvent an API that does not exist: the renderer drops entries whose\n``qualified_name`` does not match an extracted symbol.\n\nEvery field is required (empty string / empty list when not applicable) because\nstructured outputs need ``additionalProperties: false`` and a full ``required`` list.",
@@ -1584,7 +1584,7 @@
       }
     },
     "src/code_to_docs/errors.py": {
-      "key": "357eee943fbfaf50f3c221427184b7408ccd9e2e9010ffb985b2ab63cc50f04c",
+      "key": "805f29c8e3405989d0d506292b7c75c642a02c2b69a02e9bdc8bc10e099f55a1",
       "doc": {
         "summary": "Exception hierarchy. Every error raised on purpose by this package derives from :class:`CodeToDocsError`, so the CLI can turn it into a clean message and exit code.",
         "overview": "",
@@ -1647,7 +1647,7 @@
       }
     },
     "src/code_to_docs/gha.py": {
-      "key": "80e8dc7c7bbbab065473c16420d5c447de498057d2b73ebbd8dba5d4e76f91c3",
+      "key": "13a40f9ca560c92a249b207b1092022d19b9b43d2a15b412a679ba0c68c529da",
       "doc": {
         "summary": "GitHub Actions runner integration: workflow commands, outputs, step summary.",
         "overview": "Everything degrades to plain logging when not running inside Actions.",
@@ -1701,7 +1701,7 @@
       }
     },
     "src/code_to_docs/models.py": {
-      "key": "a31de0012e9916cb2b1281dc433348da5395ea9591b70896ec95eeccd17e4912",
+      "key": "2e0be6b2d5561ec3aea81fb4a1ce508d7f68ae6d9e6e2ee9e3a8f0e1d57aa50a",
       "doc": {
         "summary": "Language-neutral description of the code a parser extracted.",
         "overview": "Parsers produce these; the doc generator and the renderer consume them. They are\nthe ground truth for names and signatures: the model only adds prose.",
@@ -1753,6 +1753,15 @@
           },
           {
             "qualified_name": "Language.GO",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Language.RUST",
             "summary": "",
             "description": "",
             "parameters": [],
@@ -2151,7 +2160,7 @@
       }
     },
     "src/code_to_docs/parsing/__init__.py": {
-      "key": "f0dd0240ccd318d31380c8e4dff37030be0ce0ff63b2b4b74fbd88f18cb81dc0",
+      "key": "02e01ff2b6edb76b63fc9abc002e00e9b3f80ca96d9180b19887e0bd4da83a1c",
       "doc": {
         "summary": "Parser registry: maps file extensions to language parsers.",
         "overview": "",
@@ -2205,7 +2214,7 @@
       }
     },
     "src/code_to_docs/parsing/base.py": {
-      "key": "064f6fbe2668e93e4505368cfa85d816fc1d62d6a6a9df496f1cacdcab4968c3",
+      "key": "9f0d3b0ed6b111ad9d67cc8861018047ab5fcdcc5c11aa259278bd6d74638d1f",
       "doc": {
         "summary": "Shared tree-sitter plumbing for the language parsers.",
         "overview": "",
@@ -2340,7 +2349,7 @@
       }
     },
     "src/code_to_docs/parsing/golang.py": {
-      "key": "895db79fc6c28c7bc529bfbe1bb4a46282c3051dc8da5e10684f06d1feb8ca83",
+      "key": "fb5c8b6307fb66cae9d627f31cff2e25f3aa75dbfd201187cdca3f9a771e635a",
       "doc": {
         "summary": "Go extraction with tree-sitter-go.",
         "overview": "Go has no classes and no export keyword, so the mapping is:\n\n- a struct type is a ``CLASS`` whose fields are ``ATTRIBUTE`` children (an embedded\n  field is named after its type, as Go does);\n- an interface type is an ``INTERFACE`` whose method set is ``METHOD`` children;\n- any other named type (``type Level int``, ``type ID = string``, func types) is a\n  ``TYPE_ALIAS``;\n- package-level ``const`` and ``var`` names are ``CONSTANT``;\n- a method declaration (``func (c *Cache) Get(...)``) becomes a ``METHOD`` child of\n  its receiver's type when that type is declared in the same file, and a top-level\n  ``METHOD`` named ``Type.Method`` otherwise (Go spreads a type's methods over the\n  files of its package).\n\nA name is public when it is exported, i.e. starts with an upper-case letter. Doc\ncomments follow Go's rules: the run of ``//`` (or ``/* */``) comment lines directly\nabove a declaration, with no blank line in between; the package comment is the one\ndirectly above the ``package`` clause. ``//go:`` directives are not documentation.\nA field or spec with no doc comment above it uses its trailing line comment.",
@@ -2376,7 +2385,7 @@
       }
     },
     "src/code_to_docs/parsing/javascript.py": {
-      "key": "01797fb0ef130ccf71d3f3b04a285de8756c7b37dee5a00aea42b4c4539867ca",
+      "key": "849f3cde3e8ce69369bdcb33506e83657197127ef888ca5e8e093042f0af7642",
       "doc": {
         "summary": "JavaScript / TypeScript / TSX extraction with tree-sitter.",
         "overview": "The three grammars share node names for everything documented here, so one parser\nclass handles all of them. TypeScript-only nodes (interfaces, type aliases, enums,\noptional parameters) simply never appear in JavaScript trees.",
@@ -2403,7 +2412,7 @@
       }
     },
     "src/code_to_docs/parsing/python.py": {
-      "key": "381787774baaeaf4e50ef3f2ae1309b852786c4c53aed0e66b71f880b17b5b34",
+      "key": "35b4da842ced30e83523f122f8bc7ebb4a9b7e9792333bec46e1558d3283cec3",
       "doc": {
         "summary": "Python extraction with tree-sitter-python.",
         "overview": "tree-sitter is used rather than the stdlib :mod:`ast` so that every language goes\nthrough the same error-tolerant machinery: a file with a syntax error still yields\nthe symbols tree-sitter could recover, instead of failing outright.",
@@ -2429,8 +2438,53 @@
         ]
       }
     },
+    "src/code_to_docs/parsing/rust.py": {
+      "key": "66f21200dc2c8144265bc2e74eb4061a21a7384935689179c8334d4beff6745e",
+      "doc": {
+        "summary": "Rust extraction with tree-sitter-rust.",
+        "overview": "The mapping follows what rustdoc shows for a crate:\n\n- a ``struct`` (or ``union``) is a ``CLASS``; the named fields of a braced struct are\n  ``ATTRIBUTE`` children (a tuple or unit struct shows its fields in the signature);\n- an ``enum`` is an ``ENUM`` whose variants are ``ATTRIBUTE`` children;\n- a ``trait`` is an ``INTERFACE`` whose methods are ``METHOD`` children and whose\n  associated types and constants are ``ATTRIBUTE`` children;\n- ``type`` aliases are ``TYPE_ALIAS``; ``const`` and ``static`` items are ``CONSTANT``;\n- free ``fn`` items are ``FUNCTION``; ``macro_rules!`` macros are ``FUNCTION`` named\n  ``name!``;\n- the methods and associated constants of an inherent ``impl Type { ... }`` block\n  nest under ``Type`` when it is declared in the same module of the file, and are\n  top-level ``Type::method`` otherwise. Methods of a trait impl\n  (``impl Display for Type``) are documented on the trait, so they are skipped;\n- the items of an inline ``mod name { ... }`` are qualified as ``name::Item``; a\n  ``#[cfg(test)]`` module is skipped.\n\nVisibility: an item is public when it is declared plain ``pub`` (``pub(crate)`` and\n``pub(super)`` are not part of the crate's public API) and every module around it is\npublic too; trait items and enum variants share their parent's visibility. A\n``macro_rules!`` macro is public when it is ``#[macro_export]``.\n\nDocs are the outer doc comments (``///`` and ``/** */``) above an item, which may be\nseparated from it by attributes and ordinary comments; the module docstring is the\ninner doc comments (``//!`` and ``/*! */``) at the top of the file. Attributes other\nthan lint levels and ``#[doc]`` are kept as the symbol's decorators.",
+        "symbols": [
+          {
+            "qualified_name": "SEPARATOR",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "is_public",
+            "summary": "Plain ``pub``: restricted visibility (``pub(crate)``, ``pub(in path)``) is not part of a crate's public API.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RustParser",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "RustParser.__init__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
     "src/code_to_docs/pipeline.py": {
-      "key": "4d99d3a9b652ba38ab81ef6ccf5c249aaecadf7a25463e8e9ad38db9dd47448b",
+      "key": "bca3b6935b117a777829b120f6ad7b4b8fa9e194cbe640398550480c6eb65af3",
       "doc": {
         "summary": "The end-to-end run: discover → parse → generate (cached, concurrent) → render → write.",
         "overview": "",
@@ -2538,7 +2592,7 @@
       }
     },
     "src/code_to_docs/publish.py": {
-      "key": "e997413a52143c768d9fbbfff5ccefef59708126e3bd4270d10bbcbbbdfd3d08",
+      "key": "a35d944cff7d5aacebc24c7aa840a6518a3a76a79ccbd034e7594c68b8f33c4d",
       "doc": {
         "summary": "Publishing generated docs: commit and push, optionally opening a pull request.",
         "overview": "",
@@ -2745,7 +2799,7 @@
       }
     },
     "src/code_to_docs/render.py": {
-      "key": "2829dcb2e1ad1a76deff42ff059be497b0172623fc33bdb240c49ffff138d16e",
+      "key": "1dfeb73cc7d44e319db620ff6e683e04d843900124c02125100b460fa7039695",
       "doc": {
         "summary": "Markdown rendering.",
         "overview": "Rendering is a pure function of the parsed module and the model's prose, so a file\nwhose source did not change renders byte-for-byte the same and produces no diff.",
@@ -2844,7 +2898,7 @@
       }
     },
     "src/code_to_docs/report.py": {
-      "key": "224b28f21bd5526c2359cfd094662f435573fd9e5c0277a2d295a6f5b65de31a",
+      "key": "7939538bfc89e2754e904d54de3991994d2b11504c57529c1e07c8c88d571616",
       "doc": {
         "summary": "Human-readable summaries for the PR body, step summary and console.",
         "overview": "",

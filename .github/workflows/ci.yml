@@ -82,6 +82,30 @@ jobs:
           grep -q "type Cache\[K comparable, V any\] struct" \
             build/go-docs/tests/fixtures/go_project/cache/cache.go.md
           grep -q "^### \`Cache.Get\`" build/go-docs/tests/fixtures/go_project/cache/lru.go.md
+      - name: Run the action on the Rust sample crate
+        id: rust-docs
+        uses: ./
+        with:
+          offline: "true"
+          mode: none
+          paths: tests/fixtures/rust_project
+          exclude: "**/target/**" # the fixture lives under tests/, a default exclude
+          output-dir: build/rust-docs
+      - name: Check Rust outputs and files
+        env:
+          GENERATED: ${{ steps.rust-docs.outputs.generated-count }}
+        run: |
+          test "$GENERATED" = "2"
+          page=build/rust-docs/tests/fixtures/rust_project/src/lib.rs.md
+          grep -q "pub struct Cache<K, V> where K: Eq + Hash" "$page"
+          grep -q "^#### \`Cache::put\`" "$page"
+          ! grep -q "Cache::touch" "$page" # pub(crate)
+          grep -q "^### \`Cache::evict_lru\`" \
+            build/rust-docs/tests/fixtures/rust_project/src/lru.rs.md
+      - name: The Rust fixture is a real crate (unit and doc tests)
+        run: cargo test --manifest-path tests/fixtures/rust_project/Cargo.toml
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/rust-fixture-target
 
   docs:
     name: API docs are up to date (dogfood)
