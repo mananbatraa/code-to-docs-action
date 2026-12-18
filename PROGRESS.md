@@ -170,9 +170,34 @@ Done:
   `examples/sample-output-rust`, `scripts/update-samples.sh` (regenerates the Go
   and Rust samples), CI smoke steps (action on the crate + `cargo test`), README.
 
+**Improver run (Dec 18, 3:20 AM Phoenix): Java.** `parsing/java.py` (tree-sitter-java
+0.23):
+- class/record -> CLASS, interface/`@interface` -> INTERFACE, enum -> ENUM; fields
+  (one per declarator), interface constants, enum constants, record components and
+  annotation elements -> ATTRIBUTE children; methods/constructors -> METHOD
+  children; nested types nest as `Outer.Inner`. Enum constant bodies, local and
+  anonymous classes are not descended into.
+- Overloads: methods/constructors are qualified with erased parameter types
+  (`Cache.get(K, Function)`, `Map.Entry[]`, `Object...`), so qualified names stay
+  unique. Compact record constructor shows the canonical signature.
+- Visibility (Javadoc default): top-level `public`; members `public`/`protected`,
+  or not `private` in interfaces/annotation types; enclosing types must be API.
+- Docs: closest `/** */` (HTML + inline tags -> Markdown: `{@code}`, `{@link}`,
+  `{@literal}`, `{@value}`, `<pre>{@code}</pre>` fences, `<p>`, `<ul>/<li>`,
+  `<b>/<i>/<code>`, entities; unknown `<...>` kept so `List<String>` survives) or a
+  run of `///` Markdown comments (JEP 467). Record components take their doc from
+  the record's `@param`. `package-info.java` doc -> module docstring. Annotations
+  -> decorators (`@Override`, `@SuppressWarnings` dropped).
+- `docstrings.py`: Javadoc `@throws IOException text` (no braces) -> "IOException:
+  text"; offline fingerprint v3.
+- Renderer: "Enums" title for Java. Defaults: include `**/*.java`; exclude
+  `*Test.java`, `*Tests.java`, `*IT.java`, `.gradle/`.
+- `tests/fixtures/java_project` (javac -Werror + javadoc -Xdoclint:all clean on
+  JDK 25), `examples/sample-output-java`, CI smoke steps, README.
+
 ## Tests
 
-311 passed (pytest), 98% line coverage (golang.py 95%+, rust.py 98%). ruff + ruff format + mypy --strict clean;
+353 passed (pytest), 98% line coverage (java.py 98%). ruff + ruff format + mypy --strict clean;
 docs freshness check clean.
 LLM is always mocked: real Anthropic SDK over an `httpx2.MockTransport`.
 CI green on run 1's commits and the constants commit.
@@ -187,5 +212,5 @@ CI green on run 1's commits and the constants commit.
 5. (done in run 6) final polish. The build schedule is over; ideas if work
    resumes: tag a `v1` release for `uses: ...@v1`, a README screenshot of a real
    generated PR, attributes first set outside `__init__`, (done Dec 7) Go;
-   (done Dec 12) Rust; next: Java, or a package-level Go/Rust page that merges a type's methods
-   from every file of the package.
+   (done Dec 12) Rust; (done Dec 18) Java; next: a package-level Go/Rust/Java
+   page that merges a type's methods from every file of the package, or Kotlin.
