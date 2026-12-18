@@ -29,6 +29,7 @@ _SECTIONS: tuple[tuple[str, tuple[SymbolKind, ...]], ...] = (
 _SECTION_TITLES: dict[Language, dict[str, str]] = {
     Language.GO: {"Classes": "Structs"},
     Language.RUST: {"Classes": "Structs", "Interfaces": "Traits", "Types": "Types and enums"},
+    Language.JAVA: {"Types": "Enums"},
 }
 
 _RAISES_LABELS = {Language.PYTHON: "Raises", Language.GO: "Errors", Language.RUST: "Errors"}

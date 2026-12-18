@@ -101,6 +101,10 @@ def _ts_language(language: Language) -> TSLanguage:
         import tree_sitter_rust as grammar_rust  # noqa: PLC0415
 
         return TSLanguage(grammar_rust.language())
+    if language is Language.JAVA:
+        import tree_sitter_java as grammar_java  # noqa: PLC0415
+
+        return TSLanguage(grammar_java.language())
     import tree_sitter_typescript as grammar_ts  # noqa: PLC0415
 
     if language is Language.TSX:

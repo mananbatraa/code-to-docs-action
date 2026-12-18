@@ -33,6 +33,7 @@ DEFAULT_INCLUDE: tuple[str, ...] = (
     "**/*.cts",
     "**/*.go",
     "**/*.rs",
+    "**/*.java",
 )
 
 DEFAULT_EXCLUDE: tuple[str, ...] = (
@@ -59,6 +60,10 @@ DEFAULT_EXCLUDE: tuple[str, ...] = (
     "**/testdata/**",
     "**/target/**",
     "**/benches/**",
+    "**/*Test.java",
+    "**/*Tests.java",
+    "**/*IT.java",
+    "**/.gradle/**",
 )
 
 EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")

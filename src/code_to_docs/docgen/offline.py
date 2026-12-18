@@ -10,8 +10,9 @@ from code_to_docs.docgen.docstrings import parse_docstring
 from code_to_docs.docgen.schema import ModuleDoc, ParameterDoc, SymbolDoc
 from code_to_docs.models import ModuleInfo, Symbol
 
-_VERSION = 2
-"""v2: rustdoc sections (``# Errors``, ``# Examples`` ...) in docstrings."""
+_VERSION = 3
+"""v2: rustdoc sections (``# Errors``, ``# Examples`` ...) in docstrings; v3: Javadoc
+``@throws IOException ...`` without braces."""
 
 
 class DocstringDocGenerator:

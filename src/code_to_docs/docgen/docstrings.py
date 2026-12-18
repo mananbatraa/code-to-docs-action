@@ -1,4 +1,4 @@
-"""Best-effort parsing of Google-style, reST, JSDoc and rustdoc docstrings.
+"""Best-effort parsing of Google-style, reST, JSDoc/Javadoc and rustdoc docstrings.
 
 rustdoc uses Markdown headings for its conventional sections (``# Arguments``,
 ``# Returns``, ``# Errors``, ``# Panics``, ``# Examples``); a heading is only read as
@@ -50,6 +50,8 @@ _JSDOC_PARAM_RE = re.compile(
 )
 _JSDOC_RETURNS_RE = re.compile(r"^@returns?\s+(?:\{[^}]*\}\s*)?-?\s*(.*)$")
 _JSDOC_THROWS_RE = re.compile(r"^@(?:throws|exception)\s+(?:\{([^}]*)\}\s*)?-?\s*(.*)$")
+# Javadoc names the exception class without braces: `@throws IOException if ...`.
+_JAVADOC_EXCEPTION_RE = re.compile(r"^([\w$.]*(?:Exception|Error|Throwable))(?:\s+(.*))?$")
 
 
 @dataclass
@@ -146,7 +148,9 @@ def parse_docstring(text: str | None) -> ParsedDocstring:  # noqa: PLR0915 (one-
             continue
         if m := _JSDOC_THROWS_RE.match(line):
             kind, desc = m.group(1), m.group(2).strip()
-            result.raises.append(f"{kind}: {desc}" if kind else desc)
+            if kind is None and (java := _JAVADOC_EXCEPTION_RE.match(desc)):
+                kind, desc = java.group(1), (java.group(2) or "").strip()
+            result.raises.append((f"{kind}: {desc}" if desc else kind) if kind else desc)
             section, current_param = "raises", None
             continue
         if line.startswith("@example"):

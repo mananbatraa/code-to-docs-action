@@ -2,7 +2,7 @@
 
 # API reference
 
-26 modules documented.
+27 modules documented.
 
 | Module | Language | Summary |
 | --- | --- | --- |
@@ -15,7 +15,7 @@
 | [`src/code_to_docs/docgen/base.py`](src/code_to_docs/docgen/base.py.md) | Python | The generator interface the pipeline depends on. |
 | [`src/code_to_docs/docgen/chunking.py`](src/code_to_docs/docgen/chunking.py.md) | Python | Splitting large modules into several requests. |
 | [`src/code_to_docs/docgen/claude.py`](src/code_to_docs/docgen/claude.py.md) | Python | Doc generation with the Claude API, using structured outputs. |
-| [`src/code_to_docs/docgen/docstrings.py`](src/code_to_docs/docgen/docstrings.py.md) | Python | Best-effort parsing of Google-style, reST, JSDoc and rustdoc docstrings. |
+| [`src/code_to_docs/docgen/docstrings.py`](src/code_to_docs/docgen/docstrings.py.md) | Python | Best-effort parsing of Google-style, reST, JSDoc/Javadoc and rustdoc docstrings. |
 | [`src/code_to_docs/docgen/offline.py`](src/code_to_docs/docgen/offline.py.md) | Python | Generator that never calls a model: it restructures existing docstrings. |
 | [`src/code_to_docs/docgen/prompts.py`](src/code_to_docs/docgen/prompts.py.md) | Python | Prompt text. Bump ``PROMPT_VERSION`` whenever the wording changes in a way that should regenerate existing docs. |
 | [`src/code_to_docs/docgen/schema.py`](src/code_to_docs/docgen/schema.py.md) | Python | The structured output contract between the model and the renderer. |
@@ -25,6 +25,7 @@
 | [`src/code_to_docs/parsing/__init__.py`](src/code_to_docs/parsing/__init__.py.md) | Python | Parser registry: maps file extensions to language parsers. |
 | [`src/code_to_docs/parsing/base.py`](src/code_to_docs/parsing/base.py.md) | Python | Shared tree-sitter plumbing for the language parsers. |
 | [`src/code_to_docs/parsing/golang.py`](src/code_to_docs/parsing/golang.py.md) | Python | Go extraction with tree-sitter-go. |
+| [`src/code_to_docs/parsing/java.py`](src/code_to_docs/parsing/java.py.md) | Python | Java extraction with tree-sitter-java. |
 | [`src/code_to_docs/parsing/javascript.py`](src/code_to_docs/parsing/javascript.py.md) | Python | JavaScript / TypeScript / TSX extraction with tree-sitter. |
 | [`src/code_to_docs/parsing/python.py`](src/code_to_docs/parsing/python.py.md) | Python | Python extraction with tree-sitter-python. |
 | [`src/code_to_docs/parsing/rust.py`](src/code_to_docs/parsing/rust.py.md) | Python | Rust extraction with tree-sitter-rust. |

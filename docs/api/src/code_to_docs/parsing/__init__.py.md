@@ -24,7 +24,7 @@ EXTRACTOR_VERSION = 3
 
 Bump when parsers extract different symbols from the same source (v2: constants and class attributes; v3: instance attributes set in ``__init__``), so cached docs are regenerated with the new inventory.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L16-L16)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L17-L17)</sub>
 
 ### `EXTENSIONS`
 
@@ -32,7 +32,7 @@ Bump when parsers extract different symbols from the same source (v2: constants 
 EXTENSIONS: dict[str, Language] = { ".py": Language.PYTHON, ".pyi": Language.PYTHON, ".js": Language.JAVASCRIPT,…
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L21-L34)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L22-L36)</sub>
 
 ## Functions
 
@@ -50,7 +50,7 @@ def language_for(path: str) -> Language | None
 
 **Returns:** `Language | None`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L37-L38)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L39-L40)</sub>
 
 ### `parser_for`
 
@@ -68,7 +68,7 @@ def parser_for(language: Language) -> LanguageParser
 
 **Returns:** `LanguageParser`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L41-L49)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L43-L53)</sub>
 
 ### `parse_source`
 
@@ -87,4 +87,4 @@ Parse ``source`` as the language implied by ``path``'s extension.
 
 **Returns:** `ModuleInfo`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L52-L57)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/__init__.py#L56-L61)</sub>

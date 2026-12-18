@@ -1,7 +1,7 @@
 [project]
 name = "code-to-docs"
 version = "0.1.0"
-description = "GitHub Action that parses Python, JS/TS, Go and Rust with tree-sitter and writes Markdown API docs with Claude."
+description = "GitHub Action that parses Python, JS/TS, Go, Rust and Java with tree-sitter and writes Markdown API docs with Claude."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Manan Batra" }]
@@ -16,6 +16,7 @@ dependencies = [
     "tree-sitter-typescript>=0.23,<0.24",
     "tree-sitter-go>=0.25,<0.26",
     "tree-sitter-rust>=0.24,<0.25",
+    "tree-sitter-java>=0.23,<0.24",
 ]
 
 [project.scripts]
@@ -66,5 +67,6 @@ module = [
     "tree_sitter_typescript",
     "tree_sitter_go",
     "tree_sitter_rust",
+    "tree_sitter_java",
 ]
 ignore_missing_imports = true

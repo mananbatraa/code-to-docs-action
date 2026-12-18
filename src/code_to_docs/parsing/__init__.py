@@ -9,6 +9,7 @@ from code_to_docs.errors import ParseError
 from code_to_docs.models import Language, ModuleInfo
 from code_to_docs.parsing.base import LanguageParser
 from code_to_docs.parsing.golang import GoParser
+from code_to_docs.parsing.java import JavaParser
 from code_to_docs.parsing.javascript import JavaScriptParser
 from code_to_docs.parsing.python import PythonParser
 from code_to_docs.parsing.rust import RustParser
@@ -31,6 +32,7 @@ EXTENSIONS: dict[str, Language] = {
     ".tsx": Language.TSX,
     ".go": Language.GO,
     ".rs": Language.RUST,
+    ".java": Language.JAVA,
 }
 
 
@@ -46,6 +48,8 @@ def parser_for(language: Language) -> LanguageParser:
         return GoParser()
     if language is Language.RUST:
         return RustParser()
+    if language is Language.JAVA:
+        return JavaParser()
     return JavaScriptParser(language)
 
 
