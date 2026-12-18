@@ -106,6 +106,36 @@ jobs:
         run: cargo test --manifest-path tests/fixtures/rust_project/Cargo.toml
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}/rust-fixture-target
+      - name: Run the action on the Java sample package
+        id: java-docs
+        uses: ./
+        with:
+          offline: "true"
+          mode: none
+          paths: tests/fixtures/java_project
+          exclude: "**/*Test.java"
+          output-dir: build/java-docs
+      - name: Check Java outputs and files
+        env:
+          GENERATED: ${{ steps.java-docs.outputs.generated-count }}
+        run: |
+          test "$GENERATED" = "5"
+          dir=build/java-docs/tests/fixtures/java_project/src/main/java/dev/codetodocs/cache
+          grep -q "public final class BoundedCache<K, V>" "$dir/BoundedCache.java.md"
+          grep -q "^#### \`BoundedCache.get(K, Function)\`" "$dir/BoundedCache.java.md"
+          ! grep -q "BoundedCache.remove" "$dir/BoundedCache.java.md" # private
+          grep -q "lookups that found a live entry" "$dir/CacheStats.java.md"
+      # JDK 25: Markdown doc comments (`///`, JEP 467) need javadoc 23 or newer.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: The Java fixture compiles and its Javadoc is valid
+        working-directory: tests/fixtures/java_project
+        run: |
+          javac -Xlint:all -Werror -d "$RUNNER_TEMP/java-fixture" $(find src -name '*.java')
+          javadoc -Xdoclint:all -Werror -quiet -d "$RUNNER_TEMP/java-fixture-docs" \
+            -sourcepath src/main/java -subpackages dev.codetodocs
 
   docs:
     name: API docs are up to date (dogfood)

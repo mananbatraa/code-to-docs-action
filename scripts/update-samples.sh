@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Regenerate the offline sample output for the Go and Rust fixtures
-# (examples/sample-output-go, examples/sample-output-rust). Each fixture is copied
+# Regenerate the offline sample output for the Go, Rust and Java fixtures
+# (examples/sample-output-go, examples/sample-output-rust, examples/sample-output-java). Each fixture is copied
 # to a scratch workspace so its module paths are relative to the package root.
 #
 #   scripts/update-samples.sh
@@ -27,3 +27,4 @@ generate() { # <fixture dir> <paths> <exclude> <example dir>
 
 generate tests/fixtures/go_project cache "**/*_test.go" examples/sample-output-go
 generate tests/fixtures/rust_project src "**/target/**" examples/sample-output-rust
+generate tests/fixtures/java_project src/main/java "**/*Test.java" examples/sample-output-java

@@ -2,7 +2,7 @@
   "version": 1,
   "modules": {
     "src/lib.rs": {
-      "key": "9a839136f420d082d7b3caaed4307c69805afbf42a1aae784ced0a126b89d9c0",
+      "key": "639bf6ab01c79f9cc78b6c2c5938c68ff7ef074e55925bb9d132134034dd192f",
       "doc": {
         "summary": "A small bounded key-value cache.",
         "overview": "Entries expire after a time-to-live, and the least recently used entry is\nevicted when the cache is full.",
@@ -184,7 +184,7 @@
       }
     },
     "src/lru.rs": {
-      "key": "83e8f5a28b26b77274deaf8deb5c7aca3dfe31a4fddfef16e2d6d5b8d9224f71",
+      "key": "e065a615e702e904aba563418f2f39f1d422fb00364703ed9b3ee6d23489457a",
       "doc": {
         "summary": "Least-recently-used eviction for [`crate::Cache`].",
         "overview": "",

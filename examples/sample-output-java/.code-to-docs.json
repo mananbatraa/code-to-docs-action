@@ -1,0 +1,402 @@
+{
+  "version": 1,
+  "modules": {
+    "src/main/java/dev/codetodocs/cache/BoundedCache.java": {
+      "key": "6ff53d7c0327ce11fe09acf6daf6f0360dedc129017ad8c898a99d8a5b6e7c5f",
+      "doc": {
+        "summary": "",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "BoundedCache",
+            "summary": "A thread-safe cache that holds at most `capacity` entries.",
+            "description": "When it is full, the `EvictionPolicy` picks the entry to drop and every\nregistered `CacheListener` hears about it. Entries may also expire after a\ntime-to-live.\n\n```java\nBoundedCache<String, Integer> cache = new BoundedCache<>(2, EvictionPolicy.LRU);\ncache.put(\"a\", 1);\ncache.get(\"a\"); // Optional[1]\n```",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "BoundedCache.DEFAULT_CAPACITY",
+            "summary": "The capacity used by `BoundedCache()`.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "BoundedCache.stats",
+            "summary": "Read-only view of how often lookups hit.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "BoundedCache.BoundedCache()",
+            "summary": "Creates a cache with `DEFAULT_CAPACITY` entries and LRU eviction.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "BoundedCache.BoundedCache(int, EvictionPolicy)",
+            "summary": "Creates a cache.",
+            "description": "",
+            "parameters": [
+              {
+                "name": "capacity",
+                "description": "the most entries the cache holds"
+              },
+              {
+                "name": "policy",
+                "description": "which entry to evict when it is full"
+              }
+            ],
+            "returns": "",
+            "raises": [
+              "IllegalArgumentException: if `capacity` is not positive"
+            ],
+            "example": ""
+          },
+          {
+            "qualified_name": "BoundedCache.get(K)",
+            "summary": "Looks up a key.",
+            "description": "",
+            "parameters": [
+              {
+                "name": "key",
+                "description": "the key to look up"
+              }
+            ],
+            "returns": "the value, or empty when the key is absent or expired",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "BoundedCache.get(K, Function)",
+            "summary": "Looks up a key, computing and storing its value when it is missing.",
+            "description": "",
+            "parameters": [
+              {
+                "name": "key",
+                "description": "the key to look up"
+              },
+              {
+                "name": "loader",
+                "description": "computes the value of a missing key"
+              }
+            ],
+            "returns": "the cached or computed value",
+            "raises": [
+              "NullPointerException: if `loader` returns `null`"
+            ],
+            "example": ""
+          },
+          {
+            "qualified_name": "BoundedCache.put(K, V)",
+            "summary": "Stores a value that never expires.",
+            "description": "",
+            "parameters": [
+              {
+                "name": "key",
+                "description": "the key"
+              },
+              {
+                "name": "value",
+                "description": "the value"
+              }
+            ],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "BoundedCache.put(K, V, Duration)",
+            "summary": "Stores a value that expires after `ttl`.",
+            "description": "",
+            "parameters": [
+              {
+                "name": "key",
+                "description": "the key"
+              },
+              {
+                "name": "value",
+                "description": "the value"
+              },
+              {
+                "name": "ttl",
+                "description": "how long the entry lives; `null` for forever"
+              }
+            ],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "BoundedCache.addListener(CacheListener)",
+            "summary": "Registers a listener for evictions.",
+            "description": "",
+            "parameters": [
+              {
+                "name": "listener",
+                "description": "called once per evicted entry, under the cache's lock"
+              }
+            ],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "BoundedCache.size()",
+            "summary": "Returns the number of live entries.",
+            "description": "",
+            "parameters": [],
+            "returns": "the entry count, expired entries included until they are read",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "BoundedCache.stats()",
+            "summary": "Snapshot of the hit and miss counters.",
+            "description": "",
+            "parameters": [],
+            "returns": "the counters at the time of the call",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/main/java/dev/codetodocs/cache/CacheListener.java": {
+      "key": "db35b11298f75c3724fbdb194611a56baf8724226775a17b73649a9f45ba3461",
+      "doc": {
+        "summary": "",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "CacheListener",
+            "summary": "Hears about entries leaving a `BoundedCache`.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheListener.onEvict(K, V, EvictionPolicy.Cause)",
+            "summary": "Called when an entry is evicted.",
+            "description": "Runs under the cache's lock, so it must not call back into the cache.",
+            "parameters": [
+              {
+                "name": "key",
+                "description": "the evicted key"
+              },
+              {
+                "name": "value",
+                "description": "the evicted value"
+              },
+              {
+                "name": "cause",
+                "description": "why the entry left"
+              }
+            ],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheListener.noop()",
+            "summary": "A listener that ignores every eviction.",
+            "description": "",
+            "parameters": [],
+            "returns": "a listener that does nothing",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/main/java/dev/codetodocs/cache/CacheStats.java": {
+      "key": "0999463a1ee02fb416f12f8008290976424c8f43cbad0394c6f7b436385a8678",
+      "doc": {
+        "summary": "",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "CacheStats",
+            "summary": "Point-in-time counters of a `BoundedCache`.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheStats.hits",
+            "summary": "lookups that found a live entry",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheStats.misses",
+            "summary": "lookups that found nothing",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheStats.size",
+            "summary": "entries held when the snapshot was taken",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheStats.CacheStats(long, long, int)",
+            "summary": "Validates the counters.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [
+              "IllegalArgumentException: if a counter is negative"
+            ],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheStats.hitRate()",
+            "summary": "The share of lookups that hit.",
+            "description": "",
+            "parameters": [],
+            "returns": "a ratio in `[0, 1]`; `0` before the first lookup",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheStats.Builder",
+            "summary": "Mutable counters behind `BoundedCache.stats()`.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheStats.Builder.Builder()",
+            "summary": "Creates zeroed counters.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheStats.Builder.build(int)",
+            "summary": "Freezes the counters.",
+            "description": "",
+            "parameters": [
+              {
+                "name": "size",
+                "description": "the cache's current size"
+              }
+            ],
+            "returns": "an immutable snapshot",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/main/java/dev/codetodocs/cache/EvictionPolicy.java": {
+      "key": "ada4d47cbb346e894ae32180697aef9bcd18fdfbd732bf8d6ff46f19df7deefa",
+      "doc": {
+        "summary": "",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "EvictionPolicy",
+            "summary": "Which entry a full `BoundedCache` drops.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "EvictionPolicy.LRU",
+            "summary": "Least recently used: reads move an entry to the back of the line.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "EvictionPolicy.FIFO",
+            "summary": "First in, first out: reads do not change the order.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "EvictionPolicy.description()",
+            "summary": "A human-readable name.",
+            "description": "",
+            "parameters": [],
+            "returns": "the policy spelled out, e.g. `\"least recently used\"`",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "EvictionPolicy.Cause",
+            "summary": "Why an entry left the cache.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "EvictionPolicy.Cause.SIZE",
+            "summary": "The cache was full.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "EvictionPolicy.Cause.EXPIRED",
+            "summary": "Its time-to-live ran out.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/main/java/dev/codetodocs/cache/package-info.java": {
+      "key": "348d0439f77ee47175a14f93b944c95ff59df6292476837c2cc77cd4ba513e5b",
+      "doc": {
+        "summary": "A small bounded in-memory cache with pluggable eviction.",
+        "overview": "Start with `BoundedCache`; listen to evictions with\n`CacheListener`.",
+        "symbols": []
+      }
+    }
+  }
+}
