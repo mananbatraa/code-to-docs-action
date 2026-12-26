@@ -1701,7 +1701,7 @@
       }
     },
     "src/code_to_docs/models.py": {
-      "key": "db6a3a5c5566e9940a295b6018eee5de71b27bc40d8522b10f37ffe26230466f",
+      "key": "6619e8db15c03fe70976f4daf7b80d990f47feb7b2d416e5de14b8bea07d4b4e",
       "doc": {
         "summary": "Language-neutral description of the code a parser extracted.",
         "overview": "Parsers produce these; the doc generator and the renderer consume them. They are\nthe ground truth for names and signatures: the model only adds prose.",
@@ -2058,6 +2058,15 @@
             "example": ""
           },
           {
+            "qualified_name": "Symbol.is_type",
+            "summary": "Whether this declares a type: something methods can belong to.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
             "qualified_name": "Symbol.walk",
             "summary": "Yield this symbol and all nested symbols, depth first.",
             "description": "",
@@ -2139,6 +2148,15 @@
             "example": ""
           },
           {
+            "qualified_name": "ModuleInfo.package",
+            "summary": "The name in the file's ``package`` clause (Go, Java).",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
             "qualified_name": "ModuleInfo.walk",
             "summary": "",
             "description": "",
@@ -2160,6 +2178,231 @@
             "qualified_name": "ModuleInfo.is_empty",
             "summary": "",
             "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/code_to_docs/packages.py": {
+      "key": "41fd1d968329e7176a8f1d7a0cf300cab8d78dcc4a3563a3b15b492eb71121a1",
+      "doc": {
+        "summary": "Groups documented files into packages, for languages where a package is a directory.",
+        "overview": "In Go and Java the unit a reader imports is the package, not the file, and Go spreads\na type's methods over the package's files. A :class:`Package` puts them back together:\nit knows which file declares each type and which methods, from any file, belong to it.\nIt holds parser facts only; :func:`code_to_docs.render.render_package` adds the prose.",
+        "symbols": [
+          {
+            "qualified_name": "PACKAGE_LANGUAGES",
+            "summary": "Languages whose packages are directories. Python packages, JS modules and Rust crates are addressed by file, so their file pages are already the right unit.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "MIN_FILES",
+            "summary": "A package of one file would only repeat that file's page.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PACKAGE_FILENAME",
+            "summary": "GitHub shows this file when the docs directory of the package is opened.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ROOT_PACKAGE_FILENAME",
+            "summary": "Used for a package in the repository root, where ``README.md`` is the index.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Member",
+            "summary": "A symbol together with the file that declares it.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Member.symbol",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Member.path",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PackageType",
+            "summary": "A type of the package with its methods from every file, sorted by name.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PackageType.declaration",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "PackageType.methods",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Package",
+            "summary": "The documented files of one directory that belong to one package.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Package.directory",
+            "summary": "Repository-relative POSIX directory, ``.`` for the repository root.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Package.language",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Package.modules",
+            "summary": "Two or more, sorted by path.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Package.name",
+            "summary": "The name in the files' ``package`` clause, or the directory's name.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Package.doc_path",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Package.types",
+            "summary": "Every type, nested ones included, sorted by name. When build-constrained files (``file_linux.go``, ``file_windows.go``) each declare a type, the first file's declaration stands for all of them and the methods are merged.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Package.declarations",
+            "summary": "The types by qualified name, each with the first file declaring it.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Package.functions",
+            "summary": "Functions, plus methods whose type is not documented, sorted by name.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Package.constants",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Package.owner_of",
+            "summary": "The type a top-level method belongs to, if this package documents it.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "package_doc_path",
+            "summary": "Docs path of a package page, relative to the output directory.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "package_directory",
+            "summary": "The directory whose package ``source_path`` belongs to.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "group_packages",
+            "summary": "The packages with at least :data:`MIN_FILES` files, sorted by directory.",
+            "description": "A directory has one page. If its files disagree on the package (a build-ignored\n``package main`` generator next to a Go library), the package with the most files\nis the directory's, and the others keep only their file pages.",
             "parameters": [],
             "returns": "",
             "raises": [],
@@ -2223,7 +2466,7 @@
       }
     },
     "src/code_to_docs/parsing/base.py": {
-      "key": "d44be78c365c6533c23d551e7093a2b5c232d39265f09578838b82629dcf83f5",
+      "key": "280d35eec9d256c04dd439383629ca2789fd60335f13c968e4909163fa32e28b",
       "doc": {
         "summary": "Shared tree-sitter plumbing for the language parsers.",
         "overview": "",
@@ -2319,6 +2562,15 @@
             "example": ""
           },
           {
+            "qualified_name": "package_name",
+            "summary": "The name in a file's package clause: the first child of the ``clause`` node whose type is in ``names`` (annotations and comments may come before it).",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
             "qualified_name": "collapse_whitespace",
             "summary": "Join a multi-line signature onto one line without changing its tokens.",
             "description": "",
@@ -2358,7 +2610,7 @@
       }
     },
     "src/code_to_docs/parsing/golang.py": {
-      "key": "6bb1218f70a4bb6ed629d630d93efcebde1ac6348e8e33f1109a491323a720d7",
+      "key": "d7c08cf95f93cef34419404c24d8c9070ec46ef1f26e8c472a94f1df972646c2",
       "doc": {
         "summary": "Go extraction with tree-sitter-go.",
         "overview": "Go has no classes and no export keyword, so the mapping is:\n\n- a struct type is a ``CLASS`` whose fields are ``ATTRIBUTE`` children (an embedded\n  field is named after its type, as Go does);\n- an interface type is an ``INTERFACE`` whose method set is ``METHOD`` children;\n- any other named type (``type Level int``, ``type ID = string``, func types) is a\n  ``TYPE_ALIAS``;\n- package-level ``const`` and ``var`` names are ``CONSTANT``;\n- a method declaration (``func (c *Cache) Get(...)``) becomes a ``METHOD`` child of\n  its receiver's type when that type is declared in the same file, and a top-level\n  ``METHOD`` named ``Type.Method`` otherwise (Go spreads a type's methods over the\n  files of its package).\n\nA name is public when it is exported, i.e. starts with an upper-case letter. Doc\ncomments follow Go's rules: the run of ``//`` (or ``/* */``) comment lines directly\nabove a declaration, with no blank line in between; the package comment is the one\ndirectly above the ``package`` clause. ``//go:`` directives are not documentation.\nA field or spec with no doc comment above it uses its trailing line comment.",
@@ -2394,7 +2646,7 @@
       }
     },
     "src/code_to_docs/parsing/java.py": {
-      "key": "f61f177ebc4aee97eccd0f9ab20a7fd0f4ffd31c9a702bc2df4de30e5f3cc857",
+      "key": "959d517822da1d48e90fd691486bf46c47acb34f7b38cde580e2d9effcf0eba7",
       "doc": {
         "summary": "Java extraction with tree-sitter-java.",
         "overview": "The mapping follows what Javadoc shows for a package:\n\n- a ``class`` or ``record`` is a ``CLASS``; an ``interface`` or ``@interface``\n  (annotation type) is an ``INTERFACE``; an ``enum`` is an ``ENUM``;\n- fields, interface constants, enum constants, record components and annotation\n  elements are ``ATTRIBUTE`` children of their type (``int a, b;`` is two fields);\n- methods and constructors are ``METHOD`` children; nested types are children too,\n  qualified ``Outer.Inner``.\n\nJava overloads methods, so a method or constructor is qualified with the erased\ntypes of its parameters, as Javadoc anchors are: ``Cache.get(Object)``,\n``Cache.Cache(int, Duration)``, ``Cache.putAll(Map, String...)``. A field is\n``Cache.size``, an enum constant ``Mode.FAST``.\n\nVisibility is Javadoc's default: a top-level type is part of the API when it is\n``public``; a member when it is ``public`` or ``protected`` (protected members are\nreachable by subclasses), or, in an interface or annotation type, when it is not\n``private``; enum constants and record components share their type's visibility.\nEvery enclosing type must be part of the API too.\n\nDocs are the doc comment closest above a declaration: a classic ``/** ... */``\nJavadoc comment, whose HTML and inline tags (``{@code}``, ``{@link}``, ``<p>``,\n``<pre>``) are turned into Markdown, or a run of Markdown ``///`` comments (Java 23,\nJEP 467), kept as written. A record component's doc is its ``@param`` line in the\nrecord's Javadoc. The module docstring is the package doc of ``package-info.java``\n(the doc comment above ``package``). Annotations become the symbol's decorators,\nexcept ``@Override`` and ``@SuppressWarnings``, which Javadoc does not show.",
@@ -2538,7 +2790,7 @@
       }
     },
     "src/code_to_docs/pipeline.py": {
-      "key": "2a86f411066f885723f32a9f07e6b2cf75fc1589e77ba67ed3e80c55683b7ea2",
+      "key": "7be07c1dce8052ec96063921f46a7a60e97c5e199e99600dbe9448e0154fe5bb",
       "doc": {
         "summary": "The end-to-end run: discover → parse → generate (cached, concurrent) → render → write.",
         "overview": "",
@@ -2853,7 +3105,7 @@
       }
     },
     "src/code_to_docs/render.py": {
-      "key": "d696c6fe0909a195fc447f1650e79f319beffbd04d6f526de8acaa61a59b7e9b",
+      "key": "04b2fc82aae968c0e2a874d102361d87c9a31f3af9aada745e2ebfc7c8319f25",
       "doc": {
         "summary": "Markdown rendering.",
         "overview": "Rendering is a pure function of the parsed module and the model's prose, so a file\nwhose source did not change renders byte-for-byte the same and produces no diff.",
@@ -2932,7 +3184,16 @@
           },
           {
             "qualified_name": "render_module",
-            "summary": "",
+            "summary": "One source file's page. With ``package``, the page links to the package's page, and a method whose type is declared in another file links to that type.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "render_package",
+            "summary": "A package's page: its doc comment, its files, and an index of its API in which a type has the methods declared in every file. Full entries stay on the file pages, which each name links to, so no prose is generated or stored twice.",
             "description": "",
             "parameters": [],
             "returns": "",

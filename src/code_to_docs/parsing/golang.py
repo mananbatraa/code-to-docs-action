@@ -34,6 +34,7 @@ from code_to_docs.parsing.base import (
     clean_docstring,
     collapse_whitespace,
     line_range,
+    package_name,
     truncate_value,
 )
 
@@ -70,6 +71,9 @@ class GoParser(LanguageParser):
             elif kind in ("const_declaration", "var_declaration"):
                 symbols.extend(_values(node, ctx))
         return _attach_methods(symbols, methods), package_doc
+
+    def _package(self, root: Node, ctx: SourceContext) -> str | None:
+        return package_name(root, ctx, "package_clause", ("package_identifier",))
 
 
 # -- declarations -------------------------------------------------------------

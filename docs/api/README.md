@@ -2,7 +2,7 @@
 
 # API reference
 
-27 modules documented.
+28 modules documented.
 
 | Module | Language | Summary |
 | --- | --- | --- |
@@ -22,6 +22,7 @@
 | [`src/code_to_docs/errors.py`](src/code_to_docs/errors.py.md) | Python | Exception hierarchy. Every error raised on purpose by this package derives from :class:`CodeToDocsError`, so the CLI can turn it into a clean message and exit code. |
 | [`src/code_to_docs/gha.py`](src/code_to_docs/gha.py.md) | Python | GitHub Actions runner integration: workflow commands, outputs, step summary. |
 | [`src/code_to_docs/models.py`](src/code_to_docs/models.py.md) | Python | Language-neutral description of the code a parser extracted. |
+| [`src/code_to_docs/packages.py`](src/code_to_docs/packages.py.md) | Python | Groups documented files into packages, for languages where a package is a directory. |
 | [`src/code_to_docs/parsing/__init__.py`](src/code_to_docs/parsing/__init__.py.md) | Python | Parser registry: maps file extensions to language parsers. |
 | [`src/code_to_docs/parsing/base.py`](src/code_to_docs/parsing/base.py.md) | Python | Shared tree-sitter plumbing for the language parsers. |
 | [`src/code_to_docs/parsing/golang.py`](src/code_to_docs/parsing/golang.py.md) | Python | Go extraction with tree-sitter-go. |

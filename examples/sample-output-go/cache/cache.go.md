@@ -2,7 +2,7 @@
 
 # `cache/cache.go`
 
-<sub>Go</sub>
+<sub>Go · package [`cache`](README.md)</sub>
 
 Package cache is a small generic LRU cache with per-entry expiry.
 

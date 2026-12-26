@@ -45,6 +45,7 @@ from code_to_docs.parsing.base import (
     SourceContext,
     collapse_whitespace,
     line_range,
+    package_name,
     truncate_value,
 )
 
@@ -92,6 +93,10 @@ class JavaParser(LanguageParser):
             _type(node, ctx, outer=None) for node in root.named_children if node.type in _TYPES
         ]
         return symbols, _package_doc(root, ctx)
+
+    def _package(self, root: Node, ctx: SourceContext) -> str | None:
+        names = ("scoped_identifier", "identifier")
+        return package_name(root, ctx, "package_declaration", names)
 
 
 # -- declarations ----------------------------------------------------------------

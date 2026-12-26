@@ -4,6 +4,14 @@
 
 2 modules documented.
 
+## Packages
+
+| Package | Directory | Language | Files | Summary |
+| --- | --- | --- | ---: | --- |
+| [`cache`](cache/README.md) | `cache` | Go | 2 | Package cache is a small generic LRU cache with per-entry expiry. |
+
+## Modules
+
 | Module | Language | Summary |
 | --- | --- | --- |
 | [`cache/cache.go`](cache/cache.go.md) | Go | Package cache is a small generic LRU cache with per-entry expiry. |

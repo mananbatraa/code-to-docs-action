@@ -2,7 +2,7 @@
 
 # `src/main/java/dev/codetodocs/cache/EvictionPolicy.java`
 
-<sub>Java</sub>
+<sub>Java · package [`dev.codetodocs.cache`](README.md)</sub>
 
 ## Contents
 

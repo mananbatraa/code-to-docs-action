@@ -93,6 +93,11 @@ class Symbol:
     is_public: bool = True
     children: tuple[Symbol, ...] = ()
 
+    @property
+    def is_type(self) -> bool:
+        """Whether this declares a type: something methods can belong to."""
+        return not (self.kind.is_callable or self.kind.is_value)
+
     def walk(self) -> Iterator[Symbol]:
         """Yield this symbol and all nested symbols, depth first."""
         yield self
@@ -112,6 +117,8 @@ class ModuleInfo:
     docstring: str | None = None
     has_syntax_errors: bool = False
     line_count: int = field(default=0)
+    package: str | None = None
+    """The name in the file's ``package`` clause (Go, Java)."""
 
     def walk(self) -> Iterator[Symbol]:
         for symbol in self.symbols:
@@ -123,15 +130,7 @@ class ModuleInfo:
         def keep(symbols: tuple[Symbol, ...]) -> tuple[Symbol, ...]:
             return tuple(_replace_children(s, keep(s.children)) for s in symbols if s.is_public)
 
-        return ModuleInfo(
-            path=self.path,
-            language=self.language,
-            source=self.source,
-            symbols=keep(self.symbols),
-            docstring=self.docstring,
-            has_syntax_errors=self.has_syntax_errors,
-            line_count=self.line_count,
-        )
+        return replace(self, symbols=keep(self.symbols))
 
     @property
     def is_empty(self) -> bool:

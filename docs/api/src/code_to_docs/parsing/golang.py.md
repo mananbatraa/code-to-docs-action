@@ -39,7 +39,7 @@ A field or spec with no doc comment above it uses its trailing line comment.
 class GoParser(LanguageParser)
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/golang.py#L50-L72)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/golang.py#L51-L76)</sub>
 
 #### `GoParser.__init__`
 
@@ -47,7 +47,7 @@ class GoParser(LanguageParser)
 def __init__(self) -> None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/golang.py#L51-L52)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/golang.py#L52-L53)</sub>
 
 ## Functions
 
@@ -67,4 +67,4 @@ Go's export rule: the identifier starts with an upper-case letter.
 
 **Returns:** `bool`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/golang.py#L45-L47)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/golang.py#L46-L48)</sub>

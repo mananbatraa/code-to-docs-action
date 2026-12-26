@@ -4,6 +4,14 @@
 
 5 modules documented.
 
+## Packages
+
+| Package | Directory | Language | Files | Summary |
+| --- | --- | --- | ---: | --- |
+| [`dev.codetodocs.cache`](src/main/java/dev/codetodocs/cache/README.md) | `src/main/java/dev/codetodocs/cache` | Java | 5 | A small bounded in-memory cache with pluggable eviction. |
+
+## Modules
+
 | Module | Language | Summary |
 | --- | --- | --- |
 | [`src/main/java/dev/codetodocs/cache/BoundedCache.java`](src/main/java/dev/codetodocs/cache/BoundedCache.java.md) | Java |   |

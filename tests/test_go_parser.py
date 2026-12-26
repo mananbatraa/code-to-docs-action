@@ -450,7 +450,7 @@ def test_offline_generate_documents_a_go_package(tmp_path: Path) -> None:
     }
     assert main(["generate"], env) == EXIT_OK
     page = (root / "docs/api/cache/cache.go.md").read_text()
-    assert "<sub>Go</sub>" in page
+    assert "<sub>Go · package [`cache`](README.md)</sub>" in page
     assert "Package cache is a small generic LRU cache with per-entry expiry." in page
     assert "### `Cache`" in page and "#### `Cache.TTL`" in page
     assert "Cache.mu" not in page  # unexported

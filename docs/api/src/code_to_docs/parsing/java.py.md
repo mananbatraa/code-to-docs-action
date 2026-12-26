@@ -49,7 +49,7 @@ except ``@Override`` and ``@SuppressWarnings``, which Javadoc does not show.
 class JavaParser(LanguageParser)
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/java.py#L86-L94)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/java.py#L87-L99)</sub>
 
 #### `JavaParser.__init__`
 
@@ -57,7 +57,7 @@ class JavaParser(LanguageParser)
 def __init__(self) -> None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/java.py#L87-L88)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/java.py#L88-L89)</sub>
 
 ## Functions
 
@@ -77,7 +77,7 @@ The erased type Javadoc shows in a member's name: ``Map<K, List<V>>[]`` -> ``Map
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/java.py#L319-L329)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/java.py#L324-L334)</sub>
 
 ### `javadoc_to_markdown`
 
@@ -95,4 +95,4 @@ Turn a ``/** ... */`` comment into the Markdown its Javadoc page shows: ``{@code
 
 **Returns:** `str | None`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/java.py#L480-L524)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/java.py#L485-L529)</sub>

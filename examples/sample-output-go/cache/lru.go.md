@@ -2,7 +2,7 @@
 
 # `cache/lru.go`
 
-<sub>Go</sub>
+<sub>Go · package [`cache`](README.md)</sub>
 
 ## Contents
 
@@ -17,6 +17,8 @@
 ```go
 func (c *Cache[K, V]) Get(key K) (V, bool)
 ```
+
+Method of [`Cache`](cache.go.md#cache).
 
 Get returns the value for key and whether it was present.
 
@@ -36,6 +38,8 @@ A hit moves the entry to the front of the LRU list.
 func (c *Cache[K, V]) Set(key K, value V)
 ```
 
+Method of [`Cache`](cache.go.md#cache).
+
 Set adds or replaces the value for key.
 
 **Parameters:**
@@ -50,6 +54,8 @@ Set adds or replaces the value for key.
 ```go
 func (r Reason) String() string
 ```
+
+Method of [`Reason`](cache.go.md#reason).
 
 String names the reason.
 

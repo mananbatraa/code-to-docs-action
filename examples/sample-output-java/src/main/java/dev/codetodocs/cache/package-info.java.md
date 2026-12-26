@@ -2,7 +2,7 @@
 
 # `src/main/java/dev/codetodocs/cache/package-info.java`
 
-<sub>Java</sub>
+<sub>Java · package [`dev.codetodocs.cache`](README.md)</sub>
 
 A small bounded in-memory cache with pluggable eviction.
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import inspect
 from abc import ABC, abstractmethod
+from collections.abc import Container
 from functools import cache
 
 from tree_sitter import Language as TSLanguage
@@ -35,11 +36,16 @@ class LanguageParser(ABC):
             docstring=docstring,
             has_syntax_errors=root.has_error,
             line_count=source.count("\n") + (0 if source.endswith("\n") or not source else 1),
+            package=self._package(root, ctx),
         )
 
     @abstractmethod
     def _extract(self, root: Node, ctx: SourceContext) -> tuple[list[Symbol], str | None]:
         """Return the top-level symbols and the module docstring."""
+
+    def _package(self, root: Node, ctx: SourceContext) -> str | None:
+        """The package the file declares itself part of, for languages that have one."""
+        return None
 
 
 class SourceContext:
@@ -60,6 +66,15 @@ class SourceContext:
 def line_range(node: Node) -> tuple[int, int]:
     """1-based inclusive line range of a node."""
     return node.start_point[0] + 1, node.end_point[0] + 1
+
+
+def package_name(root: Node, ctx: SourceContext, clause: str, names: Container[str]) -> str | None:
+    """The name in a file's package clause: the first child of the ``clause`` node whose
+    type is in ``names`` (annotations and comments may come before it)."""
+    for node in root.named_children:
+        if node.type == clause:
+            return next((ctx.text(c) for c in node.named_children if c.type in names), None)
+    return None
 
 
 def collapse_whitespace(text: str) -> str:
