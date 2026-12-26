@@ -14,6 +14,9 @@ does, and opens a pull request with the result.
   writes a signature, so it cannot document an API that does not exist.
 - **Only changed files cost tokens.** A content-hash manifest stores the model's
   output; unchanged files are re-rendered from it for free, and produce no diff.
+- **Package pages for Go and Java.** Go spreads a type's methods over several files;
+  each package gets one page that puts the whole API back together
+  ([example](examples/sample-output-go/cache/README.md)), at no extra token cost.
 - **Structured output.** Claude answers in a JSON schema (summary, description,
   parameters, returns, raises, example per symbol), validated with pydantic.
 - **One reviewable PR.** Each run force-updates a single `code-to-docs/update`
@@ -131,7 +134,9 @@ Compute the total price of the items.
 
 Each page has a summary, an overview, a table of contents with GitHub-compatible
 anchors, sections for classes, interfaces, types and functions, and `[source]`
-links to the exact lines (when the repository is known).
+links to the exact lines (when the repository is known). A Go or Java package of two
+or more files also gets a package page: its doc comment, its files, and every type
+with the signatures of its methods from all files, each linking to the full entry.
 
 ## Architecture
 
@@ -143,7 +148,7 @@ flowchart LR
         P["parsing/<br/>tree-sitter Python · JS · TS · TSX · Go · Rust · Java"]
         C[("docs/api/.code-to-docs.json<br/>manifest: key → ModuleDoc")]
         G["docgen/<br/>ClaudeDocGenerator ·<br/>DocstringDocGenerator"]
-        R["render.py<br/>Markdown + index"]
+        R["packages.py · render.py<br/>file pages, package pages, index"]
         PUB["publish.py<br/>git commit/push · PR"]
     end
     API[["Claude API<br/>structured outputs"]]
@@ -191,6 +196,7 @@ sequenceDiagram
 | [`docgen/chunking.py`](src/code_to_docs/docgen/chunking.py) | Splits large modules into chunks of whole top-level symbols (or slices of one huge class), each sent with the module preamble. |
 | [`docgen/offline.py`](src/code_to_docs/docgen/offline.py) | Same output shape from Google-style, reST and JSDoc docstrings. |
 | [`cache.py`](src/code_to_docs/cache.py) | Manifest committed next to the docs; decides which modules need the model. |
+| [`packages.py`](src/code_to_docs/packages.py) | Groups Go and Java files into packages and gives each type its methods from every file. |
 | [`render.py`](src/code_to_docs/render.py) | Pure, deterministic Markdown rendering; merges parser facts with model prose by `qualified_name`. |
 | [`pipeline.py`](src/code_to_docs/pipeline.py) | Orchestration, thread pool, write-if-changed, stale-page cleanup. |
 | [`publish.py`](src/code_to_docs/publish.py) | `git` commit/push and the GitHub REST calls for the PR. |
@@ -265,9 +271,23 @@ dropped, and a trailing `// comment` when there is nothing above.
 **Go methods live under their type.** A method declared in the same file as its
 receiver type is nested under that type, whatever the order in the file; a
 method whose type is in another file of the package is listed under Functions as
-`Type.Method`. Chunking knows a member can sit outside its owner's lines: a
+`Type.Method`, with a link to the type. Chunking knows a member can sit outside its owner's lines: a
 type's excerpt is its own lines plus each method's, and line ranges start at the
 doc comment, so the model always sees it.
+
+**Package pages are an index, not a second copy.** In Go and Java readers import a
+package, not a file, so a directory with two or more documented files gets a
+`README.md` (which GitHub shows when the folder is opened; `PACKAGE.md` for a package
+in the repository root, where `README.md` is the index). It is computed from the
+parser's facts and the prose already in the manifest: no request is sent for it, and
+changing one file touches only its own page, the package page and the index. Files are
+grouped by their `package` clause, so a `//go:build ignore` `package main` generator does not
+leak into the library's page, and types declared once per platform
+(`file_linux.go`, `file_windows.go`) are merged into one entry. A hand-written
+`README.md` in that place is never overwritten or deleted; the package then goes
+without a page, with a warning. Checked against `go doc -all` on `net/http`, `time`,
+`bufio`, `go/ast` and `encoding/json`: every exported type, function and method is
+on the package's page.
 
 **Rust follows rustdoc.** An item is public when it is plain `pub` and every
 inline `mod` around it is too (`pub(crate)`/`pub(super)` are not public API);
@@ -411,13 +431,12 @@ refresh those docs with `scripts/update-docs.sh`.
 
 - Languages: Python, JavaScript (incl. JSX), TypeScript (incl. TSX), Go, Rust, Java. CommonJS
   `module.exports` is not tracked; files without ES exports document every
-  top-level declaration. Go is documented file by file, so a type's methods from
-  other files of its package appear on those files' pages; `_test.go`, `vendor/`
-  and `testdata/` are excluded by default. Rust is also documented file by file:
+  top-level declaration. In Go, methods promoted from an embedded type are not
+  listed on the outer type; `_test.go`, `vendor/`
+  and `testdata/` are excluded by default. Rust is documented file by file:
   a `mod name;` declaration is not followed (its file gets its own page),
   `pub use` re-exports, `extern` blocks and items generated by macros are not
-  listed, and `target/` and `benches/` are excluded by default. Java is documented
-  file by file too (one page per `.java` file, plus `package-info.java`);
+  listed, and `target/` and `benches/` are excluded by default. In Java,
   anonymous and local classes, the class bodies of enum constants and `module-info.java`
   are not listed, and test sources (`src/test/`, `*Test.java`, `*Tests.java`,
   `*IT.java`), `target/`, `build/` and `.gradle/` are excluded by default.

@@ -195,9 +195,21 @@ Done:
 - `tests/fixtures/java_project` (javac -Werror + javadoc -Xdoclint:all clean on
   JDK 25), `examples/sample-output-java`, CI smoke steps, README.
 
+**Improver run (Dec 26, 3:20 AM Phoenix): package pages (Go, Java).**
+- `packages.py`: groups modules by directory + `package` clause (`ModuleInfo.package`,
+  set by the parsers; majority wins, two files minimum) and merges a type's methods
+  from every file. `render_package` writes `<dir>/README.md` (`PACKAGE.md` in the
+  repository root): signatures + tables linking to the file pages. No extra requests, no
+  manifest or cache-key change (`EXTRACTOR_VERSION` still 3).
+- File pages link to their package, and a method declared away from its type links to
+  the type. The index has a Packages table. Python/JS/Rust output is unchanged.
+- Removal is judged on parsed files plus the manifest, so a failed generation never
+  deletes a page; a `README.md` without our marker is neither overwritten nor deleted.
+- Compared with `go doc -all` for five standard library packages: nothing missing.
+
 ## Tests
 
-353 passed (pytest), 98% line coverage (java.py 98%). ruff + ruff format + mypy --strict clean;
+376 passed (pytest), 98% line coverage (packages.py and render.py 100%). ruff + ruff format + mypy --strict clean;
 docs freshness check clean.
 LLM is always mocked: real Anthropic SDK over an `httpx2.MockTransport`.
 CI green on run 1's commits and the constants commit.
@@ -212,5 +224,6 @@ CI green on run 1's commits and the constants commit.
 5. (done in run 6) final polish. The build schedule is over; ideas if work
    resumes: tag a `v1` release for `uses: ...@v1`, a README screenshot of a real
    generated PR, attributes first set outside `__init__`, (done Dec 7) Go;
-   (done Dec 12) Rust; (done Dec 18) Java; next: a package-level Go/Rust/Java
-   page that merges a type's methods from every file of the package, or Kotlin.
+   (done Dec 12) Rust; (done Dec 18) Java; (done Dec 26) Go/Java package
+   pages; next: a Rust crate page that follows `mod` declarations, group Go constructors
+   (`New`) under the type they return, or Kotlin.

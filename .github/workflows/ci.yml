@@ -82,6 +82,8 @@ jobs:
           grep -q "type Cache\[K comparable, V any\] struct" \
             build/go-docs/tests/fixtures/go_project/cache/cache.go.md
           grep -q "^### \`Cache.Get\`" build/go-docs/tests/fixtures/go_project/cache/lru.go.md
+          # The package page lists methods declared away from their type.
+          grep -q "(lru.go.md#cacheget)" build/go-docs/tests/fixtures/go_project/cache/README.md
       - name: Run the action on the Rust sample crate
         id: rust-docs
         uses: ./
@@ -125,6 +127,7 @@ jobs:
           grep -q "^#### \`BoundedCache.get(K, Function)\`" "$dir/BoundedCache.java.md"
           ! grep -q "BoundedCache.remove" "$dir/BoundedCache.java.md" # private
           grep -q "lookups that found a live entry" "$dir/CacheStats.java.md"
+          grep -q "^# Package \`dev.codetodocs.cache\`" "$dir/README.md"
       # JDK 25: Markdown doc comments (`///`, JEP 467) need javadoc 23 or newer.
       - uses: actions/setup-java@v5
         with:
