@@ -91,6 +91,8 @@ class Symbol:
     decorators: tuple[str, ...] = ()
     is_async: bool = False
     is_public: bool = True
+    is_hidden: bool = False
+    """Public but kept out of the documentation by its author (``#[doc(hidden)]``)."""
     children: tuple[Symbol, ...] = ()
 
     @property
@@ -103,6 +105,51 @@ class Symbol:
         yield self
         for child in self.children:
             yield from child.walk()
+
+
+@dataclass(frozen=True, slots=True)
+class Import:
+    """One name a Rust ``use`` declaration brings into its module."""
+
+    path: tuple[str, ...]
+    """``("crate", "cache", "Cache")``; starts with ``""`` for a leading ``::``."""
+    name: str
+    """The name it gets here; ``*`` for a glob."""
+    is_public: bool
+    is_hidden: bool = False
+
+    @property
+    def is_glob(self) -> bool:
+        return self.name == "*"
+
+    def __str__(self) -> str:
+        path = "::".join(self.path)
+        if self.is_glob:
+            return f"pub use {path}::*"
+        return f"pub use {path}" + (f" as {self.name}" if self.name != self.path[-1] else "")
+
+
+@dataclass(frozen=True, slots=True)
+class Scope:
+    """What one Rust module declares: a file, or a ``mod name { ... }`` inside one.
+
+    Unlike :attr:`ModuleInfo.symbols`, visibility here is as declared (``pub`` or not),
+    because a private module's items can be re-exported from a public one."""
+
+    name: str = ""
+    """Empty for the file itself."""
+    prefix: str = ""
+    """What qualified names in this scope start with, e.g. ``imp::``."""
+    is_public: bool = True
+    is_hidden: bool = False
+    is_file: bool = False
+    """A ``mod name;`` declaration: the contents are in another file."""
+    file_path: str | None = None
+    """The value of a ``#[path = "..."]`` attribute."""
+    docstring: str | None = None
+    symbols: tuple[Symbol, ...] = ()
+    imports: tuple[Import, ...] = ()
+    modules: tuple[Scope, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +166,8 @@ class ModuleInfo:
     line_count: int = field(default=0)
     package: str | None = None
     """The name in the file's ``package`` clause (Go, Java)."""
+    scope: Scope | None = None
+    """The file's module structure (Rust), used to follow a crate across files."""
 
     def walk(self) -> Iterator[Symbol]:
         for symbol in self.symbols:

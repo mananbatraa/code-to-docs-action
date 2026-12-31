@@ -26,16 +26,21 @@ Docs are the outer doc comments (``///`` and ``/** */``) above an item, which ma
 separated from it by attributes and ordinary comments; the module docstring is the
 inner doc comments (``//!`` and ``/*! */``) at the top of the file. Attributes other
 than lint levels and ``#[doc]`` are kept as the symbol's decorators.
+
+Besides the symbols, a file yields its :class:`~code_to_docs.models.Scope`: which
+modules it declares (inline or in other files) and what its ``use`` declarations name.
+:mod:`code_to_docs.crates` joins the scopes of a crate's files.
 """
 
 from __future__ import annotations
 
+import re
 import textwrap
 from dataclasses import dataclass, replace
 
 from tree_sitter import Node
 
-from code_to_docs.models import Language, Parameter, Symbol, SymbolKind
+from code_to_docs.models import Import, Language, Parameter, Scope, Symbol, SymbolKind
 from code_to_docs.parsing.base import (
     LanguageParser,
     SourceContext,
@@ -47,6 +52,7 @@ from code_to_docs.parsing.base import (
 SEPARATOR = "::"
 _MAX_TYPE_SIGNATURE_LINES = 40
 _COMMENTS = frozenset({"line_comment", "block_comment"})
+_HIDDEN = "doc(hidden)"
 _SKIPPED_ATTRIBUTES = frozenset({"doc", "allow", "warn", "deny", "forbid", "expect"})
 
 
@@ -78,6 +84,10 @@ class _Leading:
     start_line: int
     attribute_names: frozenset[str]
 
+    @property
+    def is_hidden(self) -> bool:
+        return _HIDDEN in self.attribute_names
+
 
 class RustParser(LanguageParser):
     def __init__(self) -> None:
@@ -86,11 +96,16 @@ class RustParser(LanguageParser):
     def _extract(self, root: Node, ctx: SourceContext) -> tuple[list[Symbol], str | None]:
         return _scope_symbols(root, _Scope(), ctx), _inner_doc(root, ctx)
 
+    def _scope(self, root: Node, ctx: SourceContext) -> Scope:
+        return _declared_scope(root, _Scope(), ctx)
+
 
 # -- scopes --------------------------------------------------------------------
 
 
-def _scope_symbols(body: Node, scope: _Scope, ctx: SourceContext) -> list[Symbol]:
+def _scope_symbols(
+    body: Node, scope: _Scope, ctx: SourceContext, *, inline_modules: bool = True
+) -> list[Symbol]:
     symbols: list[Symbol] = []
     methods: list[tuple[str, Symbol]] = []
     for node in body.named_children:
@@ -111,7 +126,7 @@ def _scope_symbols(body: Node, scope: _Scope, ctx: SourceContext) -> list[Symbol
             symbols.append(_macro(node, scope, ctx))
         elif kind == "impl_item":
             methods.extend(_impl_members(node, scope, ctx))
-        elif kind == "mod_item":
+        elif kind == "mod_item" and inline_modules:
             symbols.extend(_module(node, scope, ctx))
     return _attach_members(symbols, methods)
 
@@ -120,12 +135,107 @@ def _module(node: Node, scope: _Scope, ctx: SourceContext) -> list[Symbol]:
     body = node.child_by_field_name("body")
     if body is None:
         return []  # `mod name;` lives in another file, documented on its own
-    leading = _leading(node, ctx)
-    if any(a in ("cfg(test)", "test") for a in leading.attribute_names):
+    if _is_test(_leading(node, ctx)):
         return []
     name = ctx.text(node.child_by_field_name("name"))
     inner = _Scope(f"{scope.prefix}{name}{SEPARATOR}", scope.public and is_public(node))
     return _scope_symbols(body, inner, ctx)
+
+
+def _is_test(leading: _Leading) -> bool:
+    return any(a in ("cfg(test)", "test") for a in leading.attribute_names)
+
+
+def _declared_scope(body: Node, scope: _Scope, ctx: SourceContext) -> Scope:
+    """The module structure below ``body``. Every ``_Scope`` here is public, so the
+    symbols keep the visibility they are declared with."""
+    imports: list[Import] = []
+    modules: list[Scope] = []
+    for node in body.named_children:
+        if node.type not in ("use_declaration", "extern_crate_declaration", "mod_item"):
+            continue
+        leading = _leading(node, ctx)
+        hidden = leading.is_hidden
+        if node.type == "extern_crate_declaration":
+            name = _name(node.child_by_field_name("name"), ctx)
+            alias = _name(node.child_by_field_name("alias"), ctx) or name
+            imports.append(Import(("", name), alias, is_public(node), hidden))
+        elif node.type == "use_declaration":
+            imports += [
+                Import(path, name, is_public(node), hidden)
+                for path, name in _use_tree(node.child_by_field_name("argument"), (), ctx)
+            ]
+        elif not _is_test(leading):
+            modules.append(_declared_module(node, leading, scope, ctx))
+    return Scope(
+        prefix=scope.prefix,
+        symbols=tuple(_scope_symbols(body, scope, ctx, inline_modules=False)),
+        imports=tuple(imports),
+        modules=tuple(modules),
+    )
+
+
+def _declared_module(node: Node, leading: _Leading, scope: _Scope, ctx: SourceContext) -> Scope:
+    name = ctx.text(node.child_by_field_name("name"))
+    body = node.child_by_field_name("body")
+    if body is None:
+        inner, docstring = Scope(), leading.docstring
+        paths = (re.fullmatch(r'path = "(.+)"', a) for a in leading.attribute_names)
+        file_path = next((m[1] for m in paths if m), None)
+    else:
+        inner = _declared_scope(body, _Scope(f"{scope.prefix}{name}{SEPARATOR}"), ctx)
+        docstring, file_path = leading.docstring or _inner_doc(body, ctx), None
+    return replace(
+        inner,
+        name=_name(node.child_by_field_name("name"), ctx),
+        is_public=is_public(node),
+        is_hidden=leading.is_hidden,
+        is_file=body is None,
+        file_path=file_path,
+        docstring=docstring,
+    )
+
+
+def _use_tree(
+    node: Node | None, base: tuple[str, ...], ctx: SourceContext
+) -> list[tuple[tuple[str, ...], str]]:
+    """The (path, name) pairs of a use tree: ``a::{b, c as d}`` is ``a::b`` named ``b``
+    and ``a::c`` named ``d``. ``as _`` names nothing, so it is left out."""
+    if node is None:
+        return []
+    if node.type == "use_list":
+        return [pair for child in node.named_children for pair in _use_tree(child, base, ctx)]
+    if node.type == "scoped_use_list":
+        path = base + _use_path(node.child_by_field_name("path"), ctx)
+        if node.child_by_field_name("path") is None:
+            path = ("",)  # `use ::{a, b}`
+        return _use_tree(node.child_by_field_name("list"), path, ctx)
+    if node.type == "use_as_clause":
+        name = _name(node.child_by_field_name("alias"), ctx)
+        path = base + _use_path(node.child_by_field_name("path"), ctx)
+        return [(_without_self(path), name)] if name != "_" else []
+    if node.type == "use_wildcard":
+        inner = next(iter(node.named_children), None)
+        return [(base + _use_path(inner, ctx), "*")]
+    if node.type in _COMMENTS:
+        return []
+    path = _without_self(base + _use_path(node, ctx))
+    return [(path, path[-1])]
+
+
+def _without_self(path: tuple[str, ...]) -> tuple[str, ...]:
+    """``a::{self}`` names ``a``."""
+    return path[:-1] if len(path) > 1 and path[-1] == "self" else path
+
+
+def _use_path(node: Node | None, ctx: SourceContext) -> tuple[str, ...]:
+    if node is None:
+        return ()
+    return tuple(part.strip().removeprefix("r#") for part in ctx.text(node).split(SEPARATOR))
+
+
+def _name(node: Node | None, ctx: SourceContext) -> str:
+    return ctx.text(node).removeprefix("r#")
 
 
 # -- items ---------------------------------------------------------------------
@@ -148,6 +258,7 @@ def _function(
         returns=_return_type(node, ctx),
         docstring=leading.docstring,
         decorators=leading.decorators,
+        is_hidden=leading.is_hidden,
         is_async=modifiers is not None and any(c.type == "async" for c in modifiers.children),
         is_public=_visible(node, scope, public),
     )
@@ -196,6 +307,7 @@ def _enum(node: Node, scope: _Scope, ctx: SourceContext) -> Symbol:
                 end_line=line_range(variant)[1],
                 docstring=leading.docstring,
                 decorators=leading.decorators,
+                is_hidden=leading.is_hidden,
                 is_public=public,
             )
         )
@@ -280,6 +392,7 @@ def _value(
         returns=ctx.text(type_node) or None,
         docstring=leading.docstring,
         decorators=leading.decorators,
+        is_hidden=leading.is_hidden,
         is_public=_visible(node, scope, public),
     )
 
@@ -298,6 +411,7 @@ def _macro(node: Node, scope: _Scope, ctx: SourceContext) -> Symbol:
         end_line=line_range(node)[1],
         docstring=leading.docstring,
         decorators=leading.decorators,
+        is_hidden=leading.is_hidden,
         is_public=exported,
     )
 
@@ -323,6 +437,7 @@ def _item(
         end_line=line_range(node)[1],
         docstring=leading.docstring,
         decorators=leading.decorators,
+        is_hidden=leading.is_hidden,
         is_public=public,
         children=tuple(children),
     )
@@ -347,6 +462,7 @@ def _fields(body: Node, owner: str, scope: _Scope, ctx: SourceContext) -> list[S
                 returns=type_text or None,
                 docstring=leading.docstring or _trailing_comment(decl, ctx),
                 decorators=leading.decorators,
+                is_hidden=leading.is_hidden,
                 is_public=scope.public and is_public(decl),
             )
         )

@@ -10,7 +10,7 @@ from functools import cache
 from tree_sitter import Language as TSLanguage
 from tree_sitter import Node, Parser
 
-from code_to_docs.models import Language, ModuleInfo, Symbol
+from code_to_docs.models import Language, ModuleInfo, Scope, Symbol
 
 
 class LanguageParser(ABC):
@@ -37,6 +37,7 @@ class LanguageParser(ABC):
             has_syntax_errors=root.has_error,
             line_count=source.count("\n") + (0 if source.endswith("\n") or not source else 1),
             package=self._package(root, ctx),
+            scope=self._scope(root, ctx),
         )
 
     @abstractmethod
@@ -45,6 +46,10 @@ class LanguageParser(ABC):
 
     def _package(self, root: Node, ctx: SourceContext) -> str | None:
         """The package the file declares itself part of, for languages that have one."""
+        return None
+
+    def _scope(self, root: Node, ctx: SourceContext) -> Scope | None:
+        """The file's module structure, for languages whose modules nest."""
         return None
 
 
