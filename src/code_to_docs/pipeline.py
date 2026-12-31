@@ -5,18 +5,20 @@ from __future__ import annotations
 import logging
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from code_to_docs import gha
 from code_to_docs.cache import MANIFEST_FILENAME, Manifest, content_key
 from code_to_docs.config import Mode, Settings
+from code_to_docs.crates import Crate, build_crates, find_targets
 from code_to_docs.discovery import SourceFile, discover
 from code_to_docs.docgen.base import DocGenerator
 from code_to_docs.docgen.schema import ModuleDoc
 from code_to_docs.errors import CodeToDocsError, DocGenerationError, FatalGenerationError
-from code_to_docs.models import ModuleInfo
+from code_to_docs.models import Language, ModuleInfo
 from code_to_docs.packages import (
     PACKAGE_LANGUAGES,
+    Package,
     group_packages,
     package_directory,
     package_doc_path,
@@ -27,6 +29,7 @@ from code_to_docs.render import (
     INDEX_FILENAME,
     RenderOptions,
     doc_path_for,
+    render_crate,
     render_index,
     render_module,
     render_package,
@@ -83,7 +86,7 @@ def _run(settings: Settings, generator: DocGenerator, *, dry_run: bool) -> RunRe
     )
     log.info("found %d source file(s)", len(files))
 
-    modules = _parse_all(files, settings, result)
+    modules, rust_files = _parse_all(files, settings, result)
 
     docs: dict[str, ModuleDoc] = {}
     pending: list[tuple[ModuleInfo, str]] = []
@@ -118,19 +121,24 @@ def _run(settings: Settings, generator: DocGenerator, *, dry_run: bool) -> RunRe
     options = RenderOptions(source_url=_source_url(settings))
     by_path = {m.path: m for m in modules}
     write = _Writer(settings.workspace, result, dry_run=dry_run)
-    packages = [
-        package
-        for package in group_packages(by_path[path] for path in docs)
-        if _may_write(out_dir / package.doc_path, settings.workspace)
-    ]
+    documented = {path: by_path[path] for path in docs}
+    crates = build_crates(find_targets(settings.workspace, rust_files), rust_files, documented)
+    packages = _writable(
+        [*group_packages(documented.values()), *crates], out_dir, settings.workspace
+    )
     package_of = {m.path: package for package in packages for m in package.modules}
     for path, doc in sorted(docs.items()):
         page = render_module(by_path[path], doc, options, package_of.get(path))
         write(out_dir / doc_path_for(path), page)
     for package in packages:
-        write(out_dir / package.doc_path, render_package(package, docs))
+        page = (
+            render_crate(package, docs)
+            if isinstance(package, Crate)
+            else render_package(package, docs)
+        )
+        write(out_dir / package.doc_path, page)
 
-    former_packages = _directories_without_package(modules, manifest)
+    former_packages = _directories_without_package(modules, crates, manifest)
     for stale in sorted(set(manifest.entries) - live):
         manifest.drop(stale)
         write.remove(out_dir / doc_path_for(stale), out_dir)
@@ -148,8 +156,13 @@ def _run(settings: Settings, generator: DocGenerator, *, dry_run: bool) -> RunRe
     return result
 
 
-def _parse_all(files: list[SourceFile], settings: Settings, result: RunResult) -> list[ModuleInfo]:
+def _parse_all(
+    files: list[SourceFile], settings: Settings, result: RunResult
+) -> tuple[list[ModuleInfo], dict[str, ModuleInfo]]:
+    """The modules to document, and every Rust file by path: a crate's structure depends
+    on private modules and on files that have nothing to document themselves."""
     modules: list[ModuleInfo] = []
+    rust_files: dict[str, ModuleInfo] = {}
     for file in files:
         try:
             size = file.absolute.stat().st_size
@@ -171,13 +184,15 @@ def _parse_all(files: list[SourceFile], settings: Settings, result: RunResult) -
             gha.emit_annotation(
                 "warning", "syntax errors; documenting what could be parsed", file=file.path
             )
+        if module.language is Language.RUST:
+            rust_files[file.path] = module
         if not settings.include_private:
             module = module.public_only()
         if module.is_empty:
             result.skipped[file.path] = "no public symbols"
             continue
         modules.append(module)
-    return modules
+    return modules, rust_files
 
 
 def _generate_all(
@@ -220,13 +235,33 @@ def _source_url(settings: Settings) -> str | None:
     return f"{settings.server_url}/{settings.repository}/blob/{settings.base_branch}"
 
 
-def _directories_without_package(modules: list[ModuleInfo], manifest: Manifest) -> list[str]:
-    """Directories of package-language files that get no package page now but may have
-    one from an earlier run, whose files are still in the manifest. Judged on the parsed
-    files, not on the documented ones, so a failed generation never deletes a page."""
+def _directories_without_package(
+    modules: list[ModuleInfo], crates: list[Crate], manifest: Manifest
+) -> list[str]:
+    """Directories that get no package or crate page now but may have one from an
+    earlier run, whose files are still in the manifest. Judged on the parsed files, not
+    on the documented ones, so a failed generation never deletes a page."""
     paths = {m.path for m in modules} | set(manifest.entries)
     candidates = {package_directory(p) for p in paths if language_for(p) in PACKAGE_LANGUAGES}
-    return sorted(candidates - {package.directory for package in group_packages(modules)})
+    # A crate's page is next to its root file, which may have had no page of its own.
+    candidates |= {
+        parent.as_posix()
+        for p in paths
+        if language_for(p) is Language.RUST
+        for parent in PurePosixPath(p).parents
+    }
+    live = {package.directory for package in group_packages(modules)}
+    return sorted(candidates - live - {crate.directory for crate in crates})
+
+
+def _writable(
+    packages: list[Package | Crate], out_dir: Path, workspace: Path
+) -> list[Package | Crate]:
+    """The packages whose page can be written, one per directory (the first wins)."""
+    by_page: dict[str, Package | Crate] = {}
+    for package in packages:
+        by_page.setdefault(package.doc_path, package)
+    return [p for page, p in by_page.items() if _may_write(out_dir / page, workspace)]
 
 
 def _is_generated(page: Path) -> bool:

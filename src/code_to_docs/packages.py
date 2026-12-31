@@ -17,8 +17,9 @@ from pathlib import PurePosixPath
 from code_to_docs.models import Language, ModuleInfo, Symbol, SymbolKind
 
 PACKAGE_LANGUAGES = frozenset({Language.GO, Language.JAVA})
-"""Languages whose packages are directories. Python packages, JS modules and Rust
-crates are addressed by file, so their file pages are already the right unit."""
+"""Languages whose packages are directories. A Rust crate is a module tree instead
+(see :mod:`code_to_docs.crates`); Python packages and JS modules are addressed by file,
+so their file pages are already the right unit."""
 
 MIN_FILES = 2
 """A package of one file would only repeat that file's page."""
@@ -64,6 +65,11 @@ class Package:
     @property
     def doc_path(self) -> str:
         return package_doc_path(self.directory)
+
+    @property
+    def doc_module(self) -> ModuleInfo | None:
+        """The first file with a package comment."""
+        return next((m for m in self.modules if m.docstring), None)
 
     @cached_property
     def types(self) -> tuple[PackageType, ...]:

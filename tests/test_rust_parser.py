@@ -99,7 +99,7 @@ def test_fixture_signatures_and_docs() -> None:
     assert cache.kind is SymbolKind.CLASS
     assert cache.signature == "pub struct Cache<K, V> where K: Eq + Hash"
     assert cache.decorators == ("#[derive(Debug)]",)
-    assert cache.start_line == 49  # the doc comment above the attribute
+    assert cache.start_line == 57  # the doc comment above the attribute
     assert [c.name for c in cache.children] == [
         "capacity",
         "entries",
@@ -462,7 +462,7 @@ def test_default_globs_include_rust_and_skip_target_and_benches(tmp_path: Path) 
         (root / extra).parent.mkdir(parents=True, exist_ok=True)
         (root / extra).write_text("fn main() {}\n")
     found = discover(root, (".",), DEFAULT_INCLUDE, DEFAULT_EXCLUDE, "docs/api")
-    assert [f.path for f in found] == ["src/lib.rs", "src/lru.rs"]
+    assert [f.path for f in found] == ["src/lib.rs", "src/lru.rs", "src/stats.rs"]
 
 
 # -- rendering --------------------------------------------------------------------

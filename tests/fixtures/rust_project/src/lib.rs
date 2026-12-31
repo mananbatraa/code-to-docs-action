@@ -8,6 +8,14 @@ use std::hash::Hash;
 use std::time::{Duration, Instant};
 
 pub mod lru;
+mod stats;
+
+pub use stats::CacheStats;
+
+/// Everything most programs need: `use kvcache::prelude::*;`.
+pub mod prelude {
+    pub use crate::{Cache, CacheError, Store};
+}
 
 /// Default number of entries a [`Cache`] holds.
 pub const DEFAULT_CAPACITY: usize = 128;

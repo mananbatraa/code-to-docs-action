@@ -155,7 +155,7 @@ def test_file_page_links_to_the_package_and_the_type() -> None:
     assert "Method of" not in render_module(read, doc)
 
 
-@pytest.mark.parametrize("fixture", ["go_project", "java_project"])
+@pytest.mark.parametrize("fixture", ["go_project", "java_project", "rust_project"])
 def test_every_link_between_pages_resolves(tmp_path: Path, fixture: str) -> None:
     shutil.copytree(FIXTURES / fixture, tmp_path / "repo")
     settings = Settings(workspace=tmp_path / "repo", offline=True)

@@ -6,11 +6,13 @@ whose source did not change renders byte-for-byte the same and produces no diff.
 
 from __future__ import annotations
 
+import posixpath
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
+from code_to_docs.crates import Crate, CrateItem
 from code_to_docs.docgen.schema import ModuleDoc, SymbolDoc
 from code_to_docs.models import Language, ModuleInfo, Symbol, SymbolKind
 from code_to_docs.packages import Member, Package, PackageType
@@ -33,6 +35,13 @@ _SECTION_TITLES: dict[Language, dict[str, str]] = {
     Language.RUST: {"Classes": "Structs", "Interfaces": "Traits", "Types": "Types and enums"},
     Language.JAVA: {"Types": "Enums"},
 }
+
+_CRATE_TYPES: tuple[tuple[str, tuple[SymbolKind, ...]], ...] = (
+    ("Structs", (SymbolKind.CLASS,)),
+    ("Enums", (SymbolKind.ENUM,)),
+    ("Traits", (SymbolKind.INTERFACE,)),
+    ("Type aliases", (SymbolKind.TYPE_ALIAS,)),
+)
 
 _RAISES_LABELS = {Language.PYTHON: "Raises", Language.GO: "Errors", Language.RUST: "Errors"}
 
@@ -66,17 +75,20 @@ def render_module(
     module: ModuleInfo,
     doc: ModuleDoc,
     options: RenderOptions | None = None,
-    package: Package | None = None,
+    package: Package | Crate | None = None,
 ) -> str:
-    """One source file's page. With ``package``, the page links to the package's page,
-    and a method whose type is declared in another file links to that type."""
+    """One source file's page. With ``package``, the page links to the package's (or
+    crate's) page, and a method whose type is declared in another file links to that
+    type. In a crate, each item also shows the path users import it by."""
     options = options or RenderOptions()
     docs = doc.by_name()
     lines: list[str] = [GENERATED_MARKER, "", f"# `{module.path}`", ""]
 
     meta = [module.language.display_name]
     if package is not None:
-        meta.append(f"package [`{package.name}`]({_sibling(package.doc_path)})")
+        unit = "crate" if isinstance(package, Crate) else "package"
+        link = _relative(package.doc_path, doc_path_for(module.path))
+        meta.append(f"{unit} [`{package.name}`]({link})")
     if options.source_url:
         meta.append(f"[source]({options.source_url}/{module.path})")
     lines += [f"<sub>{' · '.join(meta)}</sub>", ""]
@@ -95,11 +107,15 @@ def render_module(
                 lines += _toc_entries(symbol, docs, anchors, depth=0)
         lines.append("")
 
-    owner_notes = _owner_notes(module, package) if package is not None else {}
+    notes: dict[str, list[str]] = {}
+    if isinstance(package, Crate):
+        notes = _crate_notes(module, package)
+    elif package is not None:
+        notes = _owner_notes(module, package)
     for section_title, symbols in groups:
         lines += [f"## {section_title}", ""]
         for symbol in symbols:
-            note = owner_notes.get(symbol.qualified_name, [])
+            note = notes.get(symbol.qualified_name, [])
             lines += _render_symbol(symbol, docs, module, options, level=3, note=note)
 
     return "\n".join(lines).rstrip() + "\n"
@@ -144,8 +160,55 @@ def render_package(package: Package, docs: Mapping[str, ModuleDoc]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def render_crate(crate: Crate, docs: Mapping[str, ModuleDoc]) -> str:
+    """A crate's page: its public API under the paths users import it by, whichever
+    files and private modules the items are declared in. Like a package's page, it links
+    to the full entries and has no prose of its own."""
+    links = _CrateLinks(crate, docs)
+    lines = [GENERATED_MARKER, "", f"# Crate `{crate.name}`", ""]
+    count = len(crate.modules)
+    files = f"{count} file{'s' if count != 1 else ''}"
+    lines += [f"<sub>Rust · `{crate.directory}` · {files}</sub>", ""]
+    if crate.doc_module is not None:
+        doc = docs[crate.doc_module.path]
+        lines += [text for part in (doc.summary, doc.overview) if part for text in (part, "")]
+
+    if crate.public_modules:
+        lines += ["## Modules", "", "| Module | File | Summary |", "| --- | --- | --- |"]
+        for module in crate.public_modules:
+            summary = _first_paragraph(module.docstring)
+            if module.file in docs and not module.is_inline:
+                summary = docs[module.file].summary or summary
+            row = [f"`{module.path}`", links.file(module.file), _cell(summary) or " "]
+            lines.append(_row(row))
+        lines.append("")
+
+    for title, kinds in _CRATE_TYPES:
+        items = [item for item in crate.items if item.member.symbol.kind in kinds]
+        if items:
+            lines += [f"## {title}", ""]
+        for item in items:
+            lines += _render_crate_type(item, links)
+
+    callables = [item for item in crate.items if item.member.symbol.kind.is_callable]
+    for title, items in (
+        ("Functions", [i for i in callables if not i.path.endswith("!")]),
+        ("Macros", [i for i in callables if i.path.endswith("!")]),
+        ("Constants", [i for i in crate.items if i.member.symbol.kind.is_value]),
+    ):
+        if items:
+            lines += [f"## {title}", ""]
+            lines += _signatures([i.member.symbol for i in items], Language.RUST)
+            lines += links.table("Path", [(i.path, i.member) for i in items])
+
+    if crate.reexports:
+        lines += ["## Re-exports", "", "| Path | Declaration |", "| --- | --- |"]
+        lines += [_row([f"`{r.path}`", f"`{r.statement}`"]) for r in crate.reexports]
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def render_index(
-    entries: Iterable[tuple[ModuleInfo, ModuleDoc]], packages: Sequence[Package] = ()
+    entries: Iterable[tuple[ModuleInfo, ModuleDoc]], packages: Sequence[Package | Crate] = ()
 ) -> str:
     rows = sorted(entries, key=lambda e: e[0].path)
     lines = [GENERATED_MARKER, "", "# API reference", ""]
@@ -165,7 +228,8 @@ def render_index(
             "| --- | --- | --- | ---: | --- |",
         ]
         for package in packages:
-            summary = next((docs[m.path].summary for m in package.modules if m.docstring), "")
+            documented = package.doc_module
+            summary = docs[documented.path].summary if documented is not None else ""
             lines.append(
                 f"| [`{package.name}`]({_url_path(package.doc_path)}) | `{package.directory}` "
                 f"| {package.language.display_name} | {len(package.modules)} "
@@ -253,6 +317,83 @@ def _owner_notes(module: ModuleInfo, package: Package) -> dict[str, list[str]]:
         for name, owner in owners.items()
         if owner is not None
     }
+
+
+class _CrateLinks:
+    """Links from a crate's page to the file pages. An item can be missing there: a file
+    whose generation failed has no page, and one inside a private inline module is not
+    on its file's page. It is then named without a link and summed up by its doc comment."""
+
+    def __init__(self, crate: Crate, docs: Mapping[str, ModuleDoc]) -> None:
+        self.page = crate.doc_path
+        self._anchors = {m.path: _anchors(m) for m in crate.modules}
+        self._docs = {m.path: docs[m.path].by_name() for m in crate.modules}
+
+    def file(self, path: str) -> str:
+        name = f"`{_relative(path, self.page)}`"
+        return f"[{name}]({self._url(path)})" if path in self._anchors else name
+
+    def named(self, text: str, member: Member) -> str:
+        anchor = self._anchors.get(member.path, {}).get(member.symbol.qualified_name)
+        return f"[`{text}`]({self._url(member.path)}#{anchor})" if anchor else f"`{text}`"
+
+    def summary(self, member: Member) -> str:
+        doc = self._docs.get(member.path, {}).get(member.symbol.qualified_name)
+        return doc.summary if doc is not None else _first_paragraph(member.symbol.docstring)
+
+    def table(self, header: str, rows: Iterable[tuple[str, Member]]) -> list[str]:
+        out = [_row([header, "File", "Summary"]), _row(["---"] * 3)]
+        for text, member in rows:
+            file = f"`{_relative(member.path, self.page)}`"
+            out.append(_row([self.named(text, member), file, _cell(self.summary(member)) or " "]))
+        return [*out, ""]
+
+    def _url(self, path: str) -> str:
+        return _relative(doc_path_for(path), self.page)
+
+
+def _render_crate_type(item: CrateItem, links: _CrateLinks) -> list[str]:
+    symbol = item.member.symbol
+    lines = [f"### `{item.path}`", ""]
+    lines += _signatures([symbol, *(m.symbol for m in item.methods)], Language.RUST)
+    facts = [f"Declared in {links.named(_relative(item.member.path, links.page), item.member)}."]
+    if item.aliases:
+        facts.append(f"Also exported as {', '.join(f'`{a}`' for a in item.aliases)}.")
+    summary = _inline(links.summary(item.member))
+    lines += [" ".join([summary, *facts]).lstrip(), ""]
+    if item.methods:
+        lines += links.table("Method", [(m.symbol.name, m) for m in item.methods])
+    return lines
+
+
+def _crate_notes(module: ModuleInfo, crate: Crate) -> dict[str, list[str]]:
+    """Per exported symbol: the path to import it by, or the type a method declared
+    away from its type belongs to."""
+    notes: dict[str, list[str]] = {}
+    links = _anchors_by_path(crate)
+    page = doc_path_for(module.path)
+    for symbol in module.symbols:
+        found = crate.item_for(module.path, symbol)
+        if found is None:
+            continue
+        item, is_method = found
+        text = f"`{item.path}`"
+        if is_method:
+            owner = item.member
+            anchor = links.get(owner.path, {}).get(owner.symbol.qualified_name)
+            if anchor:
+                text = f"[{text}]({_relative(doc_path_for(owner.path), page)}#{anchor})"
+        label = "Method of" if is_method else "Exported as"
+        notes[symbol.qualified_name] = [f"{label} {text}.", ""]
+    return notes
+
+
+def _anchors_by_path(crate: Crate) -> dict[str, dict[str, str]]:
+    return {m.path: _anchors(m) for m in crate.modules}
+
+
+def _first_paragraph(text: str | None) -> str:
+    return _inline(re.split(r"\n\s*\n", (text or "").strip(), maxsplit=1)[0])
 
 
 def _render_package_type(item: PackageType, language: Language, links: _PackageLinks) -> list[str]:
@@ -407,6 +548,11 @@ def _strip_fences(code: str) -> str:
 def _sibling(path: str) -> str:
     """Link to a page in the same docs directory (a package's pages share one)."""
     return _url_path(PurePosixPath(path).name)
+
+
+def _relative(path: str, page: str) -> str:
+    """``path`` as a link from ``page``; both are relative to the same root."""
+    return _url_path(posixpath.relpath(path, posixpath.dirname(page) or "."))
 
 
 def _url_path(path: str) -> str:

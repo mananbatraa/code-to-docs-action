@@ -97,13 +97,19 @@ jobs:
         env:
           GENERATED: ${{ steps.rust-docs.outputs.generated-count }}
         run: |
-          test "$GENERATED" = "2"
+          test "$GENERATED" = "3"
           page=build/rust-docs/tests/fixtures/rust_project/src/lib.rs.md
           grep -q "pub struct Cache<K, V> where K: Eq + Hash" "$page"
           grep -q "^#### \`Cache::put\`" "$page"
           ! grep -q "Cache::touch" "$page" # pub(crate)
           grep -q "^### \`Cache::evict_lru\`" \
             build/rust-docs/tests/fixtures/rust_project/src/lru.rs.md
+          # The crate page shows the public path of an item from a private module, and
+          # methods from every file.
+          crate=build/rust-docs/tests/fixtures/rust_project/src/README.md
+          grep -q "^### \`kvcache::CacheStats\`" "$crate"
+          grep -q "(lru.rs.md#cacheevict_lru)" "$crate"
+          ! grep -q "kvcache::stats" "$crate"
       - name: The Rust fixture is a real crate (unit and doc tests)
         run: cargo test --manifest-path tests/fixtures/rust_project/Cargo.toml
         env:
