@@ -18,12 +18,13 @@ It holds parser facts only; :func:`code_to_docs.render.render_package` adds the 
 - [`Package`](#package): The documented files of one directory that belong to one package.
   - [`Package.name`](#packagename): The name in the files' ``package`` clause, or the directory's name.
   - [`Package.doc_path`](#packagedoc_path)
+  - [`Package.doc_module`](#packagedoc_module): The first file with a package comment.
   - [`Package.types`](#packagetypes): Every type, nested ones included, sorted by name. When build-constrained files (``file_linux.go``, ``file_windows.go``) each declare a type, the first file's declaration stands for all of them and the methods are merged.
   - [`Package.declarations`](#packagedeclarations): The types by qualified name, each with the first file declaring it.
   - [`Package.functions`](#packagefunctions): Functions, plus methods whose type is not documented, sorted by name.
   - [`Package.constants`](#packageconstants)
   - [`Package.owner_of`](#packageowner_of): The type a top-level method belongs to, if this package documents it.
-- [`PACKAGE_LANGUAGES`](#package_languages): Languages whose packages are directories. Python packages, JS modules and Rust crates are addressed by file, so their file pages are already the right unit.
+- [`PACKAGE_LANGUAGES`](#package_languages): Languages whose packages are directories. A Rust crate is a module tree instead (see :mod:`code_to_docs.crates`); Python packages and JS modules are addressed by file, so their file pages are already the right unit.
 - [`MIN_FILES`](#min_files): A package of one file would only repeat that file's page.
 - [`PACKAGE_FILENAME`](#package_filename): GitHub shows this file when the docs directory of the package is opened.
 - [`ROOT_PACKAGE_FILENAME`](#root_package_filename): Used for a package in the repository root, where ``README.md`` is the index.
@@ -43,7 +44,7 @@ class Member
 
 A symbol together with the file that declares it.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L33-L38)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L34-L39)</sub>
 
 #### `Member.symbol`
 
@@ -51,7 +52,7 @@ A symbol together with the file that declares it.
 symbol: Symbol
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L37-L37)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L38-L38)</sub>
 
 #### `Member.path`
 
@@ -59,7 +60,7 @@ symbol: Symbol
 path: str
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L38-L38)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L39-L39)</sub>
 
 ### `PackageType`
 
@@ -71,7 +72,7 @@ class PackageType
 
 A type of the package with its methods from every file, sorted by name.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L41-L46)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L42-L47)</sub>
 
 #### `PackageType.declaration`
 
@@ -79,7 +80,7 @@ A type of the package with its methods from every file, sorted by name.
 declaration: Member
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L45-L45)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L46-L46)</sub>
 
 #### `PackageType.methods`
 
@@ -87,7 +88,7 @@ declaration: Member
 methods: tuple[Member, ...]
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L46-L46)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L47-L47)</sub>
 
 ### `Package`
 
@@ -99,7 +100,7 @@ class Package
 
 The documented files of one directory that belong to one package.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L49-L120)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L50-L126)</sub>
 
 #### `Package.directory`
 
@@ -109,7 +110,7 @@ directory: str
 
 Repository-relative POSIX directory, ``.`` for the repository root.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L53-L53)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L54-L54)</sub>
 
 #### `Package.language`
 
@@ -117,7 +118,7 @@ Repository-relative POSIX directory, ``.`` for the repository root.
 language: Language
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L55-L55)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L56-L56)</sub>
 
 #### `Package.modules`
 
@@ -127,7 +128,7 @@ modules: tuple[ModuleInfo, ...]
 
 Two or more, sorted by path.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L56-L56)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L57-L57)</sub>
 
 #### `Package.name`
 
@@ -141,7 +142,7 @@ The name in the files' ``package`` clause, or the directory's name.
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L59-L62)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L60-L63)</sub>
 
 #### `Package.doc_path`
 
@@ -153,7 +154,21 @@ def doc_path(self) -> str
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L64-L66)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L65-L67)</sub>
+
+#### `Package.doc_module`
+
+`@property`
+
+```python
+def doc_module(self) -> ModuleInfo | None
+```
+
+The first file with a package comment.
+
+**Returns:** `ModuleInfo | None`
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L69-L72)</sub>
 
 #### `Package.types`
 
@@ -167,7 +182,7 @@ Every type, nested ones included, sorted by name. When build-constrained files (
 
 **Returns:** `tuple[PackageType, ...]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L68-L90)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L74-L96)</sub>
 
 #### `Package.declarations`
 
@@ -181,7 +196,7 @@ The types by qualified name, each with the first file declaring it.
 
 **Returns:** `dict[str, Member]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L92-L100)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L98-L106)</sub>
 
 #### `Package.functions`
 
@@ -195,7 +210,7 @@ Functions, plus methods whose type is not documented, sorted by name.
 
 **Returns:** `tuple[Member, ...]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L102-L107)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L108-L113)</sub>
 
 #### `Package.constants`
 
@@ -207,7 +222,7 @@ def constants(self) -> tuple[Member, ...]
 
 **Returns:** `tuple[Member, ...]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L109-L111)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L115-L117)</sub>
 
 #### `Package.owner_of`
 
@@ -225,7 +240,7 @@ The type a top-level method belongs to, if this package documents it.
 
 **Returns:** `Member | None`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L113-L116)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L119-L122)</sub>
 
 ## Constants
 
@@ -235,7 +250,7 @@ The type a top-level method belongs to, if this package documents it.
 PACKAGE_LANGUAGES = frozenset({Language.GO, Language.JAVA})
 ```
 
-Languages whose packages are directories. Python packages, JS modules and Rust crates are addressed by file, so their file pages are already the right unit.
+Languages whose packages are directories. A Rust crate is a module tree instead (see :mod:`code_to_docs.crates`); Python packages and JS modules are addressed by file, so their file pages are already the right unit.
 
 <sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L19-L19)</sub>
 
@@ -247,7 +262,7 @@ MIN_FILES = 2
 
 A package of one file would only repeat that file's page.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L23-L23)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L24-L24)</sub>
 
 ### `PACKAGE_FILENAME`
 
@@ -257,7 +272,7 @@ PACKAGE_FILENAME = "README.md"
 
 GitHub shows this file when the docs directory of the package is opened.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L26-L26)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L27-L27)</sub>
 
 ### `ROOT_PACKAGE_FILENAME`
 
@@ -267,7 +282,7 @@ ROOT_PACKAGE_FILENAME = "PACKAGE.md"
 
 Used for a package in the repository root, where ``README.md`` is the index.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L29-L29)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L30-L30)</sub>
 
 ## Functions
 
@@ -287,7 +302,7 @@ Docs path of a package page, relative to the output directory.
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L123-L125)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L129-L131)</sub>
 
 ### `package_directory`
 
@@ -305,7 +320,7 @@ The directory whose package ``source_path`` belongs to.
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L128-L130)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L134-L136)</sub>
 
 ### `group_packages`
 
@@ -327,4 +342,4 @@ is the directory's, and the others keep only their file pages.
 
 **Returns:** `list[Package]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L133-L150)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/packages.py#L139-L156)</sub>

@@ -23,7 +23,7 @@ The end-to-end run: discover → parse → generate (cached, concurrent) → ren
 class RunResult
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L38-L62)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L41-L65)</sub>
 
 #### `RunResult.generated`
 
@@ -33,7 +33,7 @@ generated: list[str] = field(default_factory=list)
 
 Modules documented by calling the generator this run.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L40-L40)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L43-L43)</sub>
 
 #### `RunResult.reused`
 
@@ -43,7 +43,7 @@ reused: list[str] = field(default_factory=list)
 
 Modules whose cached docs were still valid.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L42-L42)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L45-L45)</sub>
 
 #### `RunResult.skipped`
 
@@ -53,7 +53,7 @@ skipped: dict[str, str] = field(default_factory=dict)
 
 Files not documented, with the reason (too large, unreadable, no symbols).
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L44-L44)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L47-L47)</sub>
 
 #### `RunResult.failed`
 
@@ -63,7 +63,7 @@ failed: dict[str, str] = field(default_factory=dict)
 
 Modules the generator failed on, with the error.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L46-L46)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L49-L49)</sub>
 
 #### `RunResult.removed`
 
@@ -73,7 +73,7 @@ removed: list[str] = field(default_factory=list)
 
 Doc pages deleted because their source file is gone.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L48-L48)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L51-L51)</sub>
 
 #### `RunResult.written`
 
@@ -83,7 +83,7 @@ written: list[str] = field(default_factory=list)
 
 Files under the output dir whose content changed (repo-relative). In check mode: files that *would* change.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L50-L50)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L53-L53)</sub>
 
 #### `RunResult.outdated`
 
@@ -93,7 +93,7 @@ outdated: list[str] = field(default_factory=list)
 
 Check mode only: modules whose cached docs no longer match the source.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L53-L53)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L56-L56)</sub>
 
 #### `RunResult.documented`
 
@@ -105,7 +105,7 @@ def documented(self) -> int
 
 **Returns:** `int`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L56-L58)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L59-L61)</sub>
 
 #### `RunResult.up_to_date`
 
@@ -117,7 +117,7 @@ def up_to_date(self) -> bool
 
 **Returns:** `bool`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L60-L62)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L63-L65)</sub>
 
 ## Functions
 
@@ -138,4 +138,4 @@ Run the pipeline. In :attr:`Mode.CHECK` nothing is generated or written: the res
 
 **Returns:** `RunResult`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L65-L68)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/pipeline.py#L68-L71)</sub>

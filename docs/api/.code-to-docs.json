@@ -648,6 +648,294 @@
         ]
       }
     },
+    "src/code_to_docs/crates.py": {
+      "key": "7f630ecf6d715c143ce0002acdd3f9bc5a0bf8eda674e37dd174f844ea06116d",
+      "doc": {
+        "summary": "Follows a Rust crate from its root file to its public API.",
+        "overview": "Rust files say little about how a crate is used: ``lib.rs`` declares the modules\n(``mod cache;``), most of them private, and re-exports what users should import\n(``pub use cache::Cache``). A :class:`Crate` joins the files' scopes into the module\ntree, resolves the ``use`` declarations and lists every item under the shortest path\nthat reaches it from outside.\n\nLike :mod:`code_to_docs.packages` it holds parser facts only;\n:func:`code_to_docs.render.render_crate` adds the prose.",
+        "symbols": [
+          {
+            "qualified_name": "CrateTarget",
+            "summary": "A library target, as its ``Cargo.toml`` describes it.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateTarget.name",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateTarget.root",
+            "summary": "Repository-relative path of the root file, usually ``src/lib.rs``.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateTarget.edition",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateModule",
+            "summary": "A module reachable from outside the crate.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateModule.path",
+            "summary": "``kvcache::sync``.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateModule.file",
+            "summary": "The file with the module's contents.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateModule.is_inline",
+            "summary": "Whether that is only a part of ``file``: ``mod sync { ... }``.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateModule.docstring",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateItem",
+            "summary": "An exported item under its public path.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateItem.path",
+            "summary": "The shortest path that reaches it: ``kvcache::Cache``.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateItem.member",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateItem.aliases",
+            "summary": "Other public paths, e.g. through a ``prelude``.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CrateItem.methods",
+            "summary": "For a type: its public methods from every ``impl`` block of the crate.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ReExport",
+            "summary": "A public ``use`` of something this crate's files do not declare.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ReExport.path",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "ReExport.statement",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Crate",
+            "summary": "The public API of one library crate.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Crate.target",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Crate.modules",
+            "summary": "The documented files the module tree reaches, the root first, then by path.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Crate.public_modules",
+            "summary": "Without the crate root, sorted by path.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Crate.items",
+            "summary": "Sorted by path.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Crate.reexports",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Crate.name",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Crate.directory",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Crate.language",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Crate.doc_path",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Crate.doc_module",
+            "summary": "The root file, when it is documented and has a ``//!`` comment.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Crate.item_for",
+            "summary": "The exported item ``symbol`` of file ``path`` belongs to, and whether the symbol is one of its methods rather than the item itself.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "find_targets",
+            "summary": "The library targets of the Cargo packages that contain ``paths``.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "build_crates",
+            "summary": "The crates that export something and whose module tree spans at least :data:`~code_to_docs.packages.MIN_FILES` files.",
+            "description": "``parsed`` has every Rust file with its private items, including files without a\npage of their own (a ``lib.rs`` of nothing but ``mod`` and ``pub use``);\n``documented`` has the files with a page, which the crate's page links to.",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
     "src/code_to_docs/discovery.py": {
       "key": "9e9a26844b17141dad2cdb8943ddd00258fac3851e9c2b47a54462f8e900739a",
       "doc": {
@@ -1701,7 +1989,7 @@
       }
     },
     "src/code_to_docs/models.py": {
-      "key": "6619e8db15c03fe70976f4daf7b80d990f47feb7b2d416e5de14b8bea07d4b4e",
+      "key": "c9b170078cf595d7d719b887af5b33e40915266bafb8b402db88a331e3b0bbd6",
       "doc": {
         "summary": "Language-neutral description of the code a parser extracted.",
         "overview": "Parsers produce these; the doc generator and the renderer consume them. They are\nthe ground truth for names and signatures: the model only adds prose.",
@@ -2049,6 +2337,15 @@
             "example": ""
           },
           {
+            "qualified_name": "Symbol.is_hidden",
+            "summary": "Public but kept out of the documentation by its author (``#[doc(hidden)]``).",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
             "qualified_name": "Symbol.children",
             "summary": "",
             "description": "",
@@ -2069,6 +2366,168 @@
           {
             "qualified_name": "Symbol.walk",
             "summary": "Yield this symbol and all nested symbols, depth first.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Import",
+            "summary": "One name a Rust ``use`` declaration brings into its module.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Import.path",
+            "summary": "``(\"crate\", \"cache\", \"Cache\")``; starts with ``\"\"`` for a leading ``::``.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Import.name",
+            "summary": "The name it gets here; ``*`` for a glob.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Import.is_public",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Import.is_hidden",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Import.is_glob",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Import.__str__",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Scope",
+            "summary": "What one Rust module declares: a file, or a ``mod name { ... }`` inside one.",
+            "description": "Unlike :attr:`ModuleInfo.symbols`, visibility here is as declared (``pub`` or not),\nbecause a private module's items can be re-exported from a public one.",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Scope.name",
+            "summary": "Empty for the file itself.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Scope.prefix",
+            "summary": "What qualified names in this scope start with, e.g. ``imp::``.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Scope.is_public",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Scope.is_hidden",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Scope.is_file",
+            "summary": "A ``mod name;`` declaration: the contents are in another file.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Scope.file_path",
+            "summary": "The value of a ``#[path = \"...\"]`` attribute.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Scope.docstring",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Scope.symbols",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Scope.imports",
+            "summary": "",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Scope.modules",
+            "summary": "",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -2157,6 +2616,15 @@
             "example": ""
           },
           {
+            "qualified_name": "ModuleInfo.scope",
+            "summary": "The file's module structure (Rust), used to follow a crate across files.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
             "qualified_name": "ModuleInfo.walk",
             "summary": "",
             "description": "",
@@ -2187,14 +2655,14 @@
       }
     },
     "src/code_to_docs/packages.py": {
-      "key": "41fd1d968329e7176a8f1d7a0cf300cab8d78dcc4a3563a3b15b492eb71121a1",
+      "key": "b56e45bc8f5bd2fc67e9de001ee8971ca5bf73090b9b0c9a32067f51be2b3b3c",
       "doc": {
         "summary": "Groups documented files into packages, for languages where a package is a directory.",
         "overview": "In Go and Java the unit a reader imports is the package, not the file, and Go spreads\na type's methods over the package's files. A :class:`Package` puts them back together:\nit knows which file declares each type and which methods, from any file, belong to it.\nIt holds parser facts only; :func:`code_to_docs.render.render_package` adds the prose.",
         "symbols": [
           {
             "qualified_name": "PACKAGE_LANGUAGES",
-            "summary": "Languages whose packages are directories. Python packages, JS modules and Rust crates are addressed by file, so their file pages are already the right unit.",
+            "summary": "Languages whose packages are directories. A Rust crate is a module tree instead (see :mod:`code_to_docs.crates`); Python packages and JS modules are addressed by file, so their file pages are already the right unit.",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -2337,6 +2805,15 @@
             "example": ""
           },
           {
+            "qualified_name": "Package.doc_module",
+            "summary": "The first file with a package comment.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
             "qualified_name": "Package.types",
             "summary": "Every type, nested ones included, sorted by name. When build-constrained files (``file_linux.go``, ``file_windows.go``) each declare a type, the first file's declaration stands for all of them and the methods are merged.",
             "description": "",
@@ -2466,7 +2943,7 @@
       }
     },
     "src/code_to_docs/parsing/base.py": {
-      "key": "280d35eec9d256c04dd439383629ca2789fd60335f13c968e4909163fa32e28b",
+      "key": "603bed1f7bd8491d66054880be6e60e6d2b11f2585c0374e8f25624a8abebced",
       "doc": {
         "summary": "Shared tree-sitter plumbing for the language parsers.",
         "overview": "",
@@ -2745,10 +3222,10 @@
       }
     },
     "src/code_to_docs/parsing/rust.py": {
-      "key": "a0716d16ab0e4c1ca1e674a184cbf1a880dca2b6f7892242bc53bd6144a952d1",
+      "key": "f3011b0c086ec00abbe3887e420e9bb19229c2549fce8ad4b71d4bab6267ab34",
       "doc": {
         "summary": "Rust extraction with tree-sitter-rust.",
-        "overview": "The mapping follows what rustdoc shows for a crate:\n\n- a ``struct`` (or ``union``) is a ``CLASS``; the named fields of a braced struct are\n  ``ATTRIBUTE`` children (a tuple or unit struct shows its fields in the signature);\n- an ``enum`` is an ``ENUM`` whose variants are ``ATTRIBUTE`` children;\n- a ``trait`` is an ``INTERFACE`` whose methods are ``METHOD`` children and whose\n  associated types and constants are ``ATTRIBUTE`` children;\n- ``type`` aliases are ``TYPE_ALIAS``; ``const`` and ``static`` items are ``CONSTANT``;\n- free ``fn`` items are ``FUNCTION``; ``macro_rules!`` macros are ``FUNCTION`` named\n  ``name!``;\n- the methods and associated constants of an inherent ``impl Type { ... }`` block\n  nest under ``Type`` when it is declared in the same module of the file, and are\n  top-level ``Type::method`` otherwise. Methods of a trait impl\n  (``impl Display for Type``) are documented on the trait, so they are skipped;\n- the items of an inline ``mod name { ... }`` are qualified as ``name::Item``; a\n  ``#[cfg(test)]`` module is skipped.\n\nVisibility: an item is public when it is declared plain ``pub`` (``pub(crate)`` and\n``pub(super)`` are not part of the crate's public API) and every module around it is\npublic too; trait items and enum variants share their parent's visibility. A\n``macro_rules!`` macro is public when it is ``#[macro_export]``.\n\nDocs are the outer doc comments (``///`` and ``/** */``) above an item, which may be\nseparated from it by attributes and ordinary comments; the module docstring is the\ninner doc comments (``//!`` and ``/*! */``) at the top of the file. Attributes other\nthan lint levels and ``#[doc]`` are kept as the symbol's decorators.",
+        "overview": "The mapping follows what rustdoc shows for a crate:\n\n- a ``struct`` (or ``union``) is a ``CLASS``; the named fields of a braced struct are\n  ``ATTRIBUTE`` children (a tuple or unit struct shows its fields in the signature);\n- an ``enum`` is an ``ENUM`` whose variants are ``ATTRIBUTE`` children;\n- a ``trait`` is an ``INTERFACE`` whose methods are ``METHOD`` children and whose\n  associated types and constants are ``ATTRIBUTE`` children;\n- ``type`` aliases are ``TYPE_ALIAS``; ``const`` and ``static`` items are ``CONSTANT``;\n- free ``fn`` items are ``FUNCTION``; ``macro_rules!`` macros are ``FUNCTION`` named\n  ``name!``;\n- the methods and associated constants of an inherent ``impl Type { ... }`` block\n  nest under ``Type`` when it is declared in the same module of the file, and are\n  top-level ``Type::method`` otherwise. Methods of a trait impl\n  (``impl Display for Type``) are documented on the trait, so they are skipped;\n- the items of an inline ``mod name { ... }`` are qualified as ``name::Item``; a\n  ``#[cfg(test)]`` module is skipped.\n\nVisibility: an item is public when it is declared plain ``pub`` (``pub(crate)`` and\n``pub(super)`` are not part of the crate's public API) and every module around it is\npublic too; trait items and enum variants share their parent's visibility. A\n``macro_rules!`` macro is public when it is ``#[macro_export]``.\n\nDocs are the outer doc comments (``///`` and ``/** */``) above an item, which may be\nseparated from it by attributes and ordinary comments; the module docstring is the\ninner doc comments (``//!`` and ``/*! */``) at the top of the file. Attributes other\nthan lint levels and ``#[doc]`` are kept as the symbol's decorators.\n\nBesides the symbols, a file yields its :class:`~code_to_docs.models.Scope`: which\nmodules it declares (inline or in other files) and what its ``use`` declarations name.\n:mod:`code_to_docs.crates` joins the scopes of a crate's files.",
         "symbols": [
           {
             "qualified_name": "SEPARATOR",
@@ -2790,7 +3267,7 @@
       }
     },
     "src/code_to_docs/pipeline.py": {
-      "key": "7be07c1dce8052ec96063921f46a7a60e97c5e199e99600dbe9448e0154fe5bb",
+      "key": "0c92b956ba69fe2b497d53cd4b35493b3240c2d8896caef2aa70a9effd100054",
       "doc": {
         "summary": "The end-to-end run: discover → parse → generate (cached, concurrent) → render → write.",
         "overview": "",
@@ -3105,7 +3582,7 @@
       }
     },
     "src/code_to_docs/render.py": {
-      "key": "04b2fc82aae968c0e2a874d102361d87c9a31f3af9aada745e2ebfc7c8319f25",
+      "key": "6c8b1f6cc12ffdf29494d6f7c72808801add75fd943153ecbbb986c40e841508",
       "doc": {
         "summary": "Markdown rendering.",
         "overview": "Rendering is a pure function of the parsed module and the model's prose, so a file\nwhose source did not change renders byte-for-byte the same and produces no diff.",
@@ -3184,7 +3661,7 @@
           },
           {
             "qualified_name": "render_module",
-            "summary": "One source file's page. With ``package``, the page links to the package's page, and a method whose type is declared in another file links to that type.",
+            "summary": "One source file's page. With ``package``, the page links to the package's (or crate's) page, and a method whose type is declared in another file links to that type. In a crate, each item also shows the path users import it by.",
             "description": "",
             "parameters": [],
             "returns": "",
@@ -3194,6 +3671,15 @@
           {
             "qualified_name": "render_package",
             "summary": "A package's page: its doc comment, its files, and an index of its API in which a type has the methods declared in every file. Full entries stay on the file pages, which each name links to, so no prose is generated or stored twice.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "render_crate",
+            "summary": "A crate's page: its public API under the paths users import it by, whichever files and private modules the items are declared in. Like a package's page, it links to the full entries and has no prose of its own.",
             "description": "",
             "parameters": [],
             "returns": "",

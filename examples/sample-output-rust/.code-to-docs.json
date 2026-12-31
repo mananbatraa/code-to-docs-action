@@ -2,7 +2,7 @@
   "version": 1,
   "modules": {
     "src/lib.rs": {
-      "key": "639bf6ab01c79f9cc78b6c2c5938c68ff7ef074e55925bb9d132134034dd192f",
+      "key": "1953512fecbcc80d51a648d430e0c0c041fa7000fabb7254966972a98e226081",
       "doc": {
         "summary": "A small bounded key-value cache.",
         "overview": "Entries expire after a time-to-live, and the least recently used entry is\nevicted when the cache is full.",
@@ -201,6 +201,60 @@
           {
             "qualified_name": "Cache::purge_expired",
             "summary": "Drops every expired entry and returns how many were removed.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          }
+        ]
+      }
+    },
+    "src/stats.rs": {
+      "key": "af66b580579bc2c7bfbb0629e58b4370dd4d5373718b803619ac86326b5de2f0",
+      "doc": {
+        "summary": "Point-in-time numbers about a [`Cache`].",
+        "overview": "",
+        "symbols": [
+          {
+            "qualified_name": "CacheStats",
+            "summary": "How full a cache is.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheStats.live",
+            "summary": "Entries that have not expired.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheStats.expired",
+            "summary": "Expired entries that still take up room.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "CacheStats::total",
+            "summary": "Number of entries held, expired ones included.",
+            "description": "",
+            "parameters": [],
+            "returns": "",
+            "raises": [],
+            "example": ""
+          },
+          {
+            "qualified_name": "Cache::stats",
+            "summary": "Counts the live and expired entries.",
             "description": "",
             "parameters": [],
             "returns": "",

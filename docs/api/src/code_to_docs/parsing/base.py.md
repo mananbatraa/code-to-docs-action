@@ -32,7 +32,7 @@ class LanguageParser(ABC)
 
 Turns one source file into a :class:`ModuleInfo`.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L16-L48)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L16-L53)</sub>
 
 #### `LanguageParser.language`
 
@@ -71,7 +71,7 @@ def parse(self, path: str, source: str) -> ModuleInfo
 
 **Returns:** `ModuleInfo`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L25-L40)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L25-L41)</sub>
 
 ### `SourceContext`
 
@@ -81,7 +81,7 @@ class SourceContext
 
 Byte-accurate access to source text (tree-sitter offsets are in bytes).
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L51-L63)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L56-L68)</sub>
 
 #### `SourceContext.data`
 
@@ -89,7 +89,7 @@ Byte-accurate access to source text (tree-sitter offsets are in bytes).
 data
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L55-L55)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L60-L60)</sub>
 
 #### `SourceContext.__init__`
 
@@ -103,7 +103,7 @@ def __init__(self, data: bytes) -> None
 | --- | --- | --- |
 | `data` | `bytes` |  |
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L54-L55)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L59-L60)</sub>
 
 #### `SourceContext.text`
 
@@ -119,7 +119,7 @@ def text(self, node: Node | None) -> str
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L57-L60)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L62-L65)</sub>
 
 #### `SourceContext.span`
 
@@ -136,7 +136,7 @@ def span(self, start_byte: int, end_byte: int) -> str
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L62-L63)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L67-L68)</sub>
 
 ## Constants
 
@@ -146,7 +146,7 @@ def span(self, start_byte: int, end_byte: int) -> str
 MAX_VALUE_CHARS = 80
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L85-L85)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L90-L90)</sub>
 
 ## Functions
 
@@ -166,7 +166,7 @@ def line_range(node: Node) -> tuple[int, int]
 
 **Returns:** `tuple[int, int]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L66-L68)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L71-L73)</sub>
 
 ### `package_name`
 
@@ -187,7 +187,7 @@ The name in a file's package clause: the first child of the ``clause`` node whos
 
 **Returns:** `str | None`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L71-L77)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L76-L82)</sub>
 
 ### `collapse_whitespace`
 
@@ -205,7 +205,7 @@ Join a multi-line signature onto one line without changing its tokens.
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L80-L82)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L85-L87)</sub>
 
 ### `truncate_value`
 
@@ -224,7 +224,7 @@ Shorten a long initializer so signatures stay readable (the source link has the 
 
 **Returns:** `str`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L88-L92)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L93-L97)</sub>
 
 ### `clean_docstring`
 
@@ -240,4 +240,4 @@ def clean_docstring(text: str) -> str | None
 
 **Returns:** `str | None`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L95-L97)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/base.py#L100-L102)</sub>

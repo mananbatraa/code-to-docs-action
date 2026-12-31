@@ -2,7 +2,7 @@
 
 # API reference
 
-28 modules documented.
+29 modules documented.
 
 | Module | Language | Summary |
 | --- | --- | --- |
@@ -10,6 +10,7 @@
 | [`src/code_to_docs/cache.py`](src/code_to_docs/cache.py.md) | Python | Manifest of generated docs, committed next to them. |
 | [`src/code_to_docs/cli.py`](src/code_to_docs/cli.py.md) | Python | Command-line entry point, used both by the action and locally. |
 | [`src/code_to_docs/config.py`](src/code_to_docs/config.py.md) | Python | Runtime configuration. |
+| [`src/code_to_docs/crates.py`](src/code_to_docs/crates.py.md) | Python | Follows a Rust crate from its root file to its public API. |
 | [`src/code_to_docs/discovery.py`](src/code_to_docs/discovery.py.md) | Python | Find the source files to document. |
 | [`src/code_to_docs/docgen/__init__.py`](src/code_to_docs/docgen/__init__.py.md) | Python | Turning extracted symbols into prose: the Claude-backed generator and an offline generator that only uses existing docstrings. |
 | [`src/code_to_docs/docgen/base.py`](src/code_to_docs/docgen/base.py.md) | Python | The generator interface the pipeline depends on. |

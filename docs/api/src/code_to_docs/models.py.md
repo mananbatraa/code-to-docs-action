@@ -21,6 +21,10 @@ the ground truth for names and signatures: the model only adds prose.
 - [`Symbol`](#symbol): A documentable declaration: function, method, class, interface, type, enum, constant or class attribute.
   - [`Symbol.is_type`](#symbolis_type): Whether this declares a type: something methods can belong to.
   - [`Symbol.walk`](#symbolwalk): Yield this symbol and all nested symbols, depth first.
+- [`Import`](#import): One name a Rust ``use`` declaration brings into its module.
+  - [`Import.is_glob`](#importis_glob)
+  - [`Import.__str__`](#import__str__)
+- [`Scope`](#scope): What one Rust module declares: a file, or a ``mod name { ... }`` inside one.
 - [`ModuleInfo`](#moduleinfo): Everything extracted from one source file.
   - [`ModuleInfo.walk`](#moduleinfowalk)
   - [`ModuleInfo.public_only`](#moduleinfopublic_only): Return a copy without private symbols (recursively).
@@ -262,7 +266,7 @@ class Symbol
 
 A documentable declaration: function, method, class, interface, type, enum, constant or class attribute.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L77-L105)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L77-L107)</sub>
 
 #### `Symbol.name`
 
@@ -360,13 +364,23 @@ is_public: bool = True
 
 <sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L93-L93)</sub>
 
+#### `Symbol.is_hidden`
+
+```python
+is_hidden: bool = False
+```
+
+Public but kept out of the documentation by its author (``#[doc(hidden)]``).
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L94-L94)</sub>
+
 #### `Symbol.children`
 
 ```python
 children: tuple[Symbol, ...] = ()
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L94-L94)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L96-L96)</sub>
 
 #### `Symbol.is_type`
 
@@ -380,7 +394,7 @@ Whether this declares a type: something methods can belong to.
 
 **Returns:** `bool`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L96-L99)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L98-L101)</sub>
 
 #### `Symbol.walk`
 
@@ -392,7 +406,180 @@ Yield this symbol and all nested symbols, depth first.
 
 **Returns:** `Iterator[Symbol]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L101-L105)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L103-L107)</sub>
+
+### `Import`
+
+`@dataclass(frozen=True, slots=True)`
+
+```python
+class Import
+```
+
+One name a Rust ``use`` declaration brings into its module.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L110-L129)</sub>
+
+#### `Import.path`
+
+```python
+path: tuple[str, ...]
+```
+
+``("crate", "cache", "Cache")``; starts with ``""`` for a leading ``::``.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L114-L114)</sub>
+
+#### `Import.name`
+
+```python
+name: str
+```
+
+The name it gets here; ``*`` for a glob.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L116-L116)</sub>
+
+#### `Import.is_public`
+
+```python
+is_public: bool
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L118-L118)</sub>
+
+#### `Import.is_hidden`
+
+```python
+is_hidden: bool = False
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L119-L119)</sub>
+
+#### `Import.is_glob`
+
+`@property`
+
+```python
+def is_glob(self) -> bool
+```
+
+**Returns:** `bool`
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L121-L123)</sub>
+
+#### `Import.__str__`
+
+```python
+def __str__(self) -> str
+```
+
+**Returns:** `str`
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L125-L129)</sub>
+
+### `Scope`
+
+`@dataclass(frozen=True, slots=True)`
+
+```python
+class Scope
+```
+
+What one Rust module declares: a file, or a ``mod name { ... }`` inside one.
+
+Unlike :attr:`ModuleInfo.symbols`, visibility here is as declared (``pub`` or not),
+because a private module's items can be re-exported from a public one.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L132-L152)</sub>
+
+#### `Scope.name`
+
+```python
+name: str = ""
+```
+
+Empty for the file itself.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L139-L139)</sub>
+
+#### `Scope.prefix`
+
+```python
+prefix: str = ""
+```
+
+What qualified names in this scope start with, e.g. ``imp::``.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L141-L141)</sub>
+
+#### `Scope.is_public`
+
+```python
+is_public: bool = True
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L143-L143)</sub>
+
+#### `Scope.is_hidden`
+
+```python
+is_hidden: bool = False
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L144-L144)</sub>
+
+#### `Scope.is_file`
+
+```python
+is_file: bool = False
+```
+
+A ``mod name;`` declaration: the contents are in another file.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L145-L145)</sub>
+
+#### `Scope.file_path`
+
+```python
+file_path: str | None = None
+```
+
+The value of a ``#[path = "..."]`` attribute.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L147-L147)</sub>
+
+#### `Scope.docstring`
+
+```python
+docstring: str | None = None
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L149-L149)</sub>
+
+#### `Scope.symbols`
+
+```python
+symbols: tuple[Symbol, ...] = ()
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L150-L150)</sub>
+
+#### `Scope.imports`
+
+```python
+imports: tuple[Import, ...] = ()
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L151-L151)</sub>
+
+#### `Scope.modules`
+
+```python
+modules: tuple[Scope, ...] = ()
+```
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L152-L152)</sub>
 
 ### `ModuleInfo`
 
@@ -404,7 +591,7 @@ class ModuleInfo
 
 Everything extracted from one source file.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L108-L137)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L155-L186)</sub>
 
 #### `ModuleInfo.path`
 
@@ -414,7 +601,7 @@ path: str
 
 Repository-relative POSIX path, e.g. ``src/pkg/mod.py``.
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L112-L112)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L159-L159)</sub>
 
 #### `ModuleInfo.language`
 
@@ -422,7 +609,7 @@ Repository-relative POSIX path, e.g. ``src/pkg/mod.py``.
 language: Language
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L114-L114)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L161-L161)</sub>
 
 #### `ModuleInfo.source`
 
@@ -430,7 +617,7 @@ language: Language
 source: str
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L115-L115)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L162-L162)</sub>
 
 #### `ModuleInfo.symbols`
 
@@ -438,7 +625,7 @@ source: str
 symbols: tuple[Symbol, ...] = ()
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L116-L116)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L163-L163)</sub>
 
 #### `ModuleInfo.docstring`
 
@@ -446,7 +633,7 @@ symbols: tuple[Symbol, ...] = ()
 docstring: str | None = None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L117-L117)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L164-L164)</sub>
 
 #### `ModuleInfo.has_syntax_errors`
 
@@ -454,7 +641,7 @@ docstring: str | None = None
 has_syntax_errors: bool = False
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L118-L118)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L165-L165)</sub>
 
 #### `ModuleInfo.line_count`
 
@@ -462,7 +649,7 @@ has_syntax_errors: bool = False
 line_count: int = field(default=0)
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L119-L119)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L166-L166)</sub>
 
 #### `ModuleInfo.package`
 
@@ -472,7 +659,17 @@ package: str | None = None
 
 The name in the file's ``package`` clause (Go, Java).
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L120-L120)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L167-L167)</sub>
+
+#### `ModuleInfo.scope`
+
+```python
+scope: Scope | None = None
+```
+
+The file's module structure (Rust), used to follow a crate across files.
+
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L169-L169)</sub>
 
 #### `ModuleInfo.walk`
 
@@ -482,7 +679,7 @@ def walk(self) -> Iterator[Symbol]
 
 **Returns:** `Iterator[Symbol]`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L123-L125)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L172-L174)</sub>
 
 #### `ModuleInfo.public_only`
 
@@ -494,7 +691,7 @@ Return a copy without private symbols (recursively).
 
 **Returns:** `ModuleInfo`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L127-L133)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L176-L182)</sub>
 
 #### `ModuleInfo.is_empty`
 
@@ -506,4 +703,4 @@ def is_empty(self) -> bool
 
 **Returns:** `bool`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L135-L137)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/models.py#L184-L186)</sub>

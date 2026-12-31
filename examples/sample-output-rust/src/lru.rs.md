@@ -2,7 +2,7 @@
 
 # `src/lru.rs`
 
-<sub>Rust</sub>
+<sub>Rust · crate [`kvcache`](README.md)</sub>
 
 Least-recently-used eviction for [`crate::Cache`].
 
@@ -19,6 +19,8 @@ Least-recently-used eviction for [`crate::Cache`].
 pub fn evict_lru(&mut self) -> Option<K>
 ```
 
+Method of [`kvcache::Cache`](lib.rs.md#cache).
+
 Removes the least recently used entry and returns its key, or `None` when the cache is empty.
 
 **Returns:** `Option<K>`
@@ -28,6 +30,8 @@ Removes the least recently used entry and returns its key, or `None` when the ca
 ```rust
 pub fn purge_expired(&mut self) -> usize
 ```
+
+Method of [`kvcache::Cache`](lib.rs.md#cache).
 
 Drops every expired entry and returns how many were removed.
 

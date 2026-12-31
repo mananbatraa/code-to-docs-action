@@ -17,6 +17,9 @@ does, and opens a pull request with the result.
 - **Package pages for Go and Java.** Go spreads a type's methods over several files;
   each package gets one page that puts the whole API back together
   ([example](examples/sample-output-go/cache/README.md)), at no extra token cost.
+- **A crate page for Rust.** It follows `mod` and `pub use` from `lib.rs` and lists the
+  public API under the paths users import, such as `kvcache::Cache`, whichever private
+  module declares it ([example](examples/sample-output-rust/src/README.md)).
 - **Structured output.** Claude answers in a JSON schema (summary, description,
   parameters, returns, raises, example per symbol), validated with pydantic.
 - **One reviewable PR.** Each run force-updates a single `code-to-docs/update`
@@ -136,7 +139,8 @@ Each page has a summary, an overview, a table of contents with GitHub-compatible
 anchors, sections for classes, interfaces, types and functions, and `[source]`
 links to the exact lines (when the repository is known). A Go or Java package of two
 or more files also gets a package page: its doc comment, its files, and every type
-with the signatures of its methods from all files, each linking to the full entry.
+with the signatures of its methods from all files, each linking to the full entry. A
+Rust library crate gets the same kind of page, organised by public path.
 
 ## Architecture
 
@@ -148,7 +152,7 @@ flowchart LR
         P["parsing/<br/>tree-sitter Python · JS · TS · TSX · Go · Rust · Java"]
         C[("docs/api/.code-to-docs.json<br/>manifest: key → ModuleDoc")]
         G["docgen/<br/>ClaudeDocGenerator ·<br/>DocstringDocGenerator"]
-        R["packages.py · render.py<br/>file pages, package pages, index"]
+        R["packages.py · crates.py · render.py<br/>file pages, package and crate pages, index"]
         PUB["publish.py<br/>git commit/push · PR"]
     end
     API[["Claude API<br/>structured outputs"]]
@@ -197,6 +201,7 @@ sequenceDiagram
 | [`docgen/offline.py`](src/code_to_docs/docgen/offline.py) | Same output shape from Google-style, reST and JSDoc docstrings. |
 | [`cache.py`](src/code_to_docs/cache.py) | Manifest committed next to the docs; decides which modules need the model. |
 | [`packages.py`](src/code_to_docs/packages.py) | Groups Go and Java files into packages and gives each type its methods from every file. |
+| [`crates.py`](src/code_to_docs/crates.py) | Joins a Rust crate's files into its module tree, resolves `use` declarations and finds each item's public path. |
 | [`render.py`](src/code_to_docs/render.py) | Pure, deterministic Markdown rendering; merges parser facts with model prose by `qualified_name`. |
 | [`pipeline.py`](src/code_to_docs/pipeline.py) | Orchestration, thread pool, write-if-changed, stale-page cleanup. |
 | [`publish.py`](src/code_to_docs/publish.py) | `git` commit/push and the GitHub REST calls for the PR. |
@@ -307,6 +312,22 @@ sections: `# Arguments` (`` * `name` - text ``), `# Returns`, `# Errors` and
 `# Panics` (listed under **Errors**), and `# Examples`, whose code blocks become the
 example with rustdoc's hidden `# ` lines removed; another heading such as
 `# Safety` stays in the description.
+
+**The crate page answers "what do I import?".** A Rust file does not say whether its
+`pub struct` can be reached: that depends on the `mod` and `pub use` lines above it, often
+in a `lib.rs` with nothing else in it. For each `Cargo.toml` with a library target
+(`[lib] name`/`path` and the edition are honoured) the module tree is built from the root
+file (`x.rs`, `x/mod.rs`, `#[path]`, inline modules), and `use` paths are resolved with
+rustc's rules: `crate`/`self`/`super`, renames, nested lists, globs shadowed by declared
+names, private imports used by a public one. A breadth-first walk from the root then gives
+every item its shortest public path; longer ones, such as a `prelude`, are listed next to
+it. Methods come from the inherent `impl` blocks of every file, `#[macro_export]` macros
+are at the root, and `#[doc(hidden)]` items are left out. A `pub use` of another crate is
+listed as written. The page is `README.md` next to the root file and, like a package page,
+costs no request; the file pages say `Exported as kvcache::Cache` in return. Checked
+against rustdoc's own "all items" list for 13 published crates (`bytes`, `regex-automata`,
+`hashbrown`, `memchr`, `url`, …): everything rustdoc lists is on the page, except the
+items that a macro generates or another crate declares.
 
 **Java follows Javadoc.** A top-level type is public API when it is `public`; a
 member when it is `public` or `protected` (subclasses can reach it), or, inside an
@@ -433,10 +454,11 @@ refresh those docs with `scripts/update-docs.sh`.
   `module.exports` is not tracked; files without ES exports document every
   top-level declaration. In Go, methods promoted from an embedded type are not
   listed on the outer type; `_test.go`, `vendor/`
-  and `testdata/` are excluded by default. Rust is documented file by file:
-  a `mod name;` declaration is not followed (its file gets its own page),
-  `pub use` re-exports, `extern` blocks and items generated by macros are not
-  listed, and `target/` and `benches/` are excluded by default. In Java,
+  and `testdata/` are excluded by default. In Rust, `extern` blocks and items generated by macros are not listed, nor are `mod`
+  declarations inside a macro call (`cfg_if!`) followed; the crate page covers every
+  `#[cfg]` at once, so it can list items of a feature or platform you do not build, and
+  an item re-exported from a private *inline* module has no entry on its file's page to
+  link to. For Rust, `target/` and `benches/` are excluded by default. In Java,
   anonymous and local classes, the class bodies of enum constants and `module-info.java`
   are not listed, and test sources (`src/test/`, `*Test.java`, `*Tests.java`,
   `*IT.java`), `target/`, `build/` and `.gradle/` are excluded by default.

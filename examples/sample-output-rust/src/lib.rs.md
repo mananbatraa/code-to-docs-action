@@ -2,7 +2,7 @@
 
 # `src/lib.rs`
 
-<sub>Rust</sub>
+<sub>Rust · crate [`kvcache`](README.md)</sub>
 
 A small bounded key-value cache.
 
@@ -34,6 +34,8 @@ evicted when the cache is full.
 ```rust
 pub struct Cache<K, V> where K: Eq + Hash
 ```
+
+Exported as `kvcache::Cache`.
 
 A bounded cache with per-entry expiry.
 
@@ -144,6 +146,8 @@ Async variant of [`Cache::put`] for callers inside a runtime.
 pub trait Store<K, V>
 ```
 
+Exported as `kvcache::Store`.
+
 Something that stores values by key.
 
 #### `Store::Miss`
@@ -202,6 +206,8 @@ fn is_empty(&self) -> bool
 pub type Result<T> = std::result::Result<T, CacheError>
 ```
 
+Exported as `kvcache::Result`.
+
 The result type of cache operations.
 
 ### `CacheError`
@@ -211,6 +217,8 @@ The result type of cache operations.
 ```rust
 pub enum CacheError
 ```
+
+Exported as `kvcache::CacheError`.
 
 Why a cache operation failed.
 
@@ -238,6 +246,8 @@ The entry's time-to-live is zero.
 pub const DEFAULT_CAPACITY: usize = 128
 ```
 
+Exported as `kvcache::DEFAULT_CAPACITY`.
+
 Default number of entries a [`Cache`] holds.
 
 ## Functions
@@ -249,5 +259,7 @@ Default number of entries a [`Cache`] holds.
 ```rust
 macro_rules! cache
 ```
+
+Exported as `kvcache::cache!`.
 
 Builds a [`Cache`] from `key => value` pairs with a one-hour time-to-live.

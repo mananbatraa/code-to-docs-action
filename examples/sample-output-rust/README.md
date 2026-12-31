@@ -2,9 +2,18 @@
 
 # API reference
 
-2 modules documented.
+3 modules documented.
+
+## Packages
+
+| Package | Directory | Language | Files | Summary |
+| --- | --- | --- | ---: | --- |
+| [`kvcache`](src/README.md) | `src` | Rust | 3 | A small bounded key-value cache. |
+
+## Modules
 
 | Module | Language | Summary |
 | --- | --- | --- |
 | [`src/lib.rs`](src/lib.rs.md) | Rust | A small bounded key-value cache. |
 | [`src/lru.rs`](src/lru.rs.md) | Rust | Least-recently-used eviction for [`crate::Cache`]. |
+| [`src/stats.rs`](src/stats.rs.md) | Rust | Point-in-time numbers about a [`Cache`]. |

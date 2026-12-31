@@ -33,6 +33,10 @@ separated from it by attributes and ordinary comments; the module docstring is t
 inner doc comments (``//!`` and ``/*! */``) at the top of the file. Attributes other
 than lint levels and ``#[doc]`` are kept as the symbol's decorators.
 
+Besides the symbols, a file yields its :class:`~code_to_docs.models.Scope`: which
+modules it declares (inline or in other files) and what its ``use`` declarations name.
+:mod:`code_to_docs.crates` joins the scopes of a crate's files.
+
 ## Contents
 
 - [`RustParser`](#rustparser)
@@ -48,7 +52,7 @@ than lint levels and ``#[doc]`` are kept as the symbol's decorators.
 class RustParser(LanguageParser)
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/rust.py#L82-L87)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/rust.py#L92-L100)</sub>
 
 #### `RustParser.__init__`
 
@@ -56,7 +60,7 @@ class RustParser(LanguageParser)
 def __init__(self) -> None
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/rust.py#L83-L84)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/rust.py#L93-L94)</sub>
 
 ## Constants
 
@@ -66,7 +70,7 @@ def __init__(self) -> None
 SEPARATOR = "::"
 ```
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/rust.py#L47-L47)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/rust.py#L52-L52)</sub>
 
 ## Functions
 
@@ -86,4 +90,4 @@ Plain ``pub``: restricted visibility (``pub(crate)``, ``pub(in path)``) is not p
 
 **Returns:** `bool`
 
-<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/rust.py#L53-L57)</sub>
+<sub>[source](https://github.com/mananbatraa/code-to-docs-action/blob/main/src/code_to_docs/parsing/rust.py#L59-L63)</sub>
